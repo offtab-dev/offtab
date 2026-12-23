@@ -1,32 +1,138 @@
 # Contributing
 
-Thanks for helping with Offtab. This page is short for now. It will grow as the project's tooling
-is set up.
+Thanks for helping with Offtab. This page sets out how we write code, docs and commits. `CLAUDE.md`
+holds the short version for AI coding tools. When a standard changes, update this page, `CLAUDE.md`
+and `AGENTS.md` in the same pull request.
 
 ## Set up
 
-1. Install Node 24 and enable Corepack: `corepack enable`.
-2. Install dependencies: `pnpm install`.
-3. Before opening a pull request, run `pnpm check`.
+You need Node 24 and pnpm 10. With [Corepack](https://nodejs.org/api/corepack.html), pnpm comes
+with Node:
 
-## Code
+```sh
+corepack enable
+pnpm install
+pnpm check
+```
 
-- TypeScript is strict. Don't use `any`; use `unknown` and narrow it.
-- Name files in kebab-case, for example `job-runner.ts`. Use named exports.
+`pnpm install` also installs the Git hooks. See the [README](README.md) for every command.
+
+## Before you open a pull request
+
+Run `pnpm check`. It runs the same lint, format and type checks that must pass before a merge.
+
+The Git hooks check your work as you commit:
+
+- **pre-commit:** Prettier, ESLint and cspell on the files you staged.
+- **commit-msg:** commitlint checks the message follows Conventional Commits.
+
+## Readable and concise code
+
+Code is read far more often than it's written. Write the version a newcomer understands on first
+reading, then make it as short as it can be while staying clear.
+
+- **Early returns, shallow nesting.** Use guard clauses instead of nested `if`s, at most 3 levels
+  deep, and no `else` after a `return`.
+- **Small functions and files.** A function does one thing, usually in under 40 lines. A file stays
+  under about 300 lines.
+- **Clear names.** Write `jobRunner`, not `jr`. Booleans read as questions: `isEnabled`,
+  `hasToken`. Use one-letter names only in tiny scopes.
+- **No clever code.** No nested ternaries, and no one-liners that need decoding. Name your numbers:
+  `const MATCH_POLL_SECONDS = 120`.
+- **No speculative code.** Build what the ticket needs. Delete dead code; Git remembers it.
+- **Abstract on the third use.** Copying once is fine. Extract a helper when a third copy appears.
+- **Pure core, effects at the edges.** Keep decisions in pure functions. Thin outer layers do the
+  file, network and IPC work.
+- **Immutable by default.** Use `const` and `readonly`, and never change a function's arguments.
+- **`async` and `await` only.** No `.then()` chains.
+
+ESLint checks what it can measure. Errors block a merge: nesting, nested ternaries, `else` after
+`return`, `prefer-const` and `.then()`. Warnings don't block, but don't add new ones without a
+reason: function and file length, complexity, magic numbers and short names.
+
+## TypeScript
+
+- Strict mode, plus `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`.
+- No `any`. Use `unknown` and narrow it.
 - Write functions as arrow functions, including components: `export const Sidebar = () => ...`.
-  Class methods are the only exception.
-- Keep functions small, return early, and avoid clever code.
-- Write only what the change needs. Delete dead code instead of commenting it out.
-- Keep comments rare. Use them to explain why, not what.
+  Class methods are the only exception. Arrow functions aren't hoisted, so define helpers before
+  code that calls them as the module loads.
+- Use `import type` for types.
+- Name files in kebab-case, for example `job-runner.ts`. Put tests next to the code:
+  `job-runner.test.ts`.
+- Use named exports. Don't add barrel files (an `index.ts` that re-exports a folder).
 
-## Writing
+## React
 
-Write docs, comments and UI text in British English. Use short sentences, plain words and the
-active voice. Leave out filler such as "simply" or "just".
+- Function components only, with logic in small custom hooks.
+- Build the UI from the components in `components/ui`, styled with Tailwind and the theme tokens.
+  Don't hard-code colours.
+- Every control has a label and works from the keyboard. ESLint runs `jsx-a11y`.
+
+## IPC
+
+The renderer talks to the main process through one typed contract in
+`apps/desktop/src/shared/ipc-contract.ts`. Every channel has a zod schema for its request and
+response, and the main process checks both. Add a channel to the contract first, then its handler.
+
+## Errors and logging
+
+- Throw `OfftabError` with a stable `code`, such as `MANIFEST_INVALID`, and the original error as
+  `cause`.
+- Don't swallow errors. Handle them, or let them reach a boundary that logs them.
+- Messages for users say what happened and what to do next. Codes and stack traces go in the log.
+- Log with `createLogger('scope')`. The logger writes JSON lines to `~/.offtab/logs/` and redacts
+  secret fields.
+- Don't use `console.log`.
+- Never log secrets, tokens or request bodies.
+
+## Writing: docs, comments and UI text
+
+- **Short sentences**, about 20 words or fewer, with the point first.
+- **Plain words:** "use", not "utilise"; "start", not "initiate".
+- **Active voice**, and speak to the reader as "you".
+- **No filler or hype.** Cut words like `simply`, `just`, `very` and `in order to`, and marketing
+  words like `powerful` or `seamless`.
+- **British English:** colour, organise, behaviour, licence (noun). Code keeps its own spelling.
+- **Sentence case** for headings, buttons and menus.
+- Buttons are verbs: "Run now", not "OK".
+- Comments are rare. Write one only for what the code can't say: a non-obvious reason, a
+  workaround or a platform quirk.
+
+Vale checks the Markdown and cspell checks spelling. Both report warnings in CI without blocking.
+
+## Tests
+
+Tests are light. Write them where they're clearly needed. That means logic that's easy to get
+wrong, such as schedules, signing and permissions, and bug fixes that could come back. `pnpm test` runs the unit
+tests and `pnpm test:e2e` runs the end-to-end tests. Tests run in CI but don't block a merge. Fix
+or remove a failing test; don't leave it failing.
+
+## Dependencies
+
+Prefer what Node, Electron and the browser already provide. A new runtime dependency needs a
+one-line reason in its pull request. Licences must be MIT-compatible: MIT, ISC, BSD or Apache-2.0.
 
 ## Commits and pull requests
 
-- Use [Conventional Commits](https://www.conventionalcommits.org/), for example
-  `feat(scheduler): pause a job after 5 failures`.
-- Keep each pull request to one change, ideally under 400 lines.
-- Pull requests are squash-merged.
+- Work on a short-lived branch named `{type}/{short-description}`, for example
+  `feat/scheduler-engine`.
+- Use [Conventional Commits](https://www.conventionalcommits.org/) for commits and pull request
+  titles: `feat(scheduler): pause a job after 5 failures`.
+  - Types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`, `build` and `perf`.
+  - Scopes are optional: `desktop`, `sdk`, `client-node`, `client-py`, `manifest`, `examples`
+    and `docs`.
+  - Mark breaking changes with `!`.
+- Keep a pull request to one concern and under about 400 changed lines. Put refactors in their own
+  pull request.
+- Link the ticket ID, such as `01-04`, in the description.
+- Pull requests are squash-merged, so the title becomes the commit on `main`.
+
+## Merging
+
+To merge into `main`, a pull request must pass lint, format and typecheck, and be up to date with
+`main`.
+
+Offtab needs no review while it has one maintainer. When a second maintainer joins, turn on "one
+approving review" in the branch rules and add a `CODEOWNERS` file. Update this page, `CLAUDE.md`
+and `AGENTS.md` in the same pull request.
