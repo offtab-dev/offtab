@@ -2,6 +2,7 @@
   "name": "offtab",
   "private": true,
   "description": "Run your own web apps in one desktop window, with schedules and notifications.",
+  "homepage": "https://offtab.org",
   "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@10.32.1",
