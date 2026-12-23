@@ -40,6 +40,41 @@ const showTrayHint = async (): Promise<void> => {
   });
 };
 
+/** Saves size, position and maximised state as they change, and once more on close. */
+const saveBoundsOnChange = (window: BrowserWindow, store: AppStateStore): void => {
+  const saveBounds = (): void => {
+    store.update({
+      window: { bounds: window.getNormalBounds(), isMaximized: window.isMaximized() },
+    });
+  };
+  window.on('resize', saveBounds);
+  window.on('move', saveBounds);
+  window.on('maximize', saveBounds);
+  window.on('unmaximize', saveBounds);
+  window.on('close', () => {
+    saveBounds();
+    store.saveNow();
+  });
+};
+
+/** Closing hides the window unless Offtab is quitting. Without a tray, explain once. */
+const hideOnClose = (
+  window: BrowserWindow,
+  store: AppStateStore,
+  options: MainWindowOptions,
+): void => {
+  window.on('close', (event) => {
+    if (options.isQuitting()) return;
+
+    event.preventDefault();
+    window.hide();
+    if (options.hasTray || store.get().hasShownTrayHint) return;
+    store.update({ hasShownTrayHint: true });
+    store.saveNow();
+    void showTrayHint();
+  });
+};
+
 /**
  * Creates the main window. Closing it hides it, unless Offtab is quitting. Its size, position
  * and maximised state are saved to `state.json`.
@@ -63,30 +98,8 @@ export const createMainWindow = (
     },
   });
 
-  const saveBounds = (): void => {
-    store.update({
-      window: { bounds: window.getNormalBounds(), isMaximized: window.isMaximized() },
-    });
-  };
-  window.on('resize', saveBounds);
-  window.on('move', saveBounds);
-  window.on('maximize', saveBounds);
-  window.on('unmaximize', saveBounds);
-
-  window.on('close', (event) => {
-    saveBounds();
-    store.saveNow();
-    if (options.isQuitting()) return;
-
-    event.preventDefault();
-    window.hide();
-    if (!options.hasTray && !store.get().hasShownTrayHint) {
-      store.update({ hasShownTrayHint: true });
-      store.saveNow();
-      void showTrayHint();
-    }
-  });
-
+  saveBoundsOnChange(window, store);
+  hideOnClose(window, store, options);
   window.once('ready-to-show', () => {
     if (store.get().window?.isMaximized) window.maximize();
     window.show();

@@ -1,26 +1,38 @@
 import js from '@eslint/js';
 import { defineConfig } from 'eslint/config';
 import prettier from 'eslint-config-prettier';
+import jsxA11y from 'eslint-plugin-jsx-a11y';
+import promise from 'eslint-plugin-promise';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+const ALLOWED_SHORT_NAMES = ['i', 'j', 'e', '_', 'x', 'y'];
+
 export default defineConfig(
-  { ignores: ['**/node_modules/', '**/out/', '**/dist/', '**/coverage/', 'plans/'] },
+  {
+    ignores: [
+      '**/node_modules/',
+      '**/out/',
+      '**/dist/',
+      '**/coverage/',
+      '**/test-results/',
+      'plans/',
+    ],
+  },
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
   tseslint.configs.stylisticTypeChecked,
   {
     languageOptions: {
       globals: globals.node,
-      parserOptions: {
-        projectService: true,
-        tsconfigRootDir: import.meta.dirname,
-      },
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },
+    plugins: { promise },
     rules: {
       '@typescript-eslint/consistent-type-imports': 'error',
       '@typescript-eslint/switch-exhaustiveness-check': 'error',
       'no-console': 'error',
+
       // Arrow functions only. Class methods are the one exception.
       'func-style': ['error', 'expression'],
       'prefer-arrow-callback': 'error',
@@ -36,7 +48,49 @@ export default defineConfig(
         'error',
         { functions: false, classes: true, variables: false, ignoreTypeReferences: true },
       ],
+
+      // Readability: errors.
+      'max-depth': ['error', 3],
+      'no-nested-ternary': 'error',
+      'no-else-return': ['error', { allowElseIf: false }],
+      'prefer-const': 'error',
+      'promise/prefer-await-to-then': 'error',
+
+      // Readability: warnings. They don't block merging; don't add new ones without a reason.
+      'max-lines-per-function': ['warn', { max: 40, skipBlankLines: true, skipComments: true }],
+      'max-lines': ['warn', { max: 300, skipBlankLines: true, skipComments: true }],
+      complexity: ['warn', 10],
+      '@typescript-eslint/no-magic-numbers': [
+        'warn',
+        {
+          ignore: [0, 1, -1],
+          ignoreArrayIndexes: true,
+          ignoreDefaultValues: true,
+          ignoreEnums: true,
+          ignoreReadonlyClassProperties: true,
+          ignoreTypeIndexes: true,
+        },
+      ],
+      'id-length': ['warn', { min: 2, exceptions: ALLOWED_SHORT_NAMES }],
     },
+  },
+  {
+    files: ['**/*.tsx'],
+    ...jsxA11y.flatConfigs.recommended,
+  },
+  {
+    // Constants are named at the top of a file; tests, config and copied-in UI components are exempt.
+    files: ['**/*.test.ts', '**/e2e/**', '**/*.config.{js,ts}', '**/components/ui/**'],
+    rules: {
+      'max-lines-per-function': 'off',
+      'max-lines': 'off',
+      '@typescript-eslint/no-magic-numbers': 'off',
+    },
+  },
+  {
+    // Config files load untyped plugins; type-aware rules add nothing there.
+    files: ['**/*.config.{js,ts}'],
+    ...tseslint.configs.disableTypeChecked,
   },
   prettier,
 );

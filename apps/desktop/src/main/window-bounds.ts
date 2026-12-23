@@ -8,10 +8,11 @@ export interface Bounds {
 /** How much of the window's title area must be on a screen for saved bounds to be reused. */
 const MIN_VISIBLE = 48;
 
-const overlap = (a: Bounds, b: Bounds): { width: number; height: number } => {
+const overlap = (first: Bounds, second: Bounds): { width: number; height: number } => {
   return {
-    width: Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x),
-    height: Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y),
+    width: Math.min(first.x + first.width, second.x + second.width) - Math.max(first.x, second.x),
+    height:
+      Math.min(first.y + first.height, second.y + second.height) - Math.max(first.y, second.y),
   };
 };
 

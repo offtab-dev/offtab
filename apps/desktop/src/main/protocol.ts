@@ -28,6 +28,9 @@ export const registerSchemePrivileges = (): void => {
   ]);
 };
 
+const NOT_FOUND = 404;
+const METHOD_NOT_ALLOWED = 405;
+
 const errorResponse = (status: number): Response => {
   return new Response(null, { status, headers: SECURITY_HEADERS });
 };
@@ -35,17 +38,17 @@ const errorResponse = (status: number): Response => {
 /** Serves Offtab's own UI from `uiRoot`. Must run after the app is ready. */
 export const handleUiProtocol = (uiRoot: string): void => {
   protocol.handle(SCHEME, async (request) => {
-    if (request.method !== 'GET') return errorResponse(405);
+    if (request.method !== 'GET') return errorResponse(METHOD_NOT_ALLOWED);
 
     const file = resolveUiFile(uiRoot, request.url);
-    if (!file) return errorResponse(404);
+    if (!file) return errorResponse(NOT_FOUND);
 
     try {
       const body = await readFile(file);
       const contentType = MIME_TYPES[extname(file)] ?? 'application/octet-stream';
       return new Response(body, { headers: { ...SECURITY_HEADERS, 'Content-Type': contentType } });
     } catch {
-      return errorResponse(404);
+      return errorResponse(NOT_FOUND);
     }
   });
 };

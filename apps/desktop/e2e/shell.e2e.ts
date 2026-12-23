@@ -29,7 +29,9 @@ test('closing the window hides it and keeps Offtab running', async ({ app, windo
 
   await expect
     .poll(() =>
-      app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().map((w) => w.isVisible())),
+      app.evaluate(({ BrowserWindow }) =>
+        BrowserWindow.getAllWindows().map((each) => each.isVisible()),
+      ),
     )
     .toEqual([false]);
 });

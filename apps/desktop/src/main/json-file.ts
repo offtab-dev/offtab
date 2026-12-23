@@ -16,16 +16,20 @@ export const readJsonFile = async <T>(
   }
 };
 
+const JSON_INDENT = 2;
+
+const serialise = (value: unknown): string => `${JSON.stringify(value, null, JSON_INDENT)}\n`;
+
 /** Writes JSON atomically: a crash mid-write leaves the old file intact. */
 export const writeJsonFile = async (file: string, value: unknown): Promise<void> => {
   const temporary = `${file}.${String(process.pid)}.tmp`;
-  await writeFile(temporary, `${JSON.stringify(value, null, 2)}\n`, { mode: 0o600 });
+  await writeFile(temporary, serialise(value), { mode: 0o600 });
   await rename(temporary, file);
 };
 
 /** Synchronous `writeJsonFile`, for the last write before Offtab exits. */
 export const writeJsonFileSync = (file: string, value: unknown): void => {
   const temporary = `${file}.${String(process.pid)}.tmp`;
-  writeFileSync(temporary, `${JSON.stringify(value, null, 2)}\n`, { mode: 0o600 });
+  writeFileSync(temporary, serialise(value), { mode: 0o600 });
   renameSync(temporary, file);
 };

@@ -76,7 +76,7 @@ const start = async (): Promise<void> => {
   app.on('activate', open);
 };
 
-const main = (): void => {
+const main = async (): Promise<void> => {
   if (!app.requestSingleInstanceLock()) {
     app.quit();
     return;
@@ -88,13 +88,13 @@ const main = (): void => {
     isQuitting = true;
     tray?.destroy();
   });
-  app
-    .whenReady()
-    .then(start)
-    .catch((error: unknown) => {
-      dialog.showErrorBox('Offtab couldn’t start', String(error));
-      app.exit(1);
-    });
+  try {
+    await app.whenReady();
+    await start();
+  } catch (error) {
+    dialog.showErrorBox('Offtab couldn’t start', String(error));
+    app.exit(1);
+  }
 };
 
-main();
+void main();

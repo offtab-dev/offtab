@@ -14,7 +14,7 @@ describe('command registry', () => {
     const registry = createCommandRegistry();
     registry.register([command('a'), command('b')]);
     registry.register([command('c')]);
-    expect(registry.list().map((c) => c.id)).toEqual(['a', 'b', 'c']);
+    expect(registry.list().map((entry) => entry.id)).toEqual(['a', 'b', 'c']);
   });
 
   it('removes commands with the function register returns', () => {
@@ -22,7 +22,7 @@ describe('command registry', () => {
     registry.register([command('a')]);
     const unregister = registry.register([command('b'), command('c')]);
     unregister();
-    expect(registry.list().map((c) => c.id)).toEqual(['a']);
+    expect(registry.list().map((entry) => entry.id)).toEqual(['a']);
   });
 
   it('replaces a command with the same id, and the old unregister leaves the new one', () => {
@@ -30,7 +30,7 @@ describe('command registry', () => {
     const unregisterOld = registry.register([command('theme', 'Use light theme')]);
     registry.register([command('theme', 'Use dark theme')]);
     unregisterOld();
-    expect(registry.list().map((c) => c.title)).toEqual(['Use dark theme']);
+    expect(registry.list().map((entry) => entry.title)).toEqual(['Use dark theme']);
   });
 
   it('tells subscribers about changes, and returns a stable list between changes', () => {

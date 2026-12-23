@@ -1,11 +1,10 @@
-import { useCallback, useState } from 'react';
 import { Outlet, useLoaderData } from 'react-router';
 import { CommandPalette } from '../palette/command-palette';
-import { useCoreCommands } from '../palette/use-core-commands';
-import { usePaletteShortcut } from '../palette/use-palette-shortcut';
+import { usePalette } from '../palette/use-palette';
 import { initTheme } from '../theme/theme';
 import { Sidebar } from './sidebar';
 import { TitleBar } from './title-bar';
+import { useSidebarCollapsed } from './use-sidebar-collapsed';
 
 /** Loaded before the shell first renders, so the layout never jumps. */
 export const appShellLoader = async () => {
@@ -18,46 +17,29 @@ export const appShellLoader = async () => {
 };
 
 export const AppShell = () => {
-  const { platform, isSidebarCollapsed: initiallyCollapsed } =
-    useLoaderData<typeof appShellLoader>();
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(initiallyCollapsed);
-  const [isPaletteOpen, setIsPaletteOpen] = useState(false);
-  const togglePalette = useCallback(() => {
-    setIsPaletteOpen((isOpen) => !isOpen);
-  }, []);
-  usePaletteShortcut(platform, togglePalette);
-  useCoreCommands();
-
-  const setCollapsed = (collapsed: boolean) => {
-    setIsSidebarCollapsed(collapsed);
-    void window.offtab.invoke('ui.setSidebarCollapsed', { collapsed });
-  };
+  const { platform, isSidebarCollapsed } = useLoaderData<typeof appShellLoader>();
+  const sidebar = useSidebarCollapsed(isSidebarCollapsed);
+  const palette = usePalette(platform);
 
   return (
     <div className="flex h-full">
       <Sidebar
         platform={platform}
-        isCollapsed={isSidebarCollapsed}
-        onCollapse={() => {
-          setCollapsed(true);
-        }}
-        onOpenPalette={() => {
-          setIsPaletteOpen(true);
-        }}
+        isCollapsed={sidebar.isCollapsed}
+        onCollapse={sidebar.collapse}
+        onOpenPalette={palette.open}
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <TitleBar
           platform={platform}
-          isSidebarCollapsed={isSidebarCollapsed}
-          onExpandSidebar={() => {
-            setCollapsed(false);
-          }}
+          isSidebarCollapsed={sidebar.isCollapsed}
+          onExpandSidebar={sidebar.expand}
         />
         <main className="min-h-0 flex-1 overflow-y-auto">
           <Outlet />
         </main>
       </div>
-      <CommandPalette isOpen={isPaletteOpen} onOpenChange={setIsPaletteOpen} />
+      <CommandPalette isOpen={palette.isOpen} onOpenChange={palette.setIsOpen} />
     </div>
   );
 };

@@ -17,6 +17,47 @@ interface CommandPaletteProps {
   readonly onOpenChange: (isOpen: boolean) => void;
 }
 
+interface PaletteItemProps {
+  readonly command: PaletteCommand;
+  readonly onSelect: () => void;
+}
+
+const PaletteItem = ({ command, onSelect }: PaletteItemProps) => {
+  const keywords = [...(command.keywords ?? []), ...(command.hint ? [command.hint] : [])];
+  return (
+    <CommandItem value={command.title} keywords={keywords} onSelect={onSelect}>
+      {command.icon && <command.icon size={16} aria-hidden="true" />}
+      <span className="flex-1">{command.title}</span>
+      {command.hint && <span className="font-mono text-[11px] text-muted">{command.hint}</span>}
+    </CommandItem>
+  );
+};
+
+interface PaletteGroupsProps {
+  readonly commands: readonly PaletteCommand[];
+  readonly onRun: (command: PaletteCommand) => void;
+}
+
+const PaletteGroups = ({ commands, onRun }: PaletteGroupsProps) => {
+  return COMMAND_GROUPS.map((group) => {
+    const inGroup = commands.filter((command) => command.group === group);
+    if (inGroup.length === 0) return null;
+    return (
+      <CommandGroup key={group} heading={group}>
+        {inGroup.map((command) => (
+          <PaletteItem
+            key={command.id}
+            command={command}
+            onSelect={() => {
+              onRun(command);
+            }}
+          />
+        ))}
+      </CommandGroup>
+    );
+  });
+};
+
 export const CommandPalette = ({ isOpen, onOpenChange }: CommandPaletteProps) => {
   const commands = useCommands();
   const navigate = useNavigate();
@@ -38,33 +79,7 @@ export const CommandPalette = ({ isOpen, onOpenChange }: CommandPaletteProps) =>
           <CommandInput placeholder="Jump to a page or run an action…" />
           <CommandList>
             <CommandEmpty>No matching commands.</CommandEmpty>
-            {COMMAND_GROUPS.map((group) => {
-              const inGroup = commands.filter((command) => command.group === group);
-              if (inGroup.length === 0) return null;
-              return (
-                <CommandGroup key={group} heading={group}>
-                  {inGroup.map((command) => (
-                    <CommandItem
-                      key={command.id}
-                      value={command.title}
-                      keywords={[
-                        ...(command.keywords ?? []),
-                        ...(command.hint ? [command.hint] : []),
-                      ]}
-                      onSelect={() => {
-                        runCommand(command);
-                      }}
-                    >
-                      {command.icon && <command.icon size={16} aria-hidden="true" />}
-                      <span className="flex-1">{command.title}</span>
-                      {command.hint && (
-                        <span className="font-mono text-[11px] text-muted">{command.hint}</span>
-                      )}
-                    </CommandItem>
-                  ))}
-                </CommandGroup>
-              );
-            })}
+            <PaletteGroups commands={commands} onRun={runCommand} />
           </CommandList>
         </Command>
       </DialogContent>

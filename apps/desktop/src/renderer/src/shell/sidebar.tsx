@@ -1,9 +1,8 @@
 import type { LucideIcon } from 'lucide-react';
-import { Bell, CalendarClock, LayoutGrid, PanelLeft, Search, Settings } from 'lucide-react';
+import { Bell, CalendarClock, LayoutGrid, Settings } from 'lucide-react';
 import { NavLink } from 'react-router';
-import { paletteShortcutLabel } from '../palette/use-palette-shortcut';
-import { IconButton } from './icon-button';
-import { Logo } from './logo';
+import { SearchButton } from './search-button';
+import { SidebarHeader } from './sidebar-header';
 
 interface NavItemProps {
   readonly to: string;
@@ -46,39 +45,8 @@ export const Sidebar = ({ platform, isCollapsed, onCollapse, onOpenPalette }: Si
         isCollapsed ? 'w-15' : 'w-58'
       }`}
     >
-      {/* Drags the window. On macOS, the traffic lights sit at its left end. */}
-      <div
-        className={`drag-region mb-2 flex h-10 shrink-0 items-center ${
-          isCollapsed ? 'justify-center' : `justify-between pr-0.5 ${isMac ? 'pl-17' : 'pl-2.5'}`
-        }`}
-      >
-        {!(isMac && isCollapsed) && (
-          <div className="flex items-center gap-2 text-[15px] font-semibold">
-            <Logo />
-            {!isCollapsed && <span>Offtab</span>}
-          </div>
-        )}
-        {!isCollapsed && (
-          <IconButton label="Collapse sidebar" onClick={onCollapse}>
-            <PanelLeft size={16} aria-hidden="true" />
-          </IconButton>
-        )}
-      </div>
-
-      <button
-        type="button"
-        onClick={onOpenPalette}
-        title={isCollapsed ? 'Search' : undefined}
-        className={`mb-2 flex h-row shrink-0 items-center gap-2.5 rounded-md border border-line bg-panel text-muted transition-colors hover:bg-hover hover:text-text ${
-          isCollapsed ? 'justify-center' : 'px-2.5'
-        }`}
-      >
-        <Search size={15} aria-hidden="true" className="shrink-0" />
-        <span className={isCollapsed ? 'sr-only' : 'flex-1 text-left'}>Search</span>
-        {!isCollapsed && (
-          <kbd className="font-mono text-[11px]">{paletteShortcutLabel(platform)}</kbd>
-        )}
-      </button>
+      <SidebarHeader isMac={isMac} isCollapsed={isCollapsed} onCollapse={onCollapse} />
+      <SearchButton platform={platform} isCollapsed={isCollapsed} onClick={onOpenPalette} />
 
       {!isCollapsed && (
         <>
