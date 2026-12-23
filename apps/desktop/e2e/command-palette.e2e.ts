@@ -1,0 +1,72 @@
+import { expect, launchOfftab, test } from './fixtures';
+
+const shortcut = process.platform === 'darwin' ? 'Meta+k' : 'Control+k';
+
+test('Ctrl/Cmd+K and the Search button open the palette, and Esc closes it', async ({ window }) => {
+  const palette = window.getByRole('dialog', { name: 'Command palette' });
+  await expect(window.getByRole('heading', { level: 1 })).toBeVisible();
+
+  await window.keyboard.press(shortcut);
+  await expect(palette).toBeVisible();
+  await expect(palette.getByRole('combobox')).toBeFocused();
+  await window.keyboard.press('Escape');
+  await expect(palette).toBeHidden();
+
+  await window.getByRole('button', { name: 'Search' }).click();
+  await expect(palette).toBeVisible();
+  await window.keyboard.press(shortcut);
+  await expect(palette).toBeHidden();
+});
+
+test('fuzzy search finds a page and Enter goes to it', async ({ window }) => {
+  await expect(window.getByRole('heading', { level: 1 })).toBeVisible();
+  await window.keyboard.press(shortcut);
+  await window.keyboard.type('sttngs');
+
+  const options = window.getByRole('option');
+  await expect(options.first()).toHaveText('Settings');
+  await window.keyboard.press('Enter');
+  await expect(window.getByRole('heading', { level: 1 })).toHaveText('Settings');
+  await expect(window.getByRole('dialog', { name: 'Command palette' })).toBeHidden();
+});
+
+test('arrow keys move through the commands', async ({ window }) => {
+  await expect(window.getByRole('heading', { level: 1 })).toBeVisible();
+  await window.keyboard.press(shortcut);
+
+  const selected = window.locator('[role="option"][aria-selected="true"]');
+  await expect(selected).toHaveText('Manage apps');
+  await window.keyboard.press('ArrowDown');
+  await expect(selected).toHaveText('Schedules');
+  await window.keyboard.press('Enter');
+  await expect(window.getByRole('heading', { level: 1 })).toHaveText('Schedules');
+});
+
+test('a search with no match says so', async ({ window }) => {
+  await expect(window.getByRole('heading', { level: 1 })).toBeVisible();
+  await window.keyboard.press(shortcut);
+  await window.keyboard.type('qqqzzz');
+  await expect(window.getByText('No matching commands.')).toBeVisible();
+});
+
+test('switching theme applies it and keeps it after a restart', async ({ home }) => {
+  const first = await launchOfftab(home);
+  const window = await first.firstWindow();
+  await expect(window.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(window.locator('html')).toHaveClass(/dark/);
+
+  await window.keyboard.press(shortcut);
+  await window.keyboard.type('light theme');
+  await window.keyboard.press('Enter');
+  await expect(window.locator('html')).not.toHaveClass(/dark/);
+  await first.close();
+
+  const second = await launchOfftab(home);
+  const reopened = await second.firstWindow();
+  await expect(reopened.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(reopened.locator('html')).not.toHaveClass(/dark/);
+
+  await reopened.keyboard.press(shortcut);
+  await expect(reopened.getByRole('option', { name: 'Switch to dark theme' })).toBeVisible();
+  await second.close();
+});

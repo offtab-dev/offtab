@@ -13,10 +13,10 @@ import { handleUiProtocol, registerSchemePrivileges } from './protocol';
 import { createTray } from './tray';
 import { canShowTrayIcon } from './tray-support';
 import { siteOf, UI_ENTRY_URL } from './ui-url';
+import { BACKGROUND_COLORS } from '../shared/theme';
 
 const PRELOAD_PATH = join(import.meta.dirname, '../preload/index.cjs');
 const UI_ROOT = join(import.meta.dirname, '../renderer');
-const DARK_BACKGROUND = '#151311';
 
 /** electron-vite's dev server, only set by `pnpm dev`. */
 const devServerUrl = app.isPackaged ? undefined : process.env.ELECTRON_RENDERER_URL;
@@ -54,7 +54,7 @@ const start = async (): Promise<void> => {
   const window = createMainWindow(store, {
     entryUrl,
     preloadPath: PRELOAD_PATH,
-    backgroundColor: DARK_BACKGROUND,
+    backgroundColor: BACKGROUND_COLORS[store.get().theme],
     hasTray,
     isQuitting: () => isQuitting,
   });

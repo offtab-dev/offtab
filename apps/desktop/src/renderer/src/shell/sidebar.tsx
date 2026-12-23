@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
-import { Bell, CalendarClock, LayoutGrid, PanelLeft, Settings } from 'lucide-react';
+import { Bell, CalendarClock, LayoutGrid, PanelLeft, Search, Settings } from 'lucide-react';
 import { NavLink } from 'react-router';
+import { paletteShortcutLabel } from '../palette/use-palette-shortcut';
 import { IconButton } from './icon-button';
 import { Logo } from './logo';
 
@@ -32,9 +33,10 @@ interface SidebarProps {
   readonly platform: string;
   readonly isCollapsed: boolean;
   readonly onCollapse: () => void;
+  readonly onOpenPalette: () => void;
 }
 
-export const Sidebar = ({ platform, isCollapsed, onCollapse }: SidebarProps) => {
+export const Sidebar = ({ platform, isCollapsed, onCollapse, onOpenPalette }: SidebarProps) => {
   const isMac = platform === 'darwin';
 
   return (
@@ -62,6 +64,21 @@ export const Sidebar = ({ platform, isCollapsed, onCollapse }: SidebarProps) => 
           </IconButton>
         )}
       </div>
+
+      <button
+        type="button"
+        onClick={onOpenPalette}
+        title={isCollapsed ? 'Search' : undefined}
+        className={`mb-2 flex h-row shrink-0 items-center gap-2.5 rounded-md border border-line bg-panel text-muted transition-colors hover:bg-hover hover:text-text ${
+          isCollapsed ? 'justify-center' : 'px-2.5'
+        }`}
+      >
+        <Search size={15} aria-hidden="true" className="shrink-0" />
+        <span className={isCollapsed ? 'sr-only' : 'flex-1 text-left'}>Search</span>
+        {!isCollapsed && (
+          <kbd className="font-mono text-[11px]">{paletteShortcutLabel(platform)}</kbd>
+        )}
+      </button>
 
       {!isCollapsed && (
         <>

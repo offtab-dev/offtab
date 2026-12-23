@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { THEMES } from './theme';
 
 /** Every IPC channel the renderer can call, with its request and response schemas. */
 export const ipcContract = {
@@ -15,12 +16,13 @@ export const ipcContract = {
   },
   'ui.getState': {
     request: z.undefined(),
-    response: z.object({ sidebarCollapsed: z.boolean() }),
+    response: z.object({ sidebarCollapsed: z.boolean(), theme: z.enum(THEMES) }),
   },
   'ui.setSidebarCollapsed': {
     request: z.object({ collapsed: z.boolean() }),
     response: z.undefined(),
   },
+  'ui.setTheme': { request: z.object({ theme: z.enum(THEMES) }), response: z.undefined() },
 } as const;
 
 export type IpcContract = typeof ipcContract;

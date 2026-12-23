@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 import { z } from 'zod';
+import { DEFAULT_THEME, THEMES } from '../shared/theme';
 import { DATA_DIR } from './data-folder';
 import { readJsonFile, writeJsonFileSync } from './json-file';
 
@@ -17,6 +18,7 @@ const appStateSchema = z.object({
   window: z.object({ bounds: boundsSchema, isMaximized: z.boolean() }).optional(),
   hasShownTrayHint: z.boolean().default(false),
   sidebarCollapsed: z.boolean().default(false),
+  theme: z.enum(THEMES).default(DEFAULT_THEME),
 });
 
 export type AppState = z.infer<typeof appStateSchema>;

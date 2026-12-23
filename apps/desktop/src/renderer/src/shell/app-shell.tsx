@@ -1,5 +1,9 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Outlet, useLoaderData } from 'react-router';
+import { CommandPalette } from '../palette/command-palette';
+import { useCoreCommands } from '../palette/use-core-commands';
+import { usePaletteShortcut } from '../palette/use-palette-shortcut';
+import { initTheme } from '../theme/theme';
 import { Sidebar } from './sidebar';
 import { TitleBar } from './title-bar';
 
@@ -9,6 +13,7 @@ export const appShellLoader = async () => {
     window.offtab.invoke('app.getInfo'),
     window.offtab.invoke('ui.getState'),
   ]);
+  initTheme(ui.theme);
   return { platform: info.platform, isSidebarCollapsed: ui.sidebarCollapsed };
 };
 
@@ -16,6 +21,12 @@ export const AppShell = () => {
   const { platform, isSidebarCollapsed: initiallyCollapsed } =
     useLoaderData<typeof appShellLoader>();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(initiallyCollapsed);
+  const [isPaletteOpen, setIsPaletteOpen] = useState(false);
+  const togglePalette = useCallback(() => {
+    setIsPaletteOpen((isOpen) => !isOpen);
+  }, []);
+  usePaletteShortcut(platform, togglePalette);
+  useCoreCommands();
 
   const setCollapsed = (collapsed: boolean) => {
     setIsSidebarCollapsed(collapsed);
@@ -30,6 +41,9 @@ export const AppShell = () => {
         onCollapse={() => {
           setCollapsed(true);
         }}
+        onOpenPalette={() => {
+          setIsPaletteOpen(true);
+        }}
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <TitleBar
@@ -43,6 +57,7 @@ export const AppShell = () => {
           <Outlet />
         </main>
       </div>
+      <CommandPalette isOpen={isPaletteOpen} onOpenChange={setIsPaletteOpen} />
     </div>
   );
 };

@@ -1,5 +1,6 @@
 import { app } from 'electron';
 import type { BrowserWindow } from 'electron';
+import { BACKGROUND_COLORS } from '../shared/theme';
 import type { AppStateStore } from './app-state';
 import { IpcDispatcher } from './ipc-dispatcher';
 
@@ -29,9 +30,16 @@ export const createDispatcher = ({ store, window }: HandlerDeps): IpcDispatcher 
   });
   dispatcher.handle('window.getState', () => ({ isMaximized: window.isMaximized() }));
 
-  dispatcher.handle('ui.getState', () => ({ sidebarCollapsed: store.get().sidebarCollapsed }));
+  dispatcher.handle('ui.getState', () => {
+    const { sidebarCollapsed, theme } = store.get();
+    return { sidebarCollapsed, theme };
+  });
   dispatcher.handle('ui.setSidebarCollapsed', ({ collapsed }) => {
     store.update({ sidebarCollapsed: collapsed });
+  });
+  dispatcher.handle('ui.setTheme', ({ theme }) => {
+    store.update({ theme });
+    window.setBackgroundColor(BACKGROUND_COLORS[theme]);
   });
   return dispatcher;
 };
