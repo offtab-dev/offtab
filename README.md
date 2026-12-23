@@ -18,6 +18,8 @@ pnpm check
 
 | Command             | What it does                            |
 | ------------------- | --------------------------------------- |
+| `pnpm dev`          | Start the desktop app with hot reload   |
+| `pnpm build`        | Build every package                     |
 | `pnpm lint`         | Lint every package with ESLint          |
 | `pnpm format`       | Format every file with Prettier         |
 | `pnpm format:check` | Check formatting without changing files |
