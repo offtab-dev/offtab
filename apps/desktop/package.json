@@ -1,5 +1,6 @@
 {
   "name": "@offtab/desktop",
+  "productName": "Offtab",
   "version": "0.0.0",
   "private": true,
   "description": "The Offtab desktop app.",
@@ -10,7 +11,8 @@
     "dev": "electron-vite dev --watch",
     "build": "electron-vite build",
     "preview": "electron-vite preview",
-    "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.web.json"
+    "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.web.json",
+    "test": "vitest run"
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.3.5",
@@ -20,10 +22,12 @@
     "electron": "45.8.2",
     "electron-vite": "6.0.0",
     "tailwindcss": "4.3.5",
-    "vite": "8.4.5"
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
   },
   "dependencies": {
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
   }
 }

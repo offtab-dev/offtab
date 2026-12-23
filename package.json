@@ -17,6 +17,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc -p tsconfig.json && pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
     "check": "pnpm lint && pnpm format:check && pnpm typecheck"
   },
   "devDependencies": {

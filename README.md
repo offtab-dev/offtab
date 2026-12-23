@@ -24,6 +24,7 @@ pnpm check
 | `pnpm format`       | Format every file with Prettier         |
 | `pnpm format:check` | Check formatting without changing files |
 | `pnpm typecheck`    | Type-check every package                |
+| `pnpm test`         | Run unit tests                          |
 | `pnpm check`        | Lint, check formatting and type-check   |
 
 ## Layout

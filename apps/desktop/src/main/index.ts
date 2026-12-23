@@ -1,6 +1,8 @@
 import { join } from 'node:path';
 import { app, BrowserWindow, dialog, session } from 'electron';
 import { devCsp } from './content-security-policy';
+import { registerIpc } from './ipc';
+import { IpcDispatcher } from './ipc-dispatcher';
 import { guardNavigation } from './navigation';
 import { handleUiProtocol, registerSchemePrivileges, siteOf, UI_ENTRY_URL } from './protocol';
 
@@ -54,8 +56,19 @@ function createWindow(): void {
 registerSchemePrivileges();
 guardNavigation(isOfftabUrl);
 
+function createDispatcher(): IpcDispatcher {
+  const dispatcher = new IpcDispatcher();
+  dispatcher.handle('app.getInfo', () => ({
+    name: app.getName(),
+    version: app.getVersion(),
+    platform: process.platform,
+  }));
+  return dispatcher;
+}
+
 function start(): void {
   handleUiProtocol(UI_ROOT);
+  registerIpc(createDispatcher(), isOfftabUrl);
   if (devServerUrl) applyDevCsp(devServerUrl);
   createWindow();
   app.on('activate', () => {
