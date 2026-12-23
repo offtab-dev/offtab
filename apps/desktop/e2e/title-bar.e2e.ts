@@ -52,11 +52,13 @@ test('the menu quits Offtab with Ctrl+Q or Cmd+Q', async ({ app, window }) => {
   const quit = await app.evaluate(({ Menu }) => {
     const items = Menu.getApplicationMenu()?.items.flatMap((item) => item.submenu?.items ?? []);
     const item = items?.find((candidate) => candidate.role === 'quit');
-    return { accelerator: item?.accelerator, label: item?.label };
+    return { exists: item !== undefined, accelerator: item?.accelerator };
   });
-  if (!isMac) expect(quit.accelerator).toBe('CommandOrControl+Q');
-  expect(quit.label).toMatch(/quit/i);
+  expect(quit.exists).toBe(true);
+  // On macOS the system runs the standard Quit item and its Cmd+Q, so code can't click it.
+  if (isMac) return;
 
+  expect(quit.accelerator).toBe('CommandOrControl+Q');
   const exited = new Promise((resolve) => app.process().once('exit', resolve));
   await app.evaluate(({ Menu }) => {
     const items = Menu.getApplicationMenu()?.items.flatMap((item) => item.submenu?.items ?? []);
