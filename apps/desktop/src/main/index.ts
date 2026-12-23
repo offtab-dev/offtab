@@ -1,10 +1,16 @@
 import { join } from 'node:path';
-import { app, BrowserWindow, dialog, session } from 'electron';
+import { app, dialog, session } from 'electron';
+import type { Tray } from 'electron';
+import { loadAppState } from './app-state';
 import { devCsp } from './content-security-policy';
+import { ensureDataDir } from './data-folder';
 import { registerIpc } from './ipc';
 import { IpcDispatcher } from './ipc-dispatcher';
+import { createMainWindow, revealWindow } from './main-window';
 import { guardNavigation } from './navigation';
 import { handleUiProtocol, registerSchemePrivileges, siteOf, UI_ENTRY_URL } from './protocol';
+import { createTray } from './tray';
+import { canShowTrayIcon } from './tray-support';
 
 const PRELOAD_PATH = join(import.meta.dirname, '../preload/index.cjs');
 const UI_ROOT = join(import.meta.dirname, '../renderer');
@@ -14,6 +20,10 @@ const DARK_BACKGROUND = '#151311';
 const devServerUrl = app.isPackaged ? undefined : process.env.ELECTRON_RENDERER_URL;
 const entryUrl = devServerUrl ?? UI_ENTRY_URL;
 const allowedSite = siteOf(new URL(entryUrl));
+
+/** Kept at module level so the tray icon isn't garbage-collected. */
+let tray: Tray | undefined;
+let isQuitting = false;
 
 function isOfftabUrl(url: string): boolean {
   return URL.canParse(url) && siteOf(new URL(url)) === allowedSite;
@@ -31,31 +41,6 @@ function applyDevCsp(serverUrl: string): void {
   );
 }
 
-function createWindow(): void {
-  const window = new BrowserWindow({
-    width: 1200,
-    height: 800,
-    minWidth: 720,
-    minHeight: 480,
-    show: false,
-    backgroundColor: DARK_BACKGROUND,
-    webPreferences: {
-      preload: PRELOAD_PATH,
-      contextIsolation: true,
-      sandbox: true,
-      nodeIntegration: false,
-    },
-  });
-
-  window.once('ready-to-show', () => {
-    window.show();
-  });
-  void window.loadURL(entryUrl);
-}
-
-registerSchemePrivileges();
-guardNavigation(isOfftabUrl);
-
 function createDispatcher(): IpcDispatcher {
   const dispatcher = new IpcDispatcher();
   dispatcher.handle('app.getInfo', () => ({
@@ -66,24 +51,56 @@ function createDispatcher(): IpcDispatcher {
   return dispatcher;
 }
 
-function start(): void {
+async function start(): Promise<void> {
+  await ensureDataDir();
+  const [state, hasTray] = await Promise.all([loadAppState(), canShowTrayIcon()]);
+
   handleUiProtocol(UI_ROOT);
-  registerIpc(createDispatcher(), isOfftabUrl);
   if (devServerUrl) applyDevCsp(devServerUrl);
-  createWindow();
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+  registerIpc(createDispatcher(), isOfftabUrl);
+
+  const window = createMainWindow(state, {
+    entryUrl,
+    preloadPath: PRELOAD_PATH,
+    backgroundColor: DARK_BACKGROUND,
+    hasTray,
+    isQuitting: () => isQuitting,
   });
+  const open = (): void => {
+    revealWindow(window);
+  };
+
+  if (hasTray) {
+    tray = createTray({
+      open,
+      quit: () => {
+        app.quit();
+      },
+    });
+  }
+  app.on('second-instance', open);
+  app.on('activate', open);
 }
 
-app
-  .whenReady()
-  .then(start)
-  .catch((error: unknown) => {
-    dialog.showErrorBox('Offtab couldn’t start', String(error));
-    app.exit(1);
-  });
+function main(): void {
+  if (!app.requestSingleInstanceLock()) {
+    app.quit();
+    return;
+  }
 
-app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit();
-});
+  registerSchemePrivileges();
+  guardNavigation(isOfftabUrl);
+  app.on('before-quit', () => {
+    isQuitting = true;
+    tray?.destroy();
+  });
+  app
+    .whenReady()
+    .then(start)
+    .catch((error: unknown) => {
+      dialog.showErrorBox('Offtab couldn’t start', String(error));
+      app.exit(1);
+    });
+}
+
+main();

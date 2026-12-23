@@ -38,3 +38,13 @@ examples/   example apps
 ## Licence
 
 [MIT](LICENSE)
+
+## Known issues
+
+### Tray icon on Linux
+
+Closing Offtab's window keeps it running in the tray. Most Linux desktops show tray icons, but
+GNOME needs the
+[AppIndicator and KStatusNotifierItem Support](https://extensions.gnome.org/extension/615/appindicator-support/)
+extension. Without it, Offtab shows a one-time message when you first close the window. Launch
+Offtab again to reopen it, or press Ctrl+Q in its window to quit.
