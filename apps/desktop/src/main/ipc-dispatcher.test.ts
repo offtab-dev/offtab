@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { OfftabError } from '../shared/errors';
 import { IpcDispatcher } from './ipc-dispatcher';
 import type { IpcHandler } from './ipc-dispatcher';
@@ -73,6 +73,29 @@ describe('IpcDispatcher', () => {
     );
     const result = await dispatcher.dispatch(CALLER, 'app.getInfo', undefined);
     expect(result).toMatchObject({ ok: false, error: { code: 'INVALID_RESPONSE' } });
+  });
+
+  it('reports each rejection with the original error, but never the request', async () => {
+    const onReject = vi.fn();
+    const crash = new Error('disk full');
+    const dispatcher = new IpcDispatcher(onReject);
+    dispatcher.handle('app.getInfo', () => {
+      throw crash;
+    });
+    dispatcher.handle('ui.setTheme', () => undefined);
+
+    await dispatcher.dispatch(CALLER, 'app.getInfo', undefined);
+    await dispatcher.dispatch(CALLER, 'ui.setTheme', { theme: 'secret-token-value' });
+
+    expect(onReject).toHaveBeenNthCalledWith(1, {
+      channel: 'app.getInfo',
+      code: 'INTERNAL_ERROR',
+      caller: CALLER,
+      cause: crash,
+    });
+    const invalid = onReject.mock.calls[1]?.[0] as { code: string; cause: unknown };
+    expect(invalid.code).toBe('INVALID_REQUEST');
+    expect(JSON.stringify(invalid.cause)).not.toContain('secret-token-value');
   });
 
   it('refuses a second handler for the same channel', () => {

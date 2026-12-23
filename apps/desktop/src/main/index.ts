@@ -8,6 +8,7 @@ import { ensureDataDir } from './data-folder';
 import { registerIpc } from './ipc';
 import { createDispatcher } from './ipc-handlers';
 import { createMainWindow, revealWindow } from './main-window';
+import { createLogger, setUpLogging } from './logger';
 import { guardNavigation } from './navigation';
 import { handleUiProtocol, registerSchemePrivileges } from './protocol';
 import { createTray } from './tray';
@@ -22,6 +23,8 @@ const UI_ROOT = join(import.meta.dirname, '../renderer');
 const devServerUrl = app.isPackaged ? undefined : process.env.ELECTRON_RENDERER_URL;
 const entryUrl = devServerUrl ?? UI_ENTRY_URL;
 const allowedSite = siteOf(new URL(entryUrl));
+
+const logger = createLogger('app');
 
 /** Kept at module level so the tray icon isn't garbage-collected. */
 let tray: Tray | undefined;
@@ -45,6 +48,8 @@ const applyDevCsp = (serverUrl: string): void => {
 
 const start = async (): Promise<void> => {
   await ensureDataDir();
+  setUpLogging();
+  logger.info('Offtab started', { version: app.getVersion(), platform: process.platform });
   const [state, hasTray] = await Promise.all([loadAppState(), canShowTrayIcon()]);
   const store = createAppStateStore(state);
 
@@ -59,7 +64,8 @@ const start = async (): Promise<void> => {
     isQuitting: () => isQuitting,
   });
   // Same tick as loadURL, so this runs before the page can make a call.
-  registerIpc(createDispatcher({ store, window }), isOfftabUrl);
+  const ipcLogger = createLogger('ipc');
+  registerIpc(createDispatcher({ store, window, logger: ipcLogger }), isOfftabUrl, ipcLogger);
   const open = (): void => {
     revealWindow(window);
   };
@@ -92,6 +98,7 @@ const main = async (): Promise<void> => {
     await app.whenReady();
     await start();
   } catch (error) {
+    logger.error('Offtab couldn’t start', error);
     dialog.showErrorBox('Offtab couldn’t start', String(error));
     app.exit(1);
   }
