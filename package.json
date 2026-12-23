@@ -21,6 +21,7 @@
     "typecheck": "tsc -p tsconfig.json && pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
     "test:e2e": "pnpm -r --if-present test:e2e",
+    "licences": "node scripts/check-licences.ts",
     "spell": "cspell --no-progress --dot \"**/*.{ts,tsx,js,md,json,yml,yaml,css,html}\"",
     "check": "pnpm lint && pnpm format:check && pnpm typecheck"
   },
