@@ -16,16 +16,17 @@ pnpm install
 pnpm check
 ```
 
-| Command             | What it does                            |
-| ------------------- | --------------------------------------- |
-| `pnpm dev`          | Start the desktop app with hot reload   |
-| `pnpm build`        | Build every package                     |
-| `pnpm lint`         | Lint every package with ESLint          |
-| `pnpm format`       | Format every file with Prettier         |
-| `pnpm format:check` | Check formatting without changing files |
-| `pnpm typecheck`    | Type-check every package                |
-| `pnpm test`         | Run unit tests                          |
-| `pnpm check`        | Lint, check formatting and type-check   |
+| Command             | What it does                                           |
+| ------------------- | ------------------------------------------------------ |
+| `pnpm dev`          | Start the desktop app with hot reload                  |
+| `pnpm build`        | Build every package                                    |
+| `pnpm lint`         | Lint every package with ESLint                         |
+| `pnpm format`       | Format every file with Prettier                        |
+| `pnpm format:check` | Check formatting without changing files                |
+| `pnpm typecheck`    | Type-check every package                               |
+| `pnpm test`         | Run unit tests                                         |
+| `pnpm test:e2e`     | Build the app and run end-to-end tests with Playwright |
+| `pnpm check`        | Lint, check formatting and type-check                  |
 
 ## Layout
 

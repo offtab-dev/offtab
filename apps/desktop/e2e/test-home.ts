@@ -1,0 +1,37 @@
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
+export const APP_DIR = resolve(import.meta.dirname, '..');
+
+export interface TestHome {
+  readonly dir: string;
+  /** Environment that points Offtab at this home instead of the real one. */
+  readonly env: Record<string, string>;
+  /** Electron profile inside the test home, so tests don't clash with a running Offtab. */
+  readonly userDataArg: string;
+  readonly remove: () => Promise<void>;
+}
+
+/**
+ * A throwaway home folder. The tray hint is marked as shown, so machines without a tray (CI)
+ * don't get a dialog when a test closes the window.
+ */
+export const createTestHome = async (): Promise<TestHome> => {
+  const dir = await mkdtemp(join(tmpdir(), 'offtab-e2e-'));
+  await mkdir(join(dir, '.offtab'));
+  await writeFile(join(dir, '.offtab', 'state.json'), JSON.stringify({ hasShownTrayHint: true }));
+
+  const env = Object.fromEntries(
+    Object.entries(process.env).filter(
+      (entry): entry is [string, string] =>
+        entry[1] !== undefined && entry[0] !== 'ELECTRON_RENDERER_URL',
+    ),
+  );
+  return {
+    dir,
+    env: { ...env, HOME: dir, USERPROFILE: dir },
+    userDataArg: `--user-data-dir=${join(dir, 'electron')}`,
+    remove: () => rm(dir, { recursive: true, force: true }),
+  };
+};

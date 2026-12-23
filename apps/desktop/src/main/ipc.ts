@@ -2,7 +2,7 @@ import { ipcMain } from 'electron';
 import { IPC_INVOKE_CHANNEL } from '../shared/ipc-protocol';
 import type { IpcResult } from '../shared/ipc-protocol';
 import type { IpcDispatcher } from './ipc-dispatcher';
-import { siteOf } from './protocol';
+import { siteOf } from './ui-url';
 
 /** Routes every renderer call through the dispatcher. Only Offtab's own pages may call. */
 export const registerIpc = (

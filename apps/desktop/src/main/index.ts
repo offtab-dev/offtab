@@ -8,9 +8,10 @@ import { registerIpc } from './ipc';
 import { IpcDispatcher } from './ipc-dispatcher';
 import { createMainWindow, revealWindow } from './main-window';
 import { guardNavigation } from './navigation';
-import { handleUiProtocol, registerSchemePrivileges, siteOf, UI_ENTRY_URL } from './protocol';
+import { handleUiProtocol, registerSchemePrivileges } from './protocol';
 import { createTray } from './tray';
 import { canShowTrayIcon } from './tray-support';
+import { siteOf, UI_ENTRY_URL } from './ui-url';
 
 const PRELOAD_PATH = join(import.meta.dirname, '../preload/index.cjs');
 const UI_ROOT = join(import.meta.dirname, '../renderer');

@@ -1,10 +1,8 @@
 import { readFile } from 'node:fs/promises';
-import { extname, resolve, sep } from 'node:path';
+import { extname } from 'node:path';
 import { protocol } from 'electron';
 import { PRODUCTION_CSP } from './content-security-policy';
-
-export const SCHEME = 'offtab';
-export const UI_ENTRY_URL = `${SCHEME}://ui/index.html`;
+import { resolveUiFile, SCHEME } from './ui-url';
 
 const MIME_TYPES: Readonly<Record<string, string>> = {
   '.html': 'text/html; charset=utf-8',
@@ -23,37 +21,11 @@ const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
 } as const;
 
-/**
- * Scheme and host, for example `offtab://ui`. Use this instead of `URL.origin`, which is
- * `"null"` for custom schemes in Node.
- */
-export const siteOf = (url: URL): string => {
-  return `${url.protocol}//${url.host}`;
-};
-
 /** Must run before the app is ready. */
 export const registerSchemePrivileges = (): void => {
   protocol.registerSchemesAsPrivileged([
     { scheme: SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true } },
   ]);
-};
-
-/** Returns the file to serve for a `offtab://ui/...` URL, or null if it's outside `uiRoot`. */
-export const resolveUiFile = (uiRoot: string, requestUrl: string): string | null => {
-  const url = new URL(requestUrl);
-  if (siteOf(url) !== siteOf(new URL(UI_ENTRY_URL))) return null;
-
-  let pathname: string;
-  try {
-    pathname = decodeURIComponent(url.pathname);
-  } catch {
-    return null;
-  }
-  if (pathname === '/') pathname = '/index.html';
-
-  const root = resolve(uiRoot);
-  const file = resolve(root, `.${pathname}`);
-  return file.startsWith(root + sep) ? file : null;
 };
 
 const errorResponse = (status: number): Response => {
