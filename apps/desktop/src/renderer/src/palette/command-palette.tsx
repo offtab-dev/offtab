@@ -10,12 +10,8 @@ import {
 import { Dialog, DialogContent, DialogTitle } from '../components/ui/dialog';
 import { COMMAND_GROUPS } from './command-registry';
 import type { PaletteCommand } from './command-registry';
+import { usePaletteStore } from './palette-store';
 import { useCommands } from './use-commands';
-
-interface CommandPaletteProps {
-  readonly isOpen: boolean;
-  readonly onOpenChange: (isOpen: boolean) => void;
-}
 
 interface PaletteItemProps {
   readonly command: PaletteCommand;
@@ -58,12 +54,14 @@ const PaletteGroups = ({ commands, onRun }: PaletteGroupsProps) => {
   });
 };
 
-export const CommandPalette = ({ isOpen, onOpenChange }: CommandPaletteProps) => {
+export const CommandPalette = () => {
+  const isOpen = usePaletteStore((state) => state.isOpen);
+  const setOpen = usePaletteStore((state) => state.setOpen);
   const commands = useCommands();
   const navigate = useNavigate();
 
   const runCommand = (command: PaletteCommand) => {
-    onOpenChange(false);
+    setOpen(false);
     void command.run({
       navigate: (to) => {
         void navigate(to);
@@ -72,7 +70,7 @@ export const CommandPalette = ({ isOpen, onOpenChange }: CommandPaletteProps) =>
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+    <Dialog open={isOpen} onOpenChange={setOpen}>
       <DialogContent>
         <DialogTitle>Command palette</DialogTitle>
         <Command label="Command palette">

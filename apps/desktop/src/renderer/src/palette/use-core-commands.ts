@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import { Bell, CalendarClock, LayoutGrid, Moon, Settings, Sun } from 'lucide-react';
 import { useMemo } from 'react';
-import { setTheme, useTheme } from '../theme/theme';
+import { useThemeStore } from '../theme/theme-store';
 import type { PaletteCommand } from './command-registry';
 import { useRegisterCommands } from './use-commands';
 
@@ -30,10 +30,11 @@ const PAGES: readonly PaletteCommand[] = [
 
 /** Offtab's own commands: its pages, and switching theme. */
 export const useCoreCommands = (): void => {
-  const theme = useTheme();
+  const theme = useThemeStore((state) => state.theme);
+  const setTheme = useThemeStore((state) => state.setTheme);
 
   const commands = useMemo((): readonly PaletteCommand[] => {
-    const isDark = theme !== 'light';
+    const isDark = theme === 'dark';
     const themeCommand: PaletteCommand = {
       id: 'theme.switch',
       title: isDark ? 'Switch to light theme' : 'Switch to dark theme',
@@ -45,7 +46,7 @@ export const useCoreCommands = (): void => {
       },
     };
     return [...PAGES, themeCommand];
-  }, [theme]);
+  }, [theme, setTheme]);
 
   useRegisterCommands(commands);
 };

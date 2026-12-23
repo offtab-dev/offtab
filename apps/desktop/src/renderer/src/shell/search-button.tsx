@@ -1,18 +1,21 @@
 import { Search } from 'lucide-react';
+import { usePaletteStore } from '../palette/palette-store';
 import { paletteShortcutLabel } from '../palette/use-palette-shortcut';
 
 interface SearchButtonProps {
   readonly platform: string;
   readonly isCollapsed: boolean;
-  readonly onClick: () => void;
 }
 
 /** Opens the command palette. */
-export const SearchButton = ({ platform, isCollapsed, onClick }: SearchButtonProps) => {
+export const SearchButton = ({ platform, isCollapsed }: SearchButtonProps) => {
+  const setOpen = usePaletteStore((state) => state.setOpen);
   return (
     <button
       type="button"
-      onClick={onClick}
+      onClick={() => {
+        setOpen(true);
+      }}
       title={isCollapsed ? 'Search' : undefined}
       className={`mb-2 flex h-row shrink-0 items-center gap-2.5 rounded-md border border-line bg-panel text-muted transition-colors hover:bg-hover hover:text-text ${
         isCollapsed ? 'justify-center' : 'px-2.5'

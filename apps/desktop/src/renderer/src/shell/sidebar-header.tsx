@@ -1,14 +1,15 @@
 import { PanelLeft } from 'lucide-react';
 import { IconButton } from './icon-button';
 import { Logo } from './logo';
+import { useSidebarStore } from './sidebar-store';
 
 interface SidebarHeaderProps {
   readonly isMac: boolean;
   readonly isCollapsed: boolean;
-  readonly onCollapse: () => void;
 }
 
-export const SidebarHeader = ({ isMac, isCollapsed, onCollapse }: SidebarHeaderProps) => {
+export const SidebarHeader = ({ isMac, isCollapsed }: SidebarHeaderProps) => {
+  const setCollapsed = useSidebarStore((state) => state.setCollapsed);
   // Drags the window. On macOS, the traffic lights sit at its left end.
   return (
     <div
@@ -23,7 +24,12 @@ export const SidebarHeader = ({ isMac, isCollapsed, onCollapse }: SidebarHeaderP
         </div>
       )}
       {!isCollapsed && (
-        <IconButton label="Collapse sidebar" onClick={onCollapse}>
+        <IconButton
+          label="Collapse sidebar"
+          onClick={() => {
+            setCollapsed(true);
+          }}
+        >
           <PanelLeft size={16} aria-hidden="true" />
         </IconButton>
       )}

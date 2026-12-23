@@ -3,6 +3,7 @@ import { Bell, CalendarClock, LayoutGrid, Settings } from 'lucide-react';
 import { NavLink } from 'react-router';
 import { SearchButton } from './search-button';
 import { SidebarHeader } from './sidebar-header';
+import { useSidebarStore } from './sidebar-store';
 
 interface NavItemProps {
   readonly to: string;
@@ -30,13 +31,11 @@ const NavItem = ({ to, label, icon: Icon, isCollapsed }: NavItemProps) => {
 
 interface SidebarProps {
   readonly platform: string;
-  readonly isCollapsed: boolean;
-  readonly onCollapse: () => void;
-  readonly onOpenPalette: () => void;
 }
 
-export const Sidebar = ({ platform, isCollapsed, onCollapse, onOpenPalette }: SidebarProps) => {
+export const Sidebar = ({ platform }: SidebarProps) => {
   const isMac = platform === 'darwin';
+  const isCollapsed = useSidebarStore((state) => state.isCollapsed);
 
   return (
     <nav
@@ -45,8 +44,8 @@ export const Sidebar = ({ platform, isCollapsed, onCollapse, onOpenPalette }: Si
         isCollapsed ? 'w-15' : 'w-58'
       }`}
     >
-      <SidebarHeader isMac={isMac} isCollapsed={isCollapsed} onCollapse={onCollapse} />
-      <SearchButton platform={platform} isCollapsed={isCollapsed} onClick={onOpenPalette} />
+      <SidebarHeader isMac={isMac} isCollapsed={isCollapsed} />
+      <SearchButton platform={platform} isCollapsed={isCollapsed} />
 
       {!isCollapsed && (
         <>

@@ -2,17 +2,18 @@ import { PanelLeft } from 'lucide-react';
 import { Fragment } from 'react';
 import { IconButton } from './icon-button';
 import { useCrumbs } from './route-handle';
+import { useSidebarStore } from './sidebar-store';
 import { WindowControls } from './window-controls';
 
 interface TitleBarProps {
   readonly platform: string;
-  readonly isSidebarCollapsed: boolean;
-  readonly onExpandSidebar: () => void;
 }
 
 /** Breadcrumb and window controls. The whole bar moves the window, apart from its buttons. */
-export const TitleBar = ({ platform, isSidebarCollapsed, onExpandSidebar }: TitleBarProps) => {
+export const TitleBar = ({ platform }: TitleBarProps) => {
   const crumbs = useCrumbs();
+  const isSidebarCollapsed = useSidebarStore((state) => state.isCollapsed);
+  const setSidebarCollapsed = useSidebarStore((state) => state.setCollapsed);
   const isMac = platform === 'darwin';
   // The collapsed sidebar is narrower than the macOS traffic lights.
   const clearsTrafficLights = isMac && isSidebarCollapsed;
@@ -25,7 +26,12 @@ export const TitleBar = ({ platform, isSidebarCollapsed, onExpandSidebar }: Titl
     >
       <div className="flex min-w-0 items-center gap-1.5 text-muted">
         {isSidebarCollapsed && (
-          <IconButton label="Expand sidebar" onClick={onExpandSidebar}>
+          <IconButton
+            label="Expand sidebar"
+            onClick={() => {
+              setSidebarCollapsed(false);
+            }}
+          >
             <PanelLeft size={16} aria-hidden="true" />
           </IconButton>
         )}

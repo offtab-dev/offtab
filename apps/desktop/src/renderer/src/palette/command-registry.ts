@@ -1,3 +1,4 @@
+import { createStore } from 'zustand/vanilla';
 import type { LucideIcon } from 'lucide-react';
 
 /** Groups, in the order the palette shows them. */
@@ -21,41 +22,27 @@ export interface PaletteCommand {
   readonly run: (context: CommandContext) => void | Promise<void>;
 }
 
-export interface CommandRegistry {
+interface CommandRegistryState {
+  readonly commands: readonly PaletteCommand[];
   /** Adds commands and returns a function that removes them again. A new id replaces an old one. */
   readonly register: (commands: readonly PaletteCommand[]) => () => void;
-  readonly list: () => readonly PaletteCommand[];
-  readonly subscribe: (listener: () => void) => () => void;
 }
 
-export const createCommandRegistry = (): CommandRegistry => {
-  const commands = new Map<string, PaletteCommand>();
-  const listeners = new Set<() => void>();
-  let snapshot: readonly PaletteCommand[] = [];
-
-  const changed = (): void => {
-    snapshot = [...commands.values()];
-    for (const listener of listeners) listener();
-  };
-
-  return {
+export const createCommandRegistry = () =>
+  createStore<CommandRegistryState>()((set) => ({
+    commands: [],
     register: (added) => {
-      for (const command of added) commands.set(command.id, command);
-      changed();
+      const addedIds = new Set(added.map((command) => command.id));
+      set(({ commands }) => ({
+        commands: [...commands.filter((command) => !addedIds.has(command.id)), ...added],
+      }));
       return () => {
-        for (const command of added) {
-          if (commands.get(command.id) === command) commands.delete(command.id);
-        }
-        changed();
+        set(({ commands }) => ({
+          commands: commands.filter((command) => !added.includes(command)),
+        }));
       };
     },
-    list: () => snapshot,
-    subscribe: (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-  };
-};
+  }));
 
 /** The registry every part of Offtab adds its commands to. */
 export const commandRegistry = createCommandRegistry();

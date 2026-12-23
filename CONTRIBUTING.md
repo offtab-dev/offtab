@@ -65,6 +65,9 @@ reason: function and file length, complexity, magic numbers and short names.
 ## React
 
 - Function components only, with logic in small custom hooks.
+- Keep state local with `useState`. Shared UI state, such as the theme, sidebar and palette, lives
+  in [Zustand](https://zustand.docs.pmnd.rs/) stores (`*-store.ts`). Components read only the
+  parts they need: `useSidebarStore((state) => state.isCollapsed)`.
 - Build the UI from the components in `components/ui`, styled with Tailwind and the theme tokens.
   Don't hard-code colours.
 - Every control has a label and works from the keyboard. ESLint runs `jsx-a11y`.

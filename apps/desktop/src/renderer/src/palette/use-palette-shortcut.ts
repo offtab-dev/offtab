@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
+import { usePaletteStore } from './palette-store';
 
 /** Ctrl+K, or Cmd+K on macOS, toggles the palette. */
-export const usePaletteShortcut = (platform: string, toggle: () => void): void => {
+export const usePaletteShortcut = (platform: string): void => {
+  const toggle = usePaletteStore((state) => state.toggle);
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const hasModifier = platform === 'darwin' ? event.metaKey : event.ctrlKey;

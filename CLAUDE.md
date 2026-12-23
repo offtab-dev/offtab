@@ -26,6 +26,7 @@ notifications. `CONTRIBUTING.md` has the full standards; this is the short versi
 - Every IPC channel is in `src/shared/ipc-contract.ts` with zod schemas. Add it there first.
 - Throw `OfftabError` with a stable `code`. Log with `createLogger(scope)`, never `console.log`.
   Never log secrets, tokens or request bodies.
+- Shared UI state lives in Zustand stores (`*-store.ts`); local state uses `useState`.
 - Files in kebab-case. Named exports. No barrel files.
 - Comments only for what the code can't say.
 - Conventional Commits: `feat(desktop): add the command palette`.
