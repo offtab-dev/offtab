@@ -1,7 +1,57 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+@import './theme/tokens.css';
 
-html,
-body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Only theme colours exist, so nothing can hard-code a palette colour. */
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-bg: var(--offtab-color-bg);
+  --color-sidebar: var(--offtab-color-sidebar);
+  --color-panel: var(--offtab-color-panel);
+  --color-hover: var(--offtab-color-hover);
+  --color-line: var(--offtab-color-line);
+  --color-text: var(--offtab-color-text);
+  --color-muted: var(--offtab-color-muted);
+  --color-accent: var(--offtab-color-accent);
+  --color-accent-text: var(--offtab-color-accent-text);
+  --color-accent-bg: var(--offtab-color-accent-bg);
+  --color-on-accent: var(--offtab-color-on-accent);
+  --color-ok: var(--offtab-color-ok);
+  --color-danger: var(--offtab-color-danger);
+  --color-warn: var(--offtab-color-warn);
+  --color-shade: var(--offtab-color-shade);
+
+  --font-sans: var(--offtab-font-sans);
+  --font-mono: var(--offtab-font-mono);
+
+  --spacing: var(--offtab-spacing);
+  --spacing-row: var(--offtab-row-height);
+  --radius-sm: var(--offtab-radius-sm);
+  --radius-md: var(--offtab-radius-md);
+  --radius-lg: var(--offtab-radius-lg);
+
+  --default-transition-duration: var(--offtab-duration);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--offtab-color-bg);
+    color: var(--offtab-color-text);
+    font-family: var(--offtab-font-sans);
+    font-size: var(--offtab-text-base);
+    line-height: var(--offtab-line-height);
+    -webkit-font-smoothing: antialiased;
+  }
 }

@@ -1,0 +1,64 @@
+/*
+ * Offtab's theme tokens. The one source for colours, fonts, sizes and motion.
+ * Light values are the base; `.dark` on <html> switches to dark, which is the default.
+ * Feature 03 publishes these to apps.
+ */
+
+:root {
+  color-scheme: light;
+
+  --offtab-color-bg: #fbfaf8;
+  --offtab-color-sidebar: #f3f1ed;
+  --offtab-color-panel: #ffffff;
+  --offtab-color-hover: #eae6e0;
+  --offtab-color-line: #e6e2db;
+  --offtab-color-text: #1c1917;
+  --offtab-color-muted: #635c54;
+  --offtab-color-accent: #d97706;
+  --offtab-color-accent-text: #a44a08;
+  --offtab-color-accent-bg: #fdf0dc;
+  --offtab-color-on-accent: #1c1917;
+  --offtab-color-ok: #15803d;
+  --offtab-color-danger: #b91c1c;
+  --offtab-color-warn: #8a5a06;
+  --offtab-color-shade: rgb(28 25 23 / 30%);
+
+  --offtab-font-sans: 'Inter Variable', system-ui, sans-serif;
+  --offtab-font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --offtab-text-base: 13px;
+  --offtab-line-height: 1.45;
+
+  --offtab-spacing: 4px;
+  --offtab-row-height: 32px;
+  --offtab-radius-sm: 4px;
+  --offtab-radius-md: 6px;
+  --offtab-radius-lg: 10px;
+
+  --offtab-duration: 150ms;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --offtab-color-bg: #151311;
+  --offtab-color-sidebar: #1b1916;
+  --offtab-color-panel: #22201c;
+  --offtab-color-hover: #2c2925;
+  --offtab-color-line: #33302b;
+  --offtab-color-text: #edeae5;
+  --offtab-color-muted: #a8a096;
+  --offtab-color-accent: #f59e0b;
+  --offtab-color-accent-text: #fbbf24;
+  --offtab-color-accent-bg: #3b2a10;
+  --offtab-color-on-accent: #1c1917;
+  --offtab-color-ok: #4ade80;
+  --offtab-color-danger: #f87171;
+  --offtab-color-warn: #facc15;
+  --offtab-color-shade: rgb(0 0 0 / 55%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --offtab-duration: 0ms;
+  }
+}
