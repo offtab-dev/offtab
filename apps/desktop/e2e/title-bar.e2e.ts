@@ -1,4 +1,4 @@
-import { expect, launchOfftab, test } from './fixtures';
+import { expect, test } from './fixtures';
 
 const isMac = process.platform === 'darwin';
 
@@ -67,8 +67,12 @@ test('the menu quits Offtab with Ctrl+Q or Cmd+Q', async ({ app, window }) => {
   await exited;
 });
 
-test('the sidebar collapses to icons and stays collapsed after a restart', async ({ home }) => {
-  const first = await launchOfftab(home);
+test('the sidebar collapses to icons and stays collapsed after a restart', async ({
+  launchApp,
+}) => {
+  // Two launches and quits, which take a while on CI's macOS runners.
+  test.slow();
+  const first = await launchApp();
   const window = await first.firstWindow();
   const sidebar = window.getByRole('navigation', { name: 'Main' });
   await window.getByRole('button', { name: 'Collapse sidebar' }).click();
@@ -79,7 +83,7 @@ test('the sidebar collapses to icons and stays collapsed after a restart', async
   await expect.poll(async () => (await sidebar.boundingBox())?.width).toBe(60);
   await first.close();
 
-  const second = await launchOfftab(home);
+  const second = await launchApp();
   const reopened = await second.firstWindow();
   await expect(reopened.getByRole('button', { name: 'Expand sidebar' })).toBeVisible();
 

@@ -1,4 +1,4 @@
-import { expect, launchOfftab, test } from './fixtures';
+import { expect, test } from './fixtures';
 
 // cspell:ignore sttngs qqqzzz
 
@@ -51,8 +51,10 @@ test('a search with no match says so', async ({ window }) => {
   await expect(window.getByText('No matching commands.')).toBeVisible();
 });
 
-test('switching theme applies it and keeps it after a restart', async ({ home }) => {
-  const first = await launchOfftab(home);
+test('switching theme applies it and keeps it after a restart', async ({ launchApp }) => {
+  // Two launches and quits, which take a while on CI's macOS runners.
+  test.slow();
+  const first = await launchApp();
   const window = await first.firstWindow();
   await expect(window.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(window.locator('html')).toHaveClass(/dark/);
@@ -63,7 +65,7 @@ test('switching theme applies it and keeps it after a restart', async ({ home })
   await expect(window.locator('html')).not.toHaveClass(/dark/);
   await first.close();
 
-  const second = await launchOfftab(home);
+  const second = await launchApp();
   const reopened = await second.firstWindow();
   await expect(reopened.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(reopened.locator('html')).not.toHaveClass(/dark/);
