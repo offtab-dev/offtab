@@ -1,11 +1,12 @@
 import { join } from 'node:path';
 import { app, dialog, session } from 'electron';
 import type { Tray } from 'electron';
-import { loadAppState } from './app-state';
+import { setAppMenu } from './app-menu';
+import { createAppStateStore, loadAppState } from './app-state';
 import { devCsp } from './content-security-policy';
 import { ensureDataDir } from './data-folder';
 import { registerIpc } from './ipc';
-import { IpcDispatcher } from './ipc-dispatcher';
+import { createDispatcher } from './ipc-handlers';
 import { createMainWindow, revealWindow } from './main-window';
 import { guardNavigation } from './navigation';
 import { handleUiProtocol, registerSchemePrivileges } from './protocol';
@@ -42,31 +43,23 @@ const applyDevCsp = (serverUrl: string): void => {
   );
 };
 
-const createDispatcher = (): IpcDispatcher => {
-  const dispatcher = new IpcDispatcher();
-  dispatcher.handle('app.getInfo', () => ({
-    name: app.getName(),
-    version: app.getVersion(),
-    platform: process.platform,
-  }));
-  return dispatcher;
-};
-
 const start = async (): Promise<void> => {
   await ensureDataDir();
   const [state, hasTray] = await Promise.all([loadAppState(), canShowTrayIcon()]);
+  const store = createAppStateStore(state);
 
+  setAppMenu();
   handleUiProtocol(UI_ROOT);
   if (devServerUrl) applyDevCsp(devServerUrl);
-  registerIpc(createDispatcher(), isOfftabUrl);
-
-  const window = createMainWindow(state, {
+  const window = createMainWindow(store, {
     entryUrl,
     preloadPath: PRELOAD_PATH,
     backgroundColor: DARK_BACKGROUND,
     hasTray,
     isQuitting: () => isQuitting,
   });
+  // Same tick as loadURL, so this runs before the page can make a call.
+  registerIpc(createDispatcher({ store, window }), isOfftabUrl);
   const open = (): void => {
     revealWindow(window);
   };

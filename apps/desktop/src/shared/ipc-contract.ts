@@ -6,6 +6,21 @@ export const ipcContract = {
     request: z.undefined(),
     response: z.object({ name: z.string(), version: z.string(), platform: z.string() }),
   },
+  'window.minimize': { request: z.undefined(), response: z.undefined() },
+  'window.toggleMaximize': { request: z.undefined(), response: z.undefined() },
+  'window.close': { request: z.undefined(), response: z.undefined() },
+  'window.getState': {
+    request: z.undefined(),
+    response: z.object({ isMaximized: z.boolean() }),
+  },
+  'ui.getState': {
+    request: z.undefined(),
+    response: z.object({ sidebarCollapsed: z.boolean() }),
+  },
+  'ui.setSidebarCollapsed': {
+    request: z.object({ collapsed: z.boolean() }),
+    response: z.undefined(),
+  },
 } as const;
 
 export type IpcContract = typeof ipcContract;

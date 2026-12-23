@@ -10,10 +10,13 @@ export interface IpcCaller {
   readonly site: string;
 }
 
+/** Handlers for channels that return nothing may return `void`. */
+type HandlerResult<T> = T extends undefined ? void | Promise<void> : T | Promise<T>;
+
 export type IpcHandler<C extends IpcChannel> = (
   request: z.output<(typeof ipcContract)[C]['request']>,
   caller: IpcCaller,
-) => IpcResponse<C> | Promise<IpcResponse<C>>;
+) => HandlerResult<IpcResponse<C>>;
 
 type AnyHandler = (request: unknown, caller: IpcCaller) => unknown;
 

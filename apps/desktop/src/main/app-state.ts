@@ -1,9 +1,10 @@
 import { join } from 'node:path';
 import { z } from 'zod';
 import { DATA_DIR } from './data-folder';
-import { readJsonFile, writeJsonFile, writeJsonFileSync } from './json-file';
+import { readJsonFile, writeJsonFileSync } from './json-file';
 
 const STATE_FILE = join(DATA_DIR, 'state.json');
+const SAVE_DELAY_MS = 400;
 
 const boundsSchema = z.object({
   x: z.number().int(),
@@ -15,19 +16,41 @@ const boundsSchema = z.object({
 const appStateSchema = z.object({
   window: z.object({ bounds: boundsSchema, isMaximized: z.boolean() }).optional(),
   hasShownTrayHint: z.boolean().default(false),
+  sidebarCollapsed: z.boolean().default(false),
 });
 
 export type AppState = z.infer<typeof appStateSchema>;
 
-/** Window position and one-off flags that Offtab remembers between runs. */
+/** Window position, layout and one-off flags that Offtab remembers between runs. */
 export const loadAppState = async (): Promise<AppState> => {
-  return readJsonFile(STATE_FILE, appStateSchema, { hasShownTrayHint: false });
+  return readJsonFile(STATE_FILE, appStateSchema, appStateSchema.parse({}));
 };
 
-export const saveAppState = async (state: AppState): Promise<void> => {
-  await writeJsonFile(STATE_FILE, state);
-};
+export interface AppStateStore {
+  readonly get: () => AppState;
+  /** Changes the state and saves it shortly after, so bursts of changes write once. */
+  readonly update: (changes: Partial<AppState>) => void;
+  /** Writes any pending change now. Call before the app exits. */
+  readonly saveNow: () => void;
+}
 
-export const saveAppStateSync = (state: AppState): void => {
-  writeJsonFileSync(STATE_FILE, state);
+/** The one owner of `state.json`, so separate parts of Offtab never overwrite each other. */
+export const createAppStateStore = (initial: AppState): AppStateStore => {
+  let state = initial;
+  let saveTimer: NodeJS.Timeout | undefined;
+
+  const saveNow = (): void => {
+    clearTimeout(saveTimer);
+    writeJsonFileSync(STATE_FILE, state);
+  };
+
+  return {
+    get: () => state,
+    update: (changes) => {
+      state = { ...state, ...changes };
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(saveNow, SAVE_DELAY_MS);
+    },
+    saveNow,
+  };
 };

@@ -1,10 +1,11 @@
 import { BrowserWindow, dialog, screen } from 'electron';
-import type { AppState } from './app-state';
-import { saveAppState, saveAppStateSync } from './app-state';
+import type { BrowserWindowConstructorOptions } from 'electron';
+import type { AppState, AppStateStore } from './app-state';
 import { fitToScreens } from './window-bounds';
 
 const DEFAULT_SIZE = { width: 1200, height: 800 };
-const SAVE_DELAY_MS = 400;
+// Centres the 12px traffic lights in the 40px title bar.
+const TRAFFIC_LIGHTS = { x: 14, y: 14 };
 
 interface MainWindowOptions {
   readonly entryUrl: string;
@@ -13,6 +14,12 @@ interface MainWindowOptions {
   readonly hasTray: boolean;
   readonly isQuitting: () => boolean;
 }
+
+/** No system frame: Offtab draws its own title bar. macOS keeps its traffic lights. */
+const frameOptions = (): BrowserWindowConstructorOptions =>
+  process.platform === 'darwin'
+    ? { titleBarStyle: 'hidden', trafficLightPosition: TRAFFIC_LIGHTS }
+    : { frame: false };
 
 const initialBounds = (state: AppState): Partial<Electron.Rectangle> => {
   const saved = state.window?.bounds;
@@ -38,12 +45,12 @@ const showTrayHint = async (): Promise<void> => {
  * and maximised state are saved to `state.json`.
  */
 export const createMainWindow = (
-  initialState: AppState,
+  store: AppStateStore,
   options: MainWindowOptions,
 ): BrowserWindow => {
-  let state = initialState;
   const window = new BrowserWindow({
-    ...initialBounds(state),
+    ...initialBounds(store.get()),
+    ...frameOptions(),
     minWidth: 720,
     minHeight: 480,
     show: false,
@@ -56,41 +63,32 @@ export const createMainWindow = (
     },
   });
 
-  const withCurrentBounds = (): AppState => ({
-    ...state,
-    window: { bounds: window.getNormalBounds(), isMaximized: window.isMaximized() },
-  });
-
-  let saveTimer: NodeJS.Timeout | undefined;
-  const scheduleSave = (): void => {
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
-      state = withCurrentBounds();
-      void saveAppState(state);
-    }, SAVE_DELAY_MS);
+  const saveBounds = (): void => {
+    store.update({
+      window: { bounds: window.getNormalBounds(), isMaximized: window.isMaximized() },
+    });
   };
-  window.on('resize', scheduleSave);
-  window.on('move', scheduleSave);
-  window.on('maximize', scheduleSave);
-  window.on('unmaximize', scheduleSave);
+  window.on('resize', saveBounds);
+  window.on('move', saveBounds);
+  window.on('maximize', saveBounds);
+  window.on('unmaximize', saveBounds);
 
   window.on('close', (event) => {
-    clearTimeout(saveTimer);
-    state = withCurrentBounds();
-    saveAppStateSync(state);
+    saveBounds();
+    store.saveNow();
     if (options.isQuitting()) return;
 
     event.preventDefault();
     window.hide();
-    if (!options.hasTray && !state.hasShownTrayHint) {
-      state = { ...state, hasShownTrayHint: true };
-      saveAppStateSync(state);
+    if (!options.hasTray && !store.get().hasShownTrayHint) {
+      store.update({ hasShownTrayHint: true });
+      store.saveNow();
       void showTrayHint();
     }
   });
 
   window.once('ready-to-show', () => {
-    if (state.window?.isMaximized) window.maximize();
+    if (store.get().window?.isMaximized) window.maximize();
     window.show();
   });
   void window.loadURL(options.entryUrl);

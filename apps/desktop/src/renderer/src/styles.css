@@ -55,3 +55,12 @@
     -webkit-font-smoothing: antialiased;
   }
 }
+
+/* Areas that move the window when dragged. Controls inside them must opt out with no-drag. */
+@utility drag-region {
+  -webkit-app-region: drag;
+}
+
+@utility no-drag {
+  -webkit-app-region: no-drag;
+}
