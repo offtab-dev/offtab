@@ -3,7 +3,7 @@ import type { IpcResponse } from '../../shared/ipc-contract';
 
 type AppInfo = IpcResponse<'app.getInfo'>;
 
-export function useAppInfo(): AppInfo | undefined {
+export const useAppInfo = (): AppInfo | undefined => {
   const [info, setInfo] = useState<AppInfo>();
 
   useEffect(() => {
@@ -19,4 +19,4 @@ export function useAppInfo(): AppInfo | undefined {
   }, []);
 
   return info;
-}
+};

@@ -14,16 +14,16 @@ interface MainWindowOptions {
   readonly isQuitting: () => boolean;
 }
 
-function initialBounds(state: AppState): Partial<Electron.Rectangle> {
+const initialBounds = (state: AppState): Partial<Electron.Rectangle> => {
   const saved = state.window?.bounds;
   if (!saved) return DEFAULT_SIZE;
   return fitToScreens(
     saved,
     screen.getAllDisplays().map((display) => display.workArea),
   );
-}
+};
 
-async function showTrayHint(): Promise<void> {
+const showTrayHint = async (): Promise<void> => {
   await dialog.showMessageBox({
     type: 'info',
     message: 'Offtab is still running',
@@ -31,16 +31,16 @@ async function showTrayHint(): Promise<void> {
       'Your desktop doesn’t show tray icons, so Offtab has no icon there. To open it again, ' +
       'launch Offtab from your app menu. To quit, press Ctrl+Q in the Offtab window.',
   });
-}
+};
 
 /**
  * Creates the main window. Closing it hides it, unless Offtab is quitting. Its size, position
  * and maximised state are saved to `state.json`.
  */
-export function createMainWindow(
+export const createMainWindow = (
   initialState: AppState,
   options: MainWindowOptions,
-): BrowserWindow {
+): BrowserWindow => {
   let state = initialState;
   const window = new BrowserWindow({
     ...initialBounds(state),
@@ -95,10 +95,10 @@ export function createMainWindow(
   });
   void window.loadURL(options.entryUrl);
   return window;
-}
+};
 
-export function revealWindow(window: BrowserWindow): void {
+export const revealWindow = (window: BrowserWindow): void => {
   if (window.isMinimized()) window.restore();
   window.show();
   window.focus();
-}
+};

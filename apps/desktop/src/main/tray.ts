@@ -8,13 +8,13 @@ interface TrayActions {
   readonly quit: () => void;
 }
 
-function trayIcon(): Electron.NativeImage {
+const trayIcon = (): Electron.NativeImage => {
   // macOS uses a black "template" image so it adapts to light and dark menu bars.
   const file = process.platform === 'darwin' ? 'trayTemplate.png' : 'tray.png';
   return nativeImage.createFromPath(join(RESOURCES_DIR, file));
-}
+};
 
-export function createTray({ open, quit }: TrayActions): Tray {
+export const createTray = ({ open, quit }: TrayActions): Tray => {
   const tray = new Tray(trayIcon());
   tray.setToolTip('Offtab');
   tray.setContextMenu(
@@ -27,4 +27,4 @@ export function createTray({ open, quit }: TrayActions): Tray {
   // Windows and some Linux trays send clicks; AppIndicator trays only show the menu.
   tray.on('click', open);
   return tray;
-}
+};

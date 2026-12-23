@@ -17,13 +17,13 @@ export type IpcHandler<C extends IpcChannel> = (
 
 type AnyHandler = (request: unknown, caller: IpcCaller) => unknown;
 
-function isChannel(value: unknown): value is IpcChannel {
+const isChannel = (value: unknown): value is IpcChannel => {
   return typeof value === 'string' && Object.hasOwn(ipcContract, value);
-}
+};
 
-function failure(code: string, message: string): IpcResult<never> {
+const failure = (code: string, message: string): IpcResult<never> => {
   return { ok: false, error: { code, message } };
-}
+};
 
 /** The single entry point for IPC calls: checks the channel, request, handler and response. */
 export class IpcDispatcher {

@@ -25,11 +25,11 @@ const allowedSite = siteOf(new URL(entryUrl));
 let tray: Tray | undefined;
 let isQuitting = false;
 
-function isOfftabUrl(url: string): boolean {
+const isOfftabUrl = (url: string): boolean => {
   return URL.canParse(url) && siteOf(new URL(url)) === allowedSite;
-}
+};
 
-function applyDevCsp(serverUrl: string): void {
+const applyDevCsp = (serverUrl: string): void => {
   const csp = devCsp(serverUrl);
   session.defaultSession.webRequest.onHeadersReceived(
     { urls: [`${new URL(serverUrl).origin}/*`] },
@@ -39,9 +39,9 @@ function applyDevCsp(serverUrl: string): void {
       });
     },
   );
-}
+};
 
-function createDispatcher(): IpcDispatcher {
+const createDispatcher = (): IpcDispatcher => {
   const dispatcher = new IpcDispatcher();
   dispatcher.handle('app.getInfo', () => ({
     name: app.getName(),
@@ -49,9 +49,9 @@ function createDispatcher(): IpcDispatcher {
     platform: process.platform,
   }));
   return dispatcher;
-}
+};
 
-async function start(): Promise<void> {
+const start = async (): Promise<void> => {
   await ensureDataDir();
   const [state, hasTray] = await Promise.all([loadAppState(), canShowTrayIcon()]);
 
@@ -80,9 +80,9 @@ async function start(): Promise<void> {
   }
   app.on('second-instance', open);
   app.on('activate', open);
-}
+};
 
-function main(): void {
+const main = (): void => {
   if (!app.requestSingleInstanceLock()) {
     app.quit();
     return;
@@ -101,6 +101,6 @@ function main(): void {
       dialog.showErrorBox('Offtab couldn’t start', String(error));
       app.exit(1);
     });
-}
+};
 
 main();

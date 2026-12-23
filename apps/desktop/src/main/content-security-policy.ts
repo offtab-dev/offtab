@@ -14,7 +14,7 @@ const PRODUCTION_DIRECTIVES = [
 export const PRODUCTION_CSP = PRODUCTION_DIRECTIVES.join('; ');
 
 /** Vite's dev server needs an inline React Refresh script, inline styles and a WebSocket. */
-export function devCsp(devServerUrl: string): string {
+export const devCsp = (devServerUrl: string): string => {
   const { host } = new URL(devServerUrl);
   return PRODUCTION_DIRECTIVES.map((directive) => {
     if (directive.startsWith('script-src')) return "script-src 'self' 'unsafe-inline'";
@@ -22,4 +22,4 @@ export function devCsp(devServerUrl: string): string {
     if (directive.startsWith('connect-src')) return `connect-src 'self' ws://${host}`;
     return directive;
   }).join('; ');
-}
+};

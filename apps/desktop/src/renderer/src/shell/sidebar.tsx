@@ -9,7 +9,7 @@ interface NavItemProps {
   readonly icon: LucideIcon;
 }
 
-function NavItem({ to, label, icon: Icon }: NavItemProps) {
+const NavItem = ({ to, label, icon: Icon }: NavItemProps) => {
   return (
     <NavLink
       to={to}
@@ -23,9 +23,9 @@ function NavItem({ to, label, icon: Icon }: NavItemProps) {
       <span>{label}</span>
     </NavLink>
   );
-}
+};
 
-export function Sidebar() {
+export const Sidebar = () => {
   return (
     <nav
       aria-label="Main"
@@ -51,4 +51,4 @@ export function Sidebar() {
       </div>
     </nav>
   );
-}
+};

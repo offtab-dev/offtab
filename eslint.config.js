@@ -21,6 +21,21 @@ export default defineConfig(
       '@typescript-eslint/consistent-type-imports': 'error',
       '@typescript-eslint/switch-exhaustiveness-check': 'error',
       'no-console': 'error',
+      // Arrow functions only. Class methods are the one exception.
+      'func-style': ['error', 'expression'],
+      'prefer-arrow-callback': 'error',
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: ':not(MethodDefinition) > FunctionExpression',
+          message: 'Use an arrow function.',
+        },
+      ],
+      // Arrow functions aren't hoisted: catch calls that run before the definition.
+      '@typescript-eslint/no-use-before-define': [
+        'error',
+        { functions: false, classes: true, variables: false, ignoreTypeReferences: true },
+      ],
     },
   },
   prettier,

@@ -1,7 +1,7 @@
 import { Outlet } from 'react-router';
 import { Sidebar } from './sidebar';
 
-export function AppShell() {
+export const AppShell = () => {
   return (
     <div className="flex h-full">
       <Sidebar />
@@ -10,4 +10,4 @@ export function AppShell() {
       </main>
     </div>
   );
-}
+};

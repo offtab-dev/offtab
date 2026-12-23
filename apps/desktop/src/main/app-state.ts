@@ -20,14 +20,14 @@ const appStateSchema = z.object({
 export type AppState = z.infer<typeof appStateSchema>;
 
 /** Window position and one-off flags that Offtab remembers between runs. */
-export async function loadAppState(): Promise<AppState> {
+export const loadAppState = async (): Promise<AppState> => {
   return readJsonFile(STATE_FILE, appStateSchema, { hasShownTrayHint: false });
-}
+};
 
-export async function saveAppState(state: AppState): Promise<void> {
+export const saveAppState = async (state: AppState): Promise<void> => {
   await writeJsonFile(STATE_FILE, state);
-}
+};
 
-export function saveAppStateSync(state: AppState): void {
+export const saveAppStateSync = (state: AppState): void => {
   writeJsonFileSync(STATE_FILE, state);
-}
+};

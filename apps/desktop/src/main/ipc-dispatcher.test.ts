@@ -6,11 +6,11 @@ import type { IpcHandler } from './ipc-dispatcher';
 const CALLER = { site: 'offtab://ui' };
 const INFO = { name: 'Offtab', version: '1.0.0', platform: 'linux' };
 
-function dispatcherWithInfo(handler: IpcHandler<'app.getInfo'> = () => INFO): IpcDispatcher {
+const dispatcherWithInfo = (handler: IpcHandler<'app.getInfo'> = () => INFO): IpcDispatcher => {
   const dispatcher = new IpcDispatcher();
   dispatcher.handle('app.getInfo', handler);
   return dispatcher;
-}
+};
 
 describe('IpcDispatcher', () => {
   it('rejects an unknown channel', async () => {

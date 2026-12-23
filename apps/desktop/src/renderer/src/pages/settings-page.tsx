@@ -1,7 +1,7 @@
 import { useAppInfo } from '../use-app-info';
 import { PlaceholderPage } from './placeholder-page';
 
-export function SettingsPage() {
+export const SettingsPage = () => {
   const info = useAppInfo();
 
   return (
@@ -10,4 +10,4 @@ export function SettingsPage() {
       {info && ` You're running ${info.name} ${info.version} on ${info.platform}.`}
     </PlaceholderPage>
   );
-}
+};

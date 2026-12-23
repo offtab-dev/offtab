@@ -13,6 +13,8 @@ is set up.
 
 - TypeScript is strict. Don't use `any`; use `unknown` and narrow it.
 - Name files in kebab-case, for example `job-runner.ts`. Use named exports.
+- Write functions as arrow functions, including components: `export const Sidebar = () => ...`.
+  Class methods are the only exception.
 - Keep functions small, return early, and avoid clever code.
 - Write only what the change needs. Delete dead code instead of commenting it out.
 - Keep comments rare. Use them to explain why, not what.

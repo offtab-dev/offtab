@@ -2,19 +2,19 @@ import { app, shell } from 'electron';
 
 const EXTERNAL_PROTOCOLS = new Set(['http:', 'https:', 'mailto:']);
 
-function isExternalLink(url: string): boolean {
+const isExternalLink = (url: string): boolean => {
   return URL.canParse(url) && EXTERNAL_PROTOCOLS.has(new URL(url).protocol);
-}
+};
 
-function openExternally(url: string): void {
+const openExternally = (url: string): void => {
   if (isExternalLink(url)) void shell.openExternal(url);
-}
+};
 
 /**
  * Keeps every window on Offtab's own pages. In-window navigation to anywhere else and new
  * windows are blocked; http, https and mailto links open in the default browser instead.
  */
-export function guardNavigation(isAllowedUrl: (url: string) => boolean): void {
+export const guardNavigation = (isAllowedUrl: (url: string) => boolean): void => {
   app.on('web-contents-created', (_event, contents) => {
     const blockUnlessAllowed = (event: Electron.Event, url: string): void => {
       if (isAllowedUrl(url)) return;
@@ -28,4 +28,4 @@ export function guardNavigation(isAllowedUrl: (url: string) => boolean): void {
       return { action: 'deny' };
     });
   });
-}
+};

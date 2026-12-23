@@ -5,10 +5,10 @@ import type { IpcDispatcher } from './ipc-dispatcher';
 import { siteOf } from './protocol';
 
 /** Routes every renderer call through the dispatcher. Only Offtab's own pages may call. */
-export function registerIpc(
+export const registerIpc = (
   dispatcher: IpcDispatcher,
   isOfftabUrl: (url: string) => boolean,
-): void {
+): void => {
   ipcMain.handle(
     IPC_INVOKE_CHANNEL,
     async (event, channel: unknown, request: unknown): Promise<IpcResult<unknown>> => {
@@ -19,4 +19,4 @@ export function registerIpc(
       return dispatcher.dispatch({ site: siteOf(new URL(url)) }, channel, request);
     },
   );
-}
+};

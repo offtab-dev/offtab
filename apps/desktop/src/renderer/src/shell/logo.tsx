@@ -1,5 +1,5 @@
 /** The "lifted tab" mark: an accent tab resting on a bar. */
-export function Logo({ size = 18 }: { readonly size?: number }) {
+export const Logo = ({ size = 18 }: { readonly size?: number }) => {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
       <path
@@ -9,4 +9,4 @@ export function Logo({ size = 18 }: { readonly size?: number }) {
       <rect x="2" y="17" width="20" height="2.6" rx="1.3" className="fill-text" />
     </svg>
   );
-}
+};

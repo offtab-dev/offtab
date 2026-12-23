@@ -7,6 +7,6 @@ export const DATA_DIR = join(homedir(), '.offtab');
 
 const OWNER_ONLY = 0o700;
 
-export async function ensureDataDir(): Promise<void> {
+export const ensureDataDir = async (): Promise<void> => {
   await mkdir(DATA_DIR, { recursive: true, mode: OWNER_ONLY });
-}
+};
