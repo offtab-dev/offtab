@@ -1,0 +1,13 @@
+extends: existence
+message: "Avoid hype words like '%s'. Say what it does instead."
+level: warning
+ignorecase: true
+tokens:
+  - powerful
+  - seamless(?:ly)?
+  - blazing(?:ly)? fast
+  - robust
+  - cutting-edge
+  - revolutionary
+  - world-class
+  - effortless(?:ly)?

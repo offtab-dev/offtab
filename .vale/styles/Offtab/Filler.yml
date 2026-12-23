@@ -1,0 +1,14 @@
+extends: existence
+message: "Cut '%s': it adds nothing."
+level: warning
+ignorecase: true
+tokens:
+  - simply
+  - just
+  - easily
+  - basically
+  - very
+  - really
+  - in order to
+  - please note that
+  - it should be noted

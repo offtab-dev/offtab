@@ -11,6 +11,7 @@
     "pnpm": ">=10.32.0 <11"
   },
   "scripts": {
+    "prepare": "lefthook install",
     "dev": "pnpm --filter @offtab/desktop dev",
     "build": "pnpm -r --if-present build",
     "lint": "eslint .",
@@ -20,16 +21,21 @@
     "typecheck": "tsc -p tsconfig.json && pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
     "test:e2e": "pnpm -r --if-present test:e2e",
+    "spell": "cspell --no-progress --dot \"**/*.{ts,tsx,js,md,json,yml,yaml,css,html}\"",
     "check": "pnpm lint && pnpm format:check && pnpm typecheck"
   },
   "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
     "@eslint/js": "10.0.1",
     "@types/node": "24.19.5",
+    "cspell": "10.7.0",
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
     "eslint-plugin-jsx-a11y": "6.10.2",
     "eslint-plugin-promise": "7.3.0",
     "globals": "17.15.1",
+    "lefthook": "2.3.3",
     "prettier": "3.10.3",
     "typescript": "6.0.3",
     "typescript-eslint": "8.77.0"

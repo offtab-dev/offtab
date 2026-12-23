@@ -1,5 +1,7 @@
 import { expect, launchOfftab, test } from './fixtures';
 
+// cspell:ignore sttngs qqqzzz
+
 const shortcut = process.platform === 'darwin' ? 'Meta+k' : 'Control+k';
 
 test('Ctrl/Cmd+K and the Search button open the palette, and Esc closes it', async ({ window }) => {

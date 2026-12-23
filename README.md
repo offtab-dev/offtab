@@ -29,6 +29,7 @@ pnpm check
 | `pnpm test`         | Run unit tests                                         |
 | `pnpm test:e2e`     | Build the app and run end-to-end tests with Playwright |
 | `pnpm check`        | Lint, check formatting and type-check                  |
+| `pnpm spell`        | Check spelling with cspell                             |
 
 ## Layout
 
