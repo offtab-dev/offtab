@@ -6,6 +6,7 @@ import { createAppStateStore, loadAppState } from './app-state';
 import { loadAppsDirectory } from './apps-directory';
 import { devCsp } from './content-security-policy';
 import { ensureDataDir } from './data-folder';
+import { loadInstalledApps } from './installed-apps';
 import { registerIpc } from './ipc';
 import { createDispatcher } from './ipc-handlers';
 import { createMainWindow, revealWindow } from './main-window';
@@ -51,11 +52,13 @@ const start = async (): Promise<void> => {
   await ensureDataDir();
   setUpLogging();
   logger.info('Offtab started', { version: app.getVersion(), platform: process.platform });
-  const [state, appsDirectory, hasTray] = await Promise.all([
+  const [state, appsDirectory, installedApps, hasTray] = await Promise.all([
     loadAppState(),
     loadAppsDirectory(),
+    loadInstalledApps(createLogger('apps')),
     canShowTrayIcon(),
   ]);
+  logger.info('Installed apps loaded', { count: installedApps.getAll().size });
   const store = createAppStateStore(state);
 
   setAppMenu();
