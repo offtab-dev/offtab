@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { Bell, CalendarClock, LayoutGrid, Moon, Settings, Sun } from 'lucide-react';
+import { Bell, LayoutGrid, Moon, Settings, Sun } from 'lucide-react';
 import { useMemo } from 'react';
 import { useThemeStore } from '../theme/theme-store';
 import type { PaletteCommand } from './command-registry';
@@ -23,7 +23,6 @@ const goTo = (
 
 const PAGES: readonly PaletteCommand[] = [
   goTo('apps', 'Manage apps', LayoutGrid, ['library']),
-  goTo('schedules', 'Schedules', CalendarClock, ['jobs']),
   goTo('notifications', 'Notifications', Bell, ['alerts']),
   goTo('settings', 'Settings', Settings, ['preferences']),
 ];

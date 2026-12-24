@@ -6,8 +6,8 @@ test('the title bar shows where you are', async ({ window }) => {
   const breadcrumb = window.getByRole('navigation', { name: 'Breadcrumb' });
   await expect(breadcrumb).toHaveText('Apps/Manage apps');
 
-  await window.getByRole('link', { name: 'Schedules' }).click();
-  await expect(breadcrumb).toHaveText('Schedules');
+  await window.getByRole('link', { name: 'Settings' }).click();
+  await expect(breadcrumb).toHaveText('Settings');
 });
 
 test('the window has no system frame', async ({ app, window }) => {
@@ -78,8 +78,8 @@ test('the sidebar collapses to icons and stays collapsed after a restart', async
   await window.getByRole('button', { name: 'Collapse sidebar' }).click();
 
   // Labels are visually hidden but still name the links, and show as tooltips.
-  const schedules = sidebar.getByRole('link', { name: 'Schedules' });
-  await expect(schedules).toHaveAttribute('title', 'Schedules');
+  const settings = sidebar.getByRole('link', { name: 'Settings' });
+  await expect(settings).toHaveAttribute('title', 'Settings');
   await expect.poll(async () => (await sidebar.boundingBox())?.width).toBe(60);
   await first.close();
 

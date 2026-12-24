@@ -52,9 +52,9 @@ test('arrow keys move through the commands', async ({ window }) => {
   const selected = window.locator('[role="option"][aria-selected="true"]');
   await expect(selected).toHaveText('Manage apps');
   await window.keyboard.press('ArrowDown');
-  await expect(selected).toHaveText('Schedules');
+  await expect(selected).toHaveText('Notifications');
   await window.keyboard.press('Enter');
-  await expect(window.getByRole('heading', { level: 1 })).toHaveText('Schedules');
+  await expect(window.getByRole('heading', { level: 1 })).toHaveText('Notifications');
 });
 
 test('a search with no match says so', async ({ window }) => {

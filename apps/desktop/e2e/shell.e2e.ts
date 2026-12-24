@@ -7,14 +7,9 @@ test('opens on Manage apps from the offtab:// protocol', async ({ window }) => {
 
 test('the sidebar routes to each page', async ({ window }) => {
   const sidebar = window.getByRole('navigation', { name: 'Main' });
-  await expect(sidebar.getByRole('link')).toHaveText([
-    'Manage apps',
-    'Schedules',
-    'Notifications',
-    'Settings',
-  ]);
+  await expect(sidebar.getByRole('link')).toHaveText(['Manage apps', 'Notifications', 'Settings']);
 
-  for (const page of ['Schedules', 'Notifications', 'Settings', 'Manage apps']) {
+  for (const page of ['Notifications', 'Settings', 'Manage apps']) {
     await sidebar.getByRole('link', { name: page }).click();
     await expect(window.getByRole('heading', { level: 1 })).toHaveText(page);
   }

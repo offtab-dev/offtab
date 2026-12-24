@@ -6,7 +6,7 @@ import type { RouteHandle } from './shell/route-handle';
 
 const crumbs = (...labels: string[]): RouteHandle => ({ crumbs: labels });
 
-/** Hash URLs (`#/schedules`), so reloading never asks the protocol for a file that isn't there. */
+/** Hash URLs (`#/settings`), so reloading never asks the protocol for a file that isn't there. */
 export const router = createHashRouter([
   {
     element: <AppShell />,
@@ -19,13 +19,6 @@ export const router = createHashRouter([
         path: 'apps',
         handle: crumbs('Apps', 'Manage apps'),
         element: <PlaceholderPage title="Manage apps">Apps arrive in feature 02.</PlaceholderPage>,
-      },
-      {
-        path: 'schedules',
-        handle: crumbs('Schedules'),
-        element: (
-          <PlaceholderPage title="Schedules">Schedules arrive in feature 07.</PlaceholderPage>
-        ),
       },
       {
         path: 'notifications',

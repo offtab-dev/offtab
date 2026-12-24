@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { Bell, CalendarClock, LayoutGrid, Settings } from 'lucide-react';
+import { Bell, LayoutGrid, Settings } from 'lucide-react';
 import { NavLink } from 'react-router';
 import { SearchButton } from './search-button';
 import { SidebarHeader } from './sidebar-header';
@@ -56,9 +56,6 @@ export const Sidebar = ({ platform }: SidebarProps) => {
         </>
       )}
       <NavItem to="/apps" label="Manage apps" icon={LayoutGrid} isCollapsed={isCollapsed} />
-
-      <div className="my-2 border-t border-line" />
-      <NavItem to="/schedules" label="Schedules" icon={CalendarClock} isCollapsed={isCollapsed} />
 
       <div className="mt-auto flex flex-col gap-1">
         <NavItem to="/notifications" label="Notifications" icon={Bell} isCollapsed={isCollapsed} />
