@@ -31,6 +31,7 @@ notifications. `CONTRIBUTING.md` has the full standards; this is the short versi
 - Shared UI state lives in Zustand stores (`*-store.ts`); local state uses `useState`.
 - Files in kebab-case. Named exports. No barrel files.
 - Comments only for what the code can't say.
+- No code inside strings. Test apps and scripts are real files, such as in `apps/desktop/e2e/apps`.
 - Conventional Commits: `feat(desktop): add the command palette`.
 
 ## Readability checklist

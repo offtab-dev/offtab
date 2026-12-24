@@ -1,10 +1,11 @@
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import type { Manifest } from '@offtab/manifest/manifest-schema';
-import type { AppSummary } from '../shared/app-summary';
+import type { AppPageSummary, AppSummary } from '../shared/app-summary';
 import type { ScannedApp } from './app-scanner';
 import { shortenHome } from './apps-directory';
 import type { InstalledApp } from './installed-apps';
+import { APPS_HOST, SCHEME } from './ui-url';
 
 type Installed = ReadonlyMap<string, InstalledApp>;
 
@@ -28,14 +29,32 @@ const savedStateOf = (app: InstalledApp | undefined): 'new' | 'enabled' | 'disab
   return app.isEnabled ? 'enabled' : 'disabled';
 };
 
-const describe = ({ name, displayName, version, description, ui }: Manifest) => ({
-  name,
-  displayName,
-  version,
-  description,
-  icon: ui?.pages[0]?.icon ?? null,
-  sidebar: ui ? { section: ui.sidebar.section, order: ui.sidebar.order } : null,
-});
+const scriptUrl = (name: string, path: string): string => {
+  const parts = path.replace(/^\.\//, '').split('/');
+  return `${SCHEME}://${APPS_HOST}/${name}/${parts.map(encodeURIComponent).join('/')}`;
+};
+
+const pagesOf = ({ name, ui }: Manifest): AppPageSummary[] =>
+  (ui?.pages ?? []).map(({ route, label, entryPoint, mountFunction }) => ({
+    route,
+    label,
+    // The manifest needs one or the other.
+    script: scriptUrl(name, entryPoint ?? ui?.entry ?? ''),
+    mountFunction: mountFunction ?? null,
+  }));
+
+const describe = (manifest: Manifest) => {
+  const { name, displayName, version, description, ui } = manifest;
+  return {
+    name,
+    displayName,
+    version,
+    description,
+    icon: ui?.pages[0]?.icon ?? null,
+    pages: pagesOf(manifest),
+    sidebar: ui ? { section: ui.sidebar.section, order: ui.sidebar.order } : null,
+  };
+};
 
 /** An installed app stays where it was while its app.json is broken. */
 const summariseInvalid = (
@@ -49,7 +68,14 @@ const summariseInvalid = (
   if (lastManifest && saved?.folder === folder) {
     return { ...broken, ...describe(lastManifest), isEnabled: saved.isEnabled };
   }
-  const unknown = { name: null, version: null, description: null, icon: null, sidebar: null };
+  const unknown = {
+    name: null,
+    version: null,
+    description: null,
+    icon: null,
+    sidebar: null,
+    pages: [],
+  };
   return { ...broken, ...unknown, displayName: folder, isEnabled: false };
 };
 
@@ -81,6 +107,7 @@ const summariseMissing = (name: string, app: InstalledApp, location: string): Ap
   version: app.lastSeenVersion,
   description: null,
   icon: null,
+  pages: [],
   sidebar: null,
   state: 'missing',
   isEnabled: false,

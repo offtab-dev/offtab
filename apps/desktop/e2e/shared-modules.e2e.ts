@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { build } from 'vite';
 import { expect, test } from './fixtures';
-import { APP_DIR } from './test-home';
+import { TEST_APPS_DIR } from './test-home';
 import type { TestHome } from './test-home';
 
 const REACT = /^react(?:-dom)?(?:\/|$)/;
@@ -18,26 +18,28 @@ const buildApp = async (home: TestHome, name: string, external: RegExp[]): Promi
     define: { 'process.env.NODE_ENV': '"production"' },
     build: {
       outDir: join(folder, 'ui'),
-      lib: { entry: join(APP_DIR, 'e2e/apps/counter.tsx'), formats: ['es'], fileName: 'index' },
+      lib: { entry: join(TEST_APPS_DIR, 'counter.tsx'), formats: ['es'], fileName: 'index' },
       rolldownOptions: { external },
     },
   });
-  const ui = { entry: 'ui/index.js', pages: [{ route: '/', label: 'Home' }] };
+  const pages = [
+    { route: '/', label: 'Component' },
+    { route: '/mount', label: 'Mount', mountFunction: 'mount' },
+  ];
+  const ui = { entry: 'ui/index.js', pages };
   const manifest = { name, version: '1.0.0', displayName: name, description: 'A test.', ui };
   await writeFile(join(folder, 'app.json'), JSON.stringify(manifest));
 };
 
-/** Turns the app on, then mounts it in the page and uses its hooks. */
-const mountAndCount = async (window: Page, name: string): Promise<void> => {
+const open = async (window: Page, name: string): Promise<void> => {
   await window.getByRole('switch', { name: `Enable ${name}` }).click();
   await window.getByRole('button', { name: 'Turn on' }).click();
-  await expect(window.getByRole('dialog')).toBeHidden();
-  await window.evaluate(`(async () => {
-    const app = await import('offtab://apps/${name}/ui/index.js');
-    app.mount(document.body.appendChild(document.createElement('div')));
-  })()`);
-  await window.getByRole('button', { name: 'Count 0' }).dispatchEvent('click');
-  await expect(window.getByRole('button', { name: 'Count 1' })).toBeAttached();
+  await window.getByRole('link', { name }).click();
+};
+
+const count = async (window: Page): Promise<void> => {
+  await window.getByRole('button', { name: 'Count 0' }).click();
+  await expect(window.getByRole('button', { name: 'Count 1' })).toBeVisible();
 };
 
 const logOf = (home: TestHome): Promise<string> =>
@@ -45,21 +47,21 @@ const logOf = (home: TestHome): Promise<string> =>
 
 test("an app that leaves React external uses Offtab's copy", async ({ home, window }) => {
   await buildApp(home, 'shared', [REACT]);
-  await mountAndCount(window, 'shared');
+  await open(window, 'shared');
+  await count(window);
+  await window.getByRole('link', { name: 'Mount' }).click();
+  await count(window);
   expect(await logOf(home)).not.toContain('bundles its own React');
-
-  const isShared = await window.evaluate(`(async () => {
-    const [react, dom] = await Promise.all([import('react'), import('react-dom')]);
-    return react.default === __offtabModules.react.default && typeof dom.createPortal === 'function';
-  })()`);
-  expect(isShared).toBe(true);
 });
 
-test('an app with its own React still works, with a warning in the log', async ({
+test('an app with its own React works with mount(), and says why its component fails', async ({
   home,
   window,
 }) => {
   await buildApp(home, 'own', []);
-  await mountAndCount(window, 'own');
+  await open(window, 'own');
+  await expect(window.getByRole('alert')).toContainText('Leave react and react-dom out');
+  await window.getByRole('link', { name: 'Mount' }).click();
+  await count(window);
   expect(await logOf(home)).toContain('bundles its own React');
 });

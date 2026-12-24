@@ -15,6 +15,12 @@ const Counter = () => {
   );
 };
 
-export const mount = (element: HTMLElement): void => {
-  createRoot(element).render(<Counter />);
+export default Counter;
+
+export const mount = (element: HTMLElement): (() => void) => {
+  const root = createRoot(element);
+  root.render(<Counter />);
+  return () => {
+    root.unmount();
+  };
 };

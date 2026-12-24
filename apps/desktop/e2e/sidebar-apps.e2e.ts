@@ -1,7 +1,8 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
+import { TEST_APPS_DIR } from './test-home';
 import type { TestHome } from './test-home';
 
 const SLOW_HOOK_SECONDS = 5;
@@ -13,7 +14,8 @@ interface AppOptions {
 
 const addApp = async (home: TestHome, name: string, { sidebar, setup }: AppOptions = {}) => {
   const path = join(home.dir, 'offtab-apps', name);
-  await mkdir(path);
+  await mkdir(join(path, 'ui'), { recursive: true });
+  await copyFile(join(TEST_APPS_DIR, 'shows-name.js'), join(path, 'ui', 'index.js'));
   const pages = [{ route: '/', label: 'Home', icon: 'Trophy' }];
   const ui = { entry: 'ui/index.js', pages, sidebar };
   const manifest = { name, version: '1.0.0', displayName: name, description: 'A test.', ui, setup };

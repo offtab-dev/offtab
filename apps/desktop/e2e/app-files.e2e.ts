@@ -1,7 +1,8 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { cp, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
+import { TEST_APPS_DIR } from './test-home';
 
 const MANIFEST = {
   name: 'hello',
@@ -9,12 +10,6 @@ const MANIFEST = {
   displayName: 'Hello',
   description: 'Says hello.',
   ui: { entry: 'ui/index.js', pages: [{ route: '/', label: 'Home' }] },
-};
-const FILES = {
-  'app.json': JSON.stringify(MANIFEST),
-  'ui/index.js': "import { text } from './text.js'; export const greeting = text;",
-  'ui/text.js': "export const text = 'Hello, world';",
-  'ui/style.css': 'body { outline-offset: 7px; }',
 };
 
 const statusOf = (window: Page, path: string): Promise<number> =>
@@ -25,8 +20,8 @@ test("Offtab's page can load an enabled app's files, and nothing else", async ({
   window,
 }) => {
   const folder = join(home.dir, 'offtab-apps', 'hello');
-  await mkdir(join(folder, 'ui'), { recursive: true });
-  for (const [path, text] of Object.entries(FILES)) await writeFile(join(folder, path), text);
+  await cp(join(TEST_APPS_DIR, 'greeting'), join(folder, 'ui'), { recursive: true });
+  await writeFile(join(folder, 'app.json'), JSON.stringify(MANIFEST));
   const toggle = window.getByRole('switch', { name: 'Enable Hello' });
   await expect(toggle).toBeVisible();
   expect(await statusOf(window, 'hello/ui/index.js')).toBe(404);

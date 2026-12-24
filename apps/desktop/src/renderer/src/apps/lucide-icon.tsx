@@ -1,6 +1,5 @@
-import { icons, LayoutGrid } from 'lucide-react';
-
-const isIconName = (name: string): name is keyof typeof icons => Object.hasOwn(icons, name);
+import { createElement } from 'react';
+import { findLucideIcon } from './find-lucide-icon';
 
 interface LucideIconProps {
   readonly name: string;
@@ -8,7 +7,5 @@ interface LucideIconProps {
 }
 
 /** Any Lucide icon by name. Load it with `lazy`, because it holds every icon. */
-export const LucideIcon = ({ name, size }: LucideIconProps) => {
-  const Icon = isIconName(name) ? icons[name] : LayoutGrid;
-  return <Icon size={size} aria-hidden="true" />;
-};
+export const LucideIcon = ({ name, size }: LucideIconProps) =>
+  createElement(findLucideIcon(name), { size, 'aria-hidden': true });

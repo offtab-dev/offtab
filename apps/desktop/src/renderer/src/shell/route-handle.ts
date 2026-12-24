@@ -9,10 +9,13 @@ export interface RouteHandle {
 /** Breadcrumb labels for the current page, from the deepest route that has them. */
 export const useCrumbs = (): readonly string[] => {
   const matches = useMatches();
-  const appName = matches.at(-1)?.params.name;
+  const { name: appName, '*': rest = '' } = matches.at(-1)?.params ?? {};
   const app = useAppsStore((state) => state.apps?.find((each) => each.name === appName));
 
   const handles = matches.map((match) => match.handle as RouteHandle | undefined);
   const crumbs = handles.findLast((handle) => handle !== undefined)?.crumbs ?? [];
-  return app ? [...crumbs, app.displayName] : crumbs;
+  if (!app) return crumbs;
+
+  const page = app.pages.length > 1 && app.pages.find(({ route }) => route === `/${rest}`);
+  return [...crumbs, app.displayName, ...(page ? [page.label] : [])];
 };

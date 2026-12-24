@@ -37,7 +37,7 @@ export const TitleBar = ({ platform }: TitleBarProps) => {
         )}
         <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 truncate">
           {crumbs.map((crumb, index) => (
-            <Fragment key={crumb}>
+            <Fragment key={crumbs.slice(0, index + 1).join('/')}>
               {index > 0 && <span aria-hidden="true">/</span>}
               <span className={index === crumbs.length - 1 ? 'text-text' : ''}>{crumb}</span>
             </Fragment>

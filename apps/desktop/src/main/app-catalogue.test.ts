@@ -32,8 +32,8 @@ afterEach(async () => {
   await rm(root, { recursive: true, force: true });
 });
 
-const manifestOf = (name: string) =>
-  JSON.stringify({ name, version: '1.0.0', displayName: name, description: 'An app.' });
+const manifestOf = (name: string, extra: object = {}) =>
+  JSON.stringify({ name, version: '1.0.0', displayName: name, description: 'An app.', ...extra });
 
 const addApp = async (folder: string, manifest: string, parent = appsFolder): Promise<void> => {
   await mkdir(join(parent, folder), { recursive: true });
@@ -65,6 +65,25 @@ it('shows the saved state of apps that were approved', async () => {
   install('one');
   install('two', { isEnabled: false });
   expect(await statesByFolder()).toEqual({ one: 'enabled', two: 'disabled' });
+});
+
+it("gives each page's own script, or the app's", async () => {
+  const pages = [
+    { route: '/', label: 'Home' },
+    { route: '/more', label: 'More', entryPoint: './ui/more pages.js', mountFunction: 'show' },
+  ];
+  const ui = { entry: 'ui/index.js', pages };
+  await addApp('one', manifestOf('one', { ui }));
+  await catalogue.refresh();
+  expect(catalogue.list()[0]?.pages).toEqual([
+    { route: '/', label: 'Home', script: 'offtab://apps/one/ui/index.js', mountFunction: null },
+    {
+      route: '/more',
+      label: 'More',
+      script: 'offtab://apps/one/ui/more%20pages.js',
+      mountFunction: 'show',
+    },
+  ]);
 });
 
 it('follows symlinked folders', async () => {

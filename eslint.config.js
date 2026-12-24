@@ -87,9 +87,13 @@ export default defineConfig(
     },
   },
   {
-    // Config files load untyped plugins; type-aware rules add nothing there.
-    files: ['**/*.config.{js,ts}'],
+    // Untyped code: config files load untyped plugins, and test apps are plain JavaScript.
+    files: ['**/*.config.{js,ts}', '**/e2e/apps/**/*.{js,cjs}'],
     ...tseslint.configs.disableTypeChecked,
+  },
+  {
+    files: ['**/e2e/apps/**/*.js'],
+    languageOptions: { globals: { document: 'readonly' } },
   },
   prettier,
 );

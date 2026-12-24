@@ -119,6 +119,9 @@ wrong, such as schedules, signing and permissions, and bug fixes that could come
 tests and `pnpm test:e2e` runs the end-to-end tests. Tests run in CI but don't block a merge. Fix
 or remove a failing test; don't leave it failing.
 
+No code inside strings. Put test apps and scripts in real files, such as in
+`apps/desktop/e2e/apps`, so they're highlighted, formatted and checked.
+
 ## Dependencies
 
 Prefer what Node, Electron and the browser already provide. A new runtime dependency needs a

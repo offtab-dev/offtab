@@ -29,7 +29,7 @@ export const router = createHashRouter([
         handle: crumbs('Apps', 'Manage apps'),
         element: <ManageAppsPage />,
       },
-      { path: 'apps/:name', handle: crumbs('Apps'), element: <AppPage /> },
+      { path: 'apps/:name/*', handle: crumbs('Apps'), element: <AppPage /> },
       {
         path: 'notifications',
         handle: crumbs('Notifications'),

@@ -1,11 +1,16 @@
 import { Navigate, useParams } from 'react-router';
-import { PlaceholderPage } from '../pages/placeholder-page';
+import { appPagePath } from './app-page-path';
 import { useAppsStore } from './apps-store';
+import { MountedPage } from './mounted-page';
 
-/** One app's page. Goes back to Manage apps if the app is turned off or removed. */
+/** Shows an app's page. Goes back to Manage apps if the app is turned off or removed. */
 export const AppPage = () => {
-  const { name } = useParams();
+  const { name = '', '*': rest = '' } = useParams();
   const app = useAppsStore((state) => state.apps?.find((each) => each.name === name));
-  if (!app?.isEnabled) return <Navigate to="/apps" replace />;
-  return <PlaceholderPage title={app.displayName}>App pages arrive in feature 03.</PlaceholderPage>;
+  const [firstPage] = app?.pages ?? [];
+  if (!app?.isEnabled || !firstPage) return <Navigate to="/apps" replace />;
+
+  const page = app.pages.find(({ route }) => route === `/${rest}`);
+  if (!page) return <Navigate to={appPagePath(name, firstPage.route)} replace />;
+  return <MountedPage app={app} page={page} />;
 };

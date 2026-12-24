@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { useMatch } from 'react-router';
 import { AppGlyph } from '../apps/app-glyph';
+import { appPagePath } from '../apps/app-page-path';
 import { AppRowMenu } from './app-row-menu';
 import type { SidebarApp } from './group-apps';
 import { NavItem } from './nav-item';
@@ -11,31 +13,44 @@ interface AppRowProps {
   readonly isCollapsed: boolean;
 }
 
+/** Links to each page of the open app, when it has more than one. */
+const PageLinks = ({ app }: { readonly app: SidebarApp }) => {
+  const isOpen = useMatch('/apps/:name/*')?.params.name === app.name;
+  const { pages } = app.summary;
+  if (!isOpen || pages.length <= 1) return null;
+  return pages.map(({ route, label }) => (
+    <NavItem key={route} to={appPagePath(app.name, route)} label={label} isCollapsed={false} />
+  ));
+};
+
 /** An app's link. Its menu opens from the button, or with a right-click. */
 export const AppRow = ({ app, isCollapsed }: AppRowProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { displayName, icon } = app.summary;
 
   return (
-    <div
-      className="group relative"
-      onContextMenu={(event) => {
-        event.preventDefault();
-        setIsMenuOpen(true);
-      }}
-    >
-      <NavItem
-        to={`/apps/${app.name}`}
-        label={displayName}
-        icon={<AppGlyph name={icon} size={ICON_SIZE} />}
-        isCollapsed={isCollapsed}
-      />
-      <AppRowMenu
-        app={app.summary}
-        isCollapsed={isCollapsed}
-        isOpen={isMenuOpen}
-        onOpenChange={setIsMenuOpen}
-      />
-    </div>
+    <>
+      <div
+        className="group relative"
+        onContextMenu={(event) => {
+          event.preventDefault();
+          setIsMenuOpen(true);
+        }}
+      >
+        <NavItem
+          to={appPagePath(app.name)}
+          label={displayName}
+          icon={<AppGlyph name={icon} size={ICON_SIZE} />}
+          isCollapsed={isCollapsed}
+        />
+        <AppRowMenu
+          app={app.summary}
+          isCollapsed={isCollapsed}
+          isOpen={isMenuOpen}
+          onOpenChange={setIsMenuOpen}
+        />
+      </div>
+      {!isCollapsed && <PageLinks app={app} />}
+    </>
   );
 };

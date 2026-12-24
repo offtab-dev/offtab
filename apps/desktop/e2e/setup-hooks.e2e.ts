@@ -1,16 +1,14 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { OfftabApi } from '../src/preload';
 import { expect, test } from './fixtures';
+import { TEST_APPS_DIR } from './test-home';
 
 test("enabling a reviewed app runs its hooks with Offtab's own node", async ({ home, window }) => {
   await expect(window.getByRole('heading', { level: 1 })).toHaveText('Manage apps');
   const folder = join(home.dir, 'offtab-apps', 'hello');
   await mkdir(folder);
-  await writeFile(
-    join(folder, 'setup.cjs'),
-    "console.log(process.argv[2] + ' ' + ('electron' in process.versions));",
-  );
+  await copyFile(join(TEST_APPS_DIR, 'setup.cjs'), join(folder, 'setup.cjs'));
   const manifest = {
     name: 'hello',
     version: '1.0.0',

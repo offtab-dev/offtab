@@ -3,6 +3,8 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 export const APP_DIR = resolve(import.meta.dirname, '..');
+/** Code for the apps that tests install. */
+export const TEST_APPS_DIR = join(import.meta.dirname, 'apps');
 
 export interface TestHome {
   readonly dir: string;
