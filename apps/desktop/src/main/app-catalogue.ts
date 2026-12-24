@@ -82,16 +82,19 @@ export const createAppCatalogue = ({
 };
 
 /**
- * Refreshes the catalogue for as long as Offtab runs. It looks at the disk on a timer instead of
+ * Looks for apps for as long as Offtab runs. It looks at the disk on a timer instead of
  * using `fs.watch`, which misses an `app.json` that arrives after its folder, and can stop
  * people deleting folders on Windows.
  */
-export const keepRefreshing = async (catalogue: AppCatalogue, logger: Logger): Promise<void> => {
+export const keepRefreshing = async (
+  lookForApps: () => Promise<void>,
+  logger: Logger,
+): Promise<void> => {
   let lastFailure: string | undefined;
 
   const refresh = async (): Promise<void> => {
     try {
-      await catalogue.refresh();
+      await lookForApps();
       lastFailure = undefined;
     } catch (error) {
       if (String(error) !== lastFailure) logger.error("Couldn't look for apps", error);

@@ -98,6 +98,18 @@ it('calls an installed app missing only when its folder has gone', async () => {
   expect(await statesByFolder()).toEqual({ one: 'missing' });
 });
 
+it('keeps the name and place of an enabled app while its app.json is broken', async () => {
+  await addApp('folder', manifestOf('one'));
+  install('one', { folder: 'folder' });
+  await catalogue.refresh();
+  await addApp('folder', 'broken');
+  await catalogue.refresh();
+  expect(catalogue.list()).toMatchObject([
+    { name: 'one', displayName: 'one', state: 'invalid', isEnabled: true },
+  ]);
+  expect(catalogue.find('one')).toBeUndefined();
+});
+
 it('keeps an app enabled when its folder is renamed', async () => {
   await addApp('one', manifestOf('one'));
   install('one');

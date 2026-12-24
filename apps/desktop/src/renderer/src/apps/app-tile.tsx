@@ -43,7 +43,7 @@ export const AppTile = ({ app, isBusy, onSwitch, onShowProblems }: AppTileProps)
       </div>
       <Switch
         label={`Enable ${app.displayName}`}
-        isOn={app.state === 'enabled'}
+        isOn={app.isEnabled}
         isDisabled={hasProblems || isBusy}
         onChange={onSwitch}
       />

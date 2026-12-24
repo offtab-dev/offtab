@@ -19,6 +19,7 @@ const manifestWith = (setup: object, version = '1.0.0') =>
 
 const ALL_HOOKS = {
   onInstall: 'install',
+  onUpdate: 'update',
   onEnable: 'enable',
   onEnableTimeout: 60,
   onDisable: 'disable',
@@ -105,12 +106,18 @@ describe('enable', () => {
     expect(saved.get('hello')).toMatchObject({ isEnabled: false });
   });
 
-  it('keeps the last seen version, so onUpdate can still run', async () => {
+  it('runs onUpdate first when the version changed while the app was off', async () => {
     await lifecycle.enable('hello', currentApproval());
     await lifecycle.disable('hello');
     setManifest(ALL_HOOKS, '2.0.0');
+    results.onUpdate = { outcome: 'failed', exitCode: 1 };
+    await expect(lifecycle.enable('hello')).rejects.toThrow('onUpdate failed');
+    expect(saved.get('hello')).toMatchObject({ isEnabled: false, lastSeenVersion: '1.0.0' });
+
+    results = {};
     await lifecycle.enable('hello');
-    expect(saved.get('hello')?.lastSeenVersion).toBe('1.0.0');
+    expect(commandsRun().slice(-3)).toEqual(['update', 'update', 'enable']);
+    expect(saved.get('hello')).toMatchObject({ isEnabled: true, lastSeenVersion: '2.0.0' });
   });
 
   it('refuses an app that is missing or has a problem', async () => {
@@ -151,6 +158,47 @@ it.each([
   expect(saved.size).toBe(0);
 });
 
+describe('updateChanged', () => {
+  const updatesRun = () => commandsRun().filter((command) => command.includes('update'));
+
+  beforeEach(async () => {
+    await lifecycle.enable('hello', currentApproval());
+  });
+
+  it.each([undefined, { outcome: 'failed', exitCode: 1 } as const])(
+    'runs onUpdate once for a new version (result: %o)',
+    async (result) => {
+      if (result) results.onUpdate = result;
+      await lifecycle.updateChanged();
+      expect(updatesRun()).toEqual([]);
+
+      setManifest(ALL_HOOKS, '1.1.0');
+      // The second call comes from the next scan, while the first is still running.
+      await Promise.all([lifecycle.updateChanged(), lifecycle.updateChanged()]);
+      await lifecycle.updateChanged();
+      expect(updatesRun()).toEqual(['update']);
+      expect(saved.get('hello')).toMatchObject({ isEnabled: true, lastSeenVersion: '1.1.0' });
+    },
+  );
+
+  it('waits for a review when the onUpdate command changed', async () => {
+    setManifest({ ...ALL_HOOKS, onUpdate: 'new update' }, '1.1.0');
+    await lifecycle.updateChanged();
+    expect(updatesRun()).toEqual([]);
+
+    await lifecycle.disable('hello');
+    await lifecycle.enable('hello', currentApproval());
+    expect(updatesRun()).toEqual(['new update']);
+  });
+
+  it('leaves a disabled app until it is next enabled', async () => {
+    await lifecycle.disable('hello');
+    setManifest(ALL_HOOKS, '1.1.0');
+    await lifecycle.updateChanged();
+    expect(updatesRun()).toEqual([]);
+  });
+});
+
 describe('forget', () => {
   const summaryWith = (state: AppSummary['state']): AppSummary => ({
     name: 'hello',
@@ -162,6 +210,7 @@ describe('forget', () => {
     icon: null,
     sidebar: null,
     state,
+    isEnabled: state === 'enabled',
     problems: [],
   });
 

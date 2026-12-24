@@ -20,8 +20,8 @@ export const groupApps = (apps: readonly AppSummary[]): readonly SidebarSection[
   );
   const sections = new Map<string, readonly SidebarApp[]>();
   for (const summary of sorted) {
-    const { name, sidebar, state } = summary;
-    if (state !== 'enabled' || name === null || sidebar === null) continue;
+    const { name, sidebar, isEnabled } = summary;
+    if (!isEnabled || name === null || sidebar === null) continue;
     const { section } = sidebar;
     sections.set(section, [...(sections.get(section) ?? []), { name, summary }]);
   }

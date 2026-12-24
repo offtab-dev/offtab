@@ -12,6 +12,7 @@ const appWith = (name: string, changes: Partial<AppSummary> = {}): AppSummary =>
   icon: null,
   sidebar: { section: 'Apps', order: 10 },
   state: 'enabled',
+  isEnabled: true,
   problems: [],
   ...changes,
 });
@@ -33,10 +34,9 @@ it('groups by section, then sorts by order and name', () => {
   ]);
 });
 
-it('leaves out apps that are off, broken or have no pages', () => {
+it('leaves out apps that are off or have no pages', () => {
   const apps = [
-    appWith('off', { state: 'disabled' }),
-    appWith('clash', { state: 'conflict' }),
+    appWith('off', { state: 'disabled', isEnabled: false }),
     appWith('no-pages', { sidebar: null }),
   ];
   expect(groupApps(apps)).toEqual([]);

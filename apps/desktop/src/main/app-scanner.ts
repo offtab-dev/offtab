@@ -1,5 +1,6 @@
 import { readdir, readFile, readlink, stat } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+import type { Manifest } from '@offtab/manifest/manifest-schema';
 import { parseManifest } from '@offtab/manifest/parse-manifest';
 import type { ManifestResult } from '@offtab/manifest/parse-manifest';
 
@@ -7,6 +8,8 @@ export interface ScannedApp {
   /** The folder's name inside the apps directory. */
   readonly folder: string;
   readonly result: ManifestResult;
+  /** The last manifest that worked, so an app being edited keeps its name while it's broken. */
+  readonly lastManifest: Manifest | undefined;
   /** Where the folder really is, when it's a symlink. */
   readonly linkTarget: string | undefined;
 }
@@ -66,7 +69,9 @@ export const createAppScanner = () => {
     const linkTarget = await linkTargetOf(directory, folder);
     const cached = cache.get(file);
     if (cached?.stamp === stamp) return { ...cached, linkTarget };
-    return { folder, stamp, linkTarget, result: await readManifest(file) };
+    const result = await readManifest(file);
+    const lastManifest = result.ok ? result.manifest : cached?.lastManifest;
+    return { folder, stamp, linkTarget, result, lastManifest };
   };
 
   return async (directory: string): Promise<readonly ScannedApp[] | undefined> => {

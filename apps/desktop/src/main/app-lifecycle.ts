@@ -89,6 +89,22 @@ export class AppLifecycle {
     await this.exclusively(name, () => this.disableNow(name));
   }
 
+  /**
+   * Runs `onUpdate` for enabled apps whose version changed. Disabled apps update when they're next
+   * enabled, and so does an app whose `onUpdate` command is new and needs a review. Never throws.
+   */
+  async updateChanged(): Promise<void> {
+    const names = [...this.deps.installedApps.getAll().keys()];
+    const update = async (name: string): Promise<void> => {
+      try {
+        await this.update(name);
+      } catch (error) {
+        this.deps.logger.error("Couldn't update an app", { app: name, error });
+      }
+    };
+    await Promise.all(names.filter((name) => this.canUpdate(name)).map(update));
+  }
+
   /** Forgets an app, after running its hooks if its folder is still there. */
   async uninstall(name: string, shouldKeepData: boolean): Promise<void> {
     await this.exclusively(name, async () => {
@@ -111,18 +127,39 @@ export class AppLifecycle {
     });
   }
 
-  /** Runs `onInstall` for a new app, then saves what was approved. */
+  private canUpdate(name: string): boolean {
+    const saved = this.deps.installedApps.getAll().get(name);
+    const manifest = this.deps.catalogue.find(name)?.manifest;
+    if (!saved?.isEnabled || !manifest || this.busy.has(name)) return false;
+    const isApproved = saved.approved?.hooks.onUpdate === manifest.setup?.onUpdate;
+    return isApproved && saved.lastSeenVersion !== manifest.version;
+  }
+
+  /** Saves the version even if `onUpdate` fails, or it would run again on every scan. */
+  private async update(name: string): Promise<void> {
+    await this.exclusively(name, async () => {
+      const version = this.deps.catalogue.find(name)?.manifest.version;
+      await this.runOrWarn(name, 'onUpdate');
+      const saved = this.deps.installedApps.getAll().get(name);
+      if (!saved || version === undefined) return;
+      this.deps.installedApps.set(name, { ...saved, lastSeenVersion: version });
+    });
+  }
+
+  /** Runs `onInstall` for a new app, or `onUpdate` for a changed version, then saves what was approved. */
   private async install(
     app: UsableApp,
     approved: AppApproval,
     saved: InstalledApp | undefined,
   ): Promise<InstalledApp> {
-    // Saved only once onInstall works, so a failed install is still a new app.
+    const { version } = app.manifest;
+    // Saved only once the hook works, so a failed install is still a new app.
     if (!saved?.approved) await this.runOrThrow(app, 'onInstall', approved);
+    else if (saved.lastSeenVersion !== version) await this.runOrThrow(app, 'onUpdate', approved);
     const installed: InstalledApp = {
       isEnabled: saved?.isEnabled ?? false,
       folder: app.folder,
-      lastSeenVersion: saved?.lastSeenVersion ?? app.manifest.version,
+      lastSeenVersion: version,
       approved,
     };
     this.deps.installedApps.set(app.manifest.name, installed);

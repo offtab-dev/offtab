@@ -1,5 +1,6 @@
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import type { Manifest } from '@offtab/manifest/manifest-schema';
 import type { AppSummary } from '../shared/app-summary';
 import type { ScannedApp } from './app-scanner';
 import { shortenHome } from './apps-directory';
@@ -27,27 +28,49 @@ const savedStateOf = (app: InstalledApp | undefined): 'new' | 'enabled' | 'disab
   return app.isEnabled ? 'enabled' : 'disabled';
 };
 
+const describe = ({ name, displayName, version, description, ui }: Manifest) => ({
+  name,
+  displayName,
+  version,
+  description,
+  icon: ui?.pages[0]?.icon ?? null,
+  sidebar: ui ? { section: ui.sidebar.section, order: ui.sidebar.order } : null,
+});
+
+/** An installed app stays where it was while its app.json is broken. */
+const summariseInvalid = (
+  { folder, lastManifest }: ScannedApp,
+  location: string,
+  problems: readonly string[],
+  installed: Installed,
+): AppSummary => {
+  const broken = { folder, location, state: 'invalid' as const, problems: [...problems] };
+  const saved = lastManifest && installed.get(lastManifest.name);
+  if (lastManifest && saved?.folder === folder) {
+    return { ...broken, ...describe(lastManifest), isEnabled: saved.isEnabled };
+  }
+  const unknown = { name: null, version: null, description: null, icon: null, sidebar: null };
+  return { ...broken, ...unknown, displayName: folder, isEnabled: false };
+};
+
 const summariseFound = (
-  { folder, result }: ScannedApp,
+  scannedApp: ScannedApp,
   location: string,
   foldersByName: ReadonlyMap<string, readonly string[]>,
   installed: Installed,
 ): AppSummary => {
-  if (!result.ok) {
-    const unknown = { name: null, version: null, description: null, icon: null, sidebar: null };
-    const problems = [...result.problems];
-    return { ...unknown, folder, location, displayName: folder, state: 'invalid', problems };
-  }
-  const { name, displayName, version, description, ui } = result.manifest;
-  const icon = ui?.pages[0]?.icon ?? null;
-  const sidebar = ui ? { section: ui.sidebar.section, order: ui.sidebar.order } : null;
-  const summary = { name, folder, location, displayName, version, description, icon, sidebar };
+  const { folder, result } = scannedApp;
+  if (!result.ok) return summariseInvalid(scannedApp, location, result.problems, installed);
+
+  const { name } = result.manifest;
+  const summary = { ...describe(result.manifest), folder, location };
   const others = (foldersByName.get(name) ?? []).filter((each) => each !== folder);
   if (others.length > 0) {
     const problem = `Another folder has an app with the same name, "${name}": ${others.join(', ')}`;
-    return { ...summary, state: 'conflict', problems: [problem] };
+    return { ...summary, state: 'conflict', isEnabled: false, problems: [problem] };
   }
-  return { ...summary, state: savedStateOf(installed.get(name)), problems: [] };
+  const state = savedStateOf(installed.get(name));
+  return { ...summary, state, isEnabled: state === 'enabled', problems: [] };
 };
 
 const summariseMissing = (name: string, app: InstalledApp, location: string): AppSummary => ({
@@ -60,6 +83,7 @@ const summariseMissing = (name: string, app: InstalledApp, location: string): Ap
   icon: null,
   sidebar: null,
   state: 'missing',
+  isEnabled: false,
   problems: [],
 });
 

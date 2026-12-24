@@ -59,8 +59,6 @@ const startApps = async (appsDirectory: AppsDirectory): Promise<Apps> => {
   const appsLogger = createLogger('apps');
   const installedApps = await loadInstalledApps(appsLogger);
   const catalogue = createAppCatalogue({ appsDirectory, installedApps, logger: appsLogger });
-  await keepRefreshing(catalogue, appsLogger);
-
   const hooks = new HookRunner({ logDir: join(LOG_DIR, 'apps'), binDir: await writeNodeShim() });
   app.on('will-quit', () => {
     hooks.stopAll();
@@ -72,6 +70,12 @@ const startApps = async (appsDirectory: AppsDirectory): Promise<Apps> => {
     deleteData: deleteAppData,
     logger: appsLogger,
   });
+  const lookForApps = async (): Promise<void> => {
+    await catalogue.refresh();
+    // Not awaited: a slow onUpdate mustn't stop Offtab noticing other changes.
+    void lifecycle.updateChanged();
+  };
+  await keepRefreshing(lookForApps, appsLogger);
   return { catalogue, lifecycle, installedApps };
 };
 
