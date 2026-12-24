@@ -1,0 +1,20 @@
+import { z } from 'zod';
+
+const APP_STATES = ['new', 'enabled', 'disabled', 'invalid', 'conflict', 'missing'] as const;
+
+/** One app, as shown on Manage apps. */
+export const appSummarySchema = z.object({
+  /** `null` when `app.json` is invalid. */
+  name: z.string().nullable(),
+  /** The folder's name inside the apps directory. */
+  folder: z.string(),
+  displayName: z.string(),
+  version: z.string().nullable(),
+  description: z.string().nullable(),
+  /** `missing` means Offtab knows the app, but its folder has gone. */
+  state: z.enum(APP_STATES),
+  /** Why an invalid or conflicting app can't be enabled. */
+  problems: z.array(z.string()),
+});
+
+export type AppSummary = z.infer<typeof appSummarySchema>;

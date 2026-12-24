@@ -2,8 +2,11 @@ import { join } from 'node:path';
 import { app, dialog, session } from 'electron';
 import type { Tray } from 'electron';
 import { setAppMenu } from './app-menu';
+import { createAppCatalogue, keepRefreshing } from './app-catalogue';
+import type { AppCatalogue } from './app-catalogue';
 import { createAppStateStore, loadAppState } from './app-state';
 import { loadAppsDirectory } from './apps-directory';
+import type { AppsDirectory } from './apps-directory';
 import { devCsp } from './content-security-policy';
 import { ensureDataDir } from './data-folder';
 import { loadInstalledApps } from './installed-apps';
@@ -48,17 +51,33 @@ const applyDevCsp = (serverUrl: string): void => {
   );
 };
 
+const startCatalogue = async (appsDirectory: AppsDirectory): Promise<AppCatalogue> => {
+  const appsLogger = createLogger('apps');
+  const installedApps = await loadInstalledApps(appsLogger);
+  const catalogue = createAppCatalogue({ appsDirectory, installedApps, logger: appsLogger });
+  await keepRefreshing(catalogue, appsLogger);
+  return catalogue;
+};
+
+const showTray = (open: () => void): void => {
+  tray = createTray({
+    open,
+    quit: () => {
+      app.quit();
+    },
+  });
+};
+
 const start = async (): Promise<void> => {
   await ensureDataDir();
   setUpLogging();
   logger.info('Offtab started', { version: app.getVersion(), platform: process.platform });
-  const [state, appsDirectory, installedApps, hasTray] = await Promise.all([
+  const [state, appsDirectory, hasTray] = await Promise.all([
     loadAppState(),
     loadAppsDirectory(),
-    loadInstalledApps(createLogger('apps')),
     canShowTrayIcon(),
   ]);
-  logger.info('Installed apps loaded', { count: installedApps.getAll().size });
+  const catalogue = await startCatalogue(appsDirectory);
   const store = createAppStateStore(state);
 
   setAppMenu();
@@ -73,20 +92,19 @@ const start = async (): Promise<void> => {
   });
   // Same tick as loadURL, so this runs before the page can make a call.
   const ipcLogger = createLogger('ipc');
-  const dispatcher = createDispatcher({ appsDirectory, store, window, logger: ipcLogger });
+  const dispatcher = createDispatcher({
+    catalogue,
+    appsDirectory,
+    store,
+    window,
+    logger: ipcLogger,
+  });
   registerIpc(dispatcher, isOfftabUrl, ipcLogger);
   const open = (): void => {
     revealWindow(window);
   };
 
-  if (hasTray) {
-    tray = createTray({
-      open,
-      quit: () => {
-        app.quit();
-      },
-    });
-  }
+  if (hasTray) showTray(open);
   app.on('second-instance', open);
   app.on('activate', open);
 };

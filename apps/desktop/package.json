@@ -17,6 +17,7 @@
     "test:e2e": "electron-vite build && playwright test"
   },
   "devDependencies": {
+    "@offtab/manifest": "workspace:*",
     "@playwright/test": "1.66.1",
     "@tailwindcss/vite": "4.3.5",
     "@types/react": "19.3.4",

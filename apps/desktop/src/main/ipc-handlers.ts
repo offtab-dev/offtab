@@ -1,6 +1,7 @@
 import { app } from 'electron';
 import type { BrowserWindow } from 'electron';
 import { BACKGROUND_COLORS } from '../shared/theme';
+import type { AppCatalogue } from './app-catalogue';
 import type { AppStateStore } from './app-state';
 import type { AppsDirectory } from './apps-directory';
 import { handleAppsDirectory } from './apps-directory-handlers';
@@ -8,6 +9,7 @@ import { IpcDispatcher } from './ipc-dispatcher';
 import type { Logger } from './logger';
 
 interface HandlerDeps {
+  readonly catalogue: AppCatalogue;
   readonly appsDirectory: AppsDirectory;
   readonly store: AppStateStore;
   readonly window: BrowserWindow;
@@ -30,6 +32,7 @@ const handleWindow = (dispatcher: IpcDispatcher, window: BrowserWindow): void =>
 };
 
 export const createDispatcher = ({
+  catalogue,
   appsDirectory,
   store,
   window,
@@ -46,6 +49,7 @@ export const createDispatcher = ({
     platform: process.platform,
   }));
 
+  dispatcher.handle('apps.list', () => catalogue.list());
   handleAppsDirectory(dispatcher, appsDirectory, window);
   handleWindow(dispatcher, window);
 

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { appSummarySchema } from './app-summary';
 import { THEMES } from './theme';
 
 /** Every IPC channel the renderer can call, with its request and response schemas. */
@@ -22,6 +23,7 @@ export const ipcContract = {
     request: z.object({ collapsed: z.boolean() }),
     response: z.undefined(),
   },
+  'apps.list': { request: z.undefined(), response: z.array(appSummarySchema).readonly() },
   'appsDirectory.getStatus': {
     request: z.undefined(),
     /** `path` is the saved directory, or the suggested one when none has been chosen. */
