@@ -1,6 +1,8 @@
 import { resolve, sep } from 'node:path';
 
 export const SCHEME = 'offtab';
+/** Apps' files are at `offtab://apps/{name}/ui/{path}`. */
+export const APPS_HOST = 'apps';
 export const UI_ENTRY_URL = `${SCHEME}://ui/index.html`;
 
 /**

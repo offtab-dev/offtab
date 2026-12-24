@@ -108,6 +108,10 @@ it('keeps the name and place of an enabled app while its app.json is broken', as
     { name: 'one', displayName: 'one', state: 'invalid', isEnabled: true },
   ]);
   expect(catalogue.find('one')).toBeUndefined();
+  expect(catalogue.findEnabledPath('one')).toBe(join(appsFolder, 'folder'));
+
+  install('one', { folder: 'folder', isEnabled: false });
+  expect(catalogue.findEnabledPath('one')).toBeUndefined();
 });
 
 it('keeps an app enabled when its folder is renamed', async () => {

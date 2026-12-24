@@ -19,7 +19,7 @@ import { createMainWindow, revealWindow } from './main-window';
 import { createLogger, LOG_DIR, setUpLogging } from './logger';
 import { guardNavigation } from './navigation';
 import { writeNodeShim } from './node-shim';
-import { handleUiProtocol, registerSchemePrivileges } from './protocol';
+import { handleOfftabProtocol, registerSchemePrivileges } from './protocol';
 import { createTray } from './tray';
 import { canShowTrayIcon } from './tray-support';
 import { siteOf, UI_ENTRY_URL } from './ui-url';
@@ -101,7 +101,11 @@ const start = async (): Promise<void> => {
   const store = createAppStateStore(state);
 
   setAppMenu();
-  handleUiProtocol(UI_ROOT);
+  handleOfftabProtocol({
+    uiRoot: UI_ROOT,
+    pageOrigin: allowedSite,
+    findAppFolder: apps.catalogue.findEnabledPath,
+  });
   if (devServerUrl) applyDevCsp(devServerUrl);
   const window = createMainWindow(store, {
     entryUrl,
@@ -112,13 +116,7 @@ const start = async (): Promise<void> => {
   });
   // Same tick as loadURL, so this runs before the page can make a call.
   const ipcLogger = createLogger('ipc');
-  const dispatcher = createDispatcher({
-    apps,
-    appsDirectory,
-    store,
-    window,
-    logger: ipcLogger,
-  });
+  const dispatcher = createDispatcher({ apps, appsDirectory, store, window, logger: ipcLogger });
   registerIpc(dispatcher, isOfftabUrl, ipcLogger);
   const open = (): void => {
     revealWindow(window);

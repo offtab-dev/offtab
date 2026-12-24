@@ -15,3 +15,6 @@ export const appPathSchema = z
     isInsideAppFolder,
     'must be a relative path inside the app folder, with forward slashes and no ".."',
   );
+
+/** A file Offtab's page can load. Only the app's `ui` folder is served. */
+export const uiPathSchema = appPathSchema.regex(/^(?:\.\/)?ui\//, 'must be inside the "ui" folder');

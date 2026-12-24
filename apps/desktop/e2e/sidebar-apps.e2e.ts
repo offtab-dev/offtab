@@ -15,7 +15,7 @@ const addApp = async (home: TestHome, name: string, { sidebar, setup }: AppOptio
   const path = join(home.dir, 'offtab-apps', name);
   await mkdir(path);
   const pages = [{ route: '/', label: 'Home', icon: 'Trophy' }];
-  const ui = { entry: 'index.js', pages, sidebar };
+  const ui = { entry: 'ui/index.js', pages, sidebar };
   const manifest = { name, version: '1.0.0', displayName: name, description: 'A test.', ui, setup };
   await writeFile(join(path, 'app.json'), JSON.stringify(manifest));
   return path;

@@ -7,7 +7,7 @@ const MANIFEST = {
   version: '1.0.0',
   displayName: 'Hello',
   description: 'Says hello.',
-  ui: { entry: 'index.js', pages: [{ route: '/', label: 'Home' }] },
+  ui: { entry: 'ui/index.js', pages: [{ route: '/', label: 'Home' }] },
   setup: { onUpdate: 'echo updating' },
 };
 

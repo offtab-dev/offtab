@@ -30,9 +30,24 @@ export interface AppCatalogue {
   readonly list: () => readonly AppSummary[];
   /** The full path of an app's folder, if the last look at the disk found it. */
   readonly pathOf: (folder: string) => string | undefined;
+  /** The full path of an enabled app's folder, even while its `app.json` is broken. */
+  readonly findEnabledPath: (name: string) => string | undefined;
   /** Looks at the disk now. */
   readonly refresh: () => Promise<void>;
 }
+
+const findUsable = (
+  scanned: readonly ScannedApp[],
+  directory: string,
+  name: string,
+): UsableApp | undefined => {
+  const [app, ...others] = scanned.filter(
+    ({ result }) => result.ok && result.manifest.name === name,
+  );
+  if (!app?.result.ok || others.length > 0) return undefined;
+  const { folder, result } = app;
+  return { folder, path: join(directory, folder), manifest: result.manifest };
+};
 
 /** Every app Offtab knows about. It only reads: finding an app never runs it. */
 export const createAppCatalogue = ({
@@ -51,13 +66,9 @@ export const createAppCatalogue = ({
   const pathOf = (folder: string): string | undefined =>
     scanned?.some((app) => app.folder === folder) ? join(directory, folder) : undefined;
 
-  const find = (name: string): UsableApp | undefined => {
-    const [app, ...others] = (scanned ?? []).filter(
-      ({ result }) => result.ok && result.manifest.name === name,
-    );
-    if (!app?.result.ok || others.length > 0) return undefined;
-    const { folder, result } = app;
-    return { folder, path: join(directory, folder), manifest: result.manifest };
+  const findEnabledPath = (name: string): string | undefined => {
+    const app = list().find((each) => each.name === name && each.isEnabled);
+    return app && pathOf(app.folder);
   };
 
   const logChanges = (): void => {
@@ -78,7 +89,8 @@ export const createAppCatalogue = ({
     logChanges();
   };
 
-  return { find, list, pathOf, refresh };
+  const find = (name: string) => findUsable(scanned ?? [], directory, name);
+  return { find, findEnabledPath, list, pathOf, refresh };
 };
 
 /**

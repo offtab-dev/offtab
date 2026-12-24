@@ -68,9 +68,13 @@ describe('parseManifest', () => {
     [{ tags: 'one' }, 'tags: must be a list'],
     [{ ui: { entry: 'ui/index.js' } }, 'ui.pages: is required'],
     [{ ui: { pages: [PAGE] } }, 'ui: needs "entry"'],
-    [{ ui: { entry: 'a.js', pages: [PAGE, PAGE] } }, 'ui.pages: must not use the same route twice'],
+    [{ ui: { entry: 'index.js', pages: [PAGE] } }, 'ui.entry: must be inside the "ui" folder'],
     [
-      { ui: { entry: 'a.js', pages: [PAGE], isolation: 'frame' } },
+      { ui: { entry: 'ui/a.js', pages: [PAGE, PAGE] } },
+      'ui.pages: must not use the same route twice',
+    ],
+    [
+      { ui: { entry: 'ui/a.js', pages: [PAGE], isolation: 'frame' } },
       'ui.isolation: must be one of: "none", "shadow"',
     ],
     [{ backend: { entryPoint: 'a.js', port: 80 } }, 'backend.port: must be at least 1024'],
