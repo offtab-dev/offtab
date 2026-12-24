@@ -9,6 +9,7 @@ matchday
 nosniff
 nvmrc
 offtab
+prefault
 timezone
 unmaximize
 userns
