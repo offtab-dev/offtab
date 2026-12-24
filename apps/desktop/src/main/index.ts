@@ -3,7 +3,8 @@ import { app, dialog, session } from 'electron';
 import type { Tray } from 'electron';
 import { setAppMenu } from './app-menu';
 import { createAppCatalogue, keepRefreshing } from './app-catalogue';
-import type { AppCatalogue } from './app-catalogue';
+import { deleteAppData } from './app-data';
+import type { Apps } from './app-handlers';
 import { AppLifecycle } from './app-lifecycle';
 import { createAppStateStore, loadAppState } from './app-state';
 import { loadAppsDirectory } from './apps-directory';
@@ -54,11 +55,6 @@ const applyDevCsp = (serverUrl: string): void => {
   );
 };
 
-interface Apps {
-  readonly catalogue: AppCatalogue;
-  readonly lifecycle: AppLifecycle;
-}
-
 const startApps = async (appsDirectory: AppsDirectory): Promise<Apps> => {
   const appsLogger = createLogger('apps');
   const installedApps = await loadInstalledApps(appsLogger);
@@ -69,8 +65,14 @@ const startApps = async (appsDirectory: AppsDirectory): Promise<Apps> => {
   app.on('will-quit', () => {
     hooks.stopAll();
   });
-  const lifecycle = new AppLifecycle({ catalogue, installedApps, hooks, logger: appsLogger });
-  return { catalogue, lifecycle };
+  const lifecycle = new AppLifecycle({
+    catalogue,
+    installedApps,
+    hooks,
+    deleteData: deleteAppData,
+    logger: appsLogger,
+  });
+  return { catalogue, lifecycle, installedApps };
 };
 
 const showTray = (open: () => void): void => {
@@ -107,7 +109,7 @@ const start = async (): Promise<void> => {
   // Same tick as loadURL, so this runs before the page can make a call.
   const ipcLogger = createLogger('ipc');
   const dispatcher = createDispatcher({
-    ...apps,
+    apps,
     appsDirectory,
     store,
     window,

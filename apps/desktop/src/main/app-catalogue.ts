@@ -28,6 +28,8 @@ export interface AppCatalogue {
   readonly find: (name: string) => UsableApp | undefined;
   /** Empty while the apps directory is missing, so no app looks deleted. */
   readonly list: () => readonly AppSummary[];
+  /** The full path of an app's folder, if the last look at the disk found it. */
+  readonly pathOf: (folder: string) => string | undefined;
   /** Looks at the disk now. */
   readonly refresh: () => Promise<void>;
 }
@@ -44,7 +46,10 @@ export const createAppCatalogue = ({
   let lastLogged = '[]';
 
   const list = (): readonly AppSummary[] =>
-    scanned ? summariseApps(scanned, installedApps.getAll()) : [];
+    scanned ? summariseApps(scanned, installedApps.getAll(), directory) : [];
+
+  const pathOf = (folder: string): string | undefined =>
+    scanned?.some((app) => app.folder === folder) ? join(directory, folder) : undefined;
 
   const find = (name: string): UsableApp | undefined => {
     const [app, ...others] = (scanned ?? []).filter(
@@ -73,7 +78,7 @@ export const createAppCatalogue = ({
     logChanges();
   };
 
-  return { find, list, refresh };
+  return { find, list, pathOf, refresh };
 };
 
 /**

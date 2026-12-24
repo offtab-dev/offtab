@@ -1,8 +1,9 @@
 import { isDeepStrictEqual } from 'node:util';
 import type { Manifest } from '@offtab/manifest/manifest-schema';
-import { HOOK_NAMES } from '../shared/app-approval';
-import type { AppApproval, HookName } from '../shared/app-approval';
+import type { AppApproval } from '../shared/app-approval';
 import { OfftabError } from '../shared/errors';
+import { HOOK_NAMES } from '../shared/hook-names';
+import type { HookName } from '../shared/hook-names';
 import type { AppCatalogue, UsableApp } from './app-catalogue';
 import type { HookResult, HookRunner } from './hook-runner';
 import type { InstalledApp, InstalledApps } from './installed-apps';
@@ -14,8 +15,9 @@ const UNINSTALL_TIMEOUT_SECONDS = 120;
 const DEFAULT_TIMEOUT_SECONDS = 30;
 
 interface LifecycleDeps {
-  readonly catalogue: Pick<AppCatalogue, 'find' | 'refresh'>;
-  readonly installedApps: InstalledApps;
+  readonly catalogue: Pick<AppCatalogue, 'find' | 'list' | 'refresh'>;
+  readonly installedApps: Pick<InstalledApps, 'getAll' | 'set' | 'remove'>;
+  readonly deleteData: (name: string) => Promise<void>;
   readonly hooks: Pick<HookRunner, 'run'>;
   readonly logger: Logger;
 }
@@ -37,11 +39,17 @@ export const approvalFor = ({ permissions, setup }: Manifest): AppApproval => {
   return { permissions, hooks };
 };
 
-const failureMessage = (hook: HookName, seconds: number, result: HookResult): string => {
+const failureMessage = (
+  name: string,
+  hook: HookName,
+  seconds: number,
+  result: HookResult,
+): string => {
+  const log = `See ~/.offtab/logs/apps/${name}.log.`;
   if (result.outcome === 'timeout') {
-    return `${hook} took longer than ${String(seconds)} seconds, so Offtab stopped it.`;
+    return `${hook} took longer than ${String(seconds)} seconds, so Offtab stopped it. ${log}`;
   }
-  return `${hook} failed. The app's log says why.`;
+  return `${hook} failed. ${log}`;
 };
 
 /** Turns apps on and off, and runs their setup hooks. Only runs commands the user approved. */
@@ -90,6 +98,19 @@ export class AppLifecycle {
     });
   }
 
+  /** Forgets an app whose folder has gone. Refuses if it's back, so its data can't be lost. */
+  async forget(name: string, shouldKeepData: boolean): Promise<void> {
+    await this.exclusively(name, async () => {
+      await this.deps.catalogue.refresh();
+      const app = this.deps.catalogue.list().find((each) => each.name === name);
+      if (app?.state !== 'missing') {
+        throw new OfftabError('APP_NOT_MISSING', "This app's folder is back, so Offtab kept it.");
+      }
+      if (!shouldKeepData) await this.deps.deleteData(name);
+      this.deps.installedApps.remove(name);
+    });
+  }
+
   /** Runs `onInstall` for a new app, then saves what was approved. */
   private async install(
     app: UsableApp,
@@ -121,7 +142,7 @@ export class AppLifecycle {
     if (app) return app;
     throw new OfftabError(
       'APP_UNAVAILABLE',
-      "Offtab can't use this app. Its folder may have gone, or its app.json may have a problem.",
+      "Offtab can't use this app. Check its folder and app.json.",
     );
   }
 
@@ -155,7 +176,7 @@ export class AppLifecycle {
     if (result.outcome === 'ok') return;
 
     const cause = result.outcome === 'not-started' ? { cause: result.cause } : {};
-    throw new OfftabError('APP_HOOK_FAILED', failureMessage(hook, seconds, result), cause);
+    throw new OfftabError('APP_HOOK_FAILED', failureMessage(name, hook, seconds, result), cause);
   }
 
   /** Runs a hook as it was approved, for steps that must finish whatever the hook does. */

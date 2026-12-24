@@ -1,8 +1,8 @@
 import { app } from 'electron';
 import type { BrowserWindow } from 'electron';
 import { BACKGROUND_COLORS } from '../shared/theme';
-import type { AppCatalogue } from './app-catalogue';
-import type { AppLifecycle } from './app-lifecycle';
+import { handleApps } from './app-handlers';
+import type { Apps } from './app-handlers';
 import type { AppStateStore } from './app-state';
 import type { AppsDirectory } from './apps-directory';
 import { handleAppsDirectory } from './apps-directory-handlers';
@@ -10,24 +10,12 @@ import { IpcDispatcher } from './ipc-dispatcher';
 import type { Logger } from './logger';
 
 interface HandlerDeps {
-  readonly catalogue: AppCatalogue;
-  readonly lifecycle: AppLifecycle;
+  readonly apps: Apps;
   readonly appsDirectory: AppsDirectory;
   readonly store: AppStateStore;
   readonly window: BrowserWindow;
   readonly logger: Logger;
 }
-
-const handleApps = (
-  dispatcher: IpcDispatcher,
-  catalogue: AppCatalogue,
-  lifecycle: AppLifecycle,
-): void => {
-  dispatcher.handle('apps.list', () => catalogue.list());
-  dispatcher.handle('apps.getReview', ({ name }) => lifecycle.getReview(name));
-  dispatcher.handle('apps.enable', ({ name, approval }) => lifecycle.enable(name, approval));
-  dispatcher.handle('apps.disable', ({ name }) => lifecycle.disable(name));
-};
 
 const handleWindow = (dispatcher: IpcDispatcher, window: BrowserWindow): void => {
   dispatcher.handle('window.minimize', () => {
@@ -45,8 +33,7 @@ const handleWindow = (dispatcher: IpcDispatcher, window: BrowserWindow): void =>
 };
 
 export const createDispatcher = ({
-  catalogue,
-  lifecycle,
+  apps,
   appsDirectory,
   store,
   window,
@@ -63,7 +50,7 @@ export const createDispatcher = ({
     platform: process.platform,
   }));
 
-  handleApps(dispatcher, catalogue, lifecycle);
+  handleApps(dispatcher, apps);
   handleAppsDirectory(dispatcher, appsDirectory, window);
   handleWindow(dispatcher, window);
 

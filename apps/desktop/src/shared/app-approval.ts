@@ -1,14 +1,5 @@
 import { z } from 'zod';
-
-export const HOOK_NAMES = [
-  'onInstall',
-  'onUpdate',
-  'onEnable',
-  'onDisable',
-  'onUninstall',
-] as const;
-
-export type HookName = (typeof HOOK_NAMES)[number];
+import { HOOK_NAMES } from './hook-names';
 
 /** What a user agrees to when they review an app. */
 export const appApprovalSchema = z.object({

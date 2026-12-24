@@ -27,10 +27,7 @@ const FirstRunIntro = () => (
 const MissingIntro = () => (
   <>
     <h1 className="m-0 text-2xl font-semibold">Your apps directory is missing</h1>
-    <p className="m-0 text-sm text-muted">
-      Offtab can't find the folder below. It may have been moved or deleted, or be on a drive that
-      isn't connected. Create it again, or choose another folder.
-    </p>
+    <p className="m-0 text-sm text-muted">Create the folder again, or choose another.</p>
   </>
 );
 

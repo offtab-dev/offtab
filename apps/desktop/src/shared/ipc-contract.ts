@@ -24,7 +24,18 @@ export const ipcContract = {
     request: z.object({ collapsed: z.boolean() }),
     response: z.undefined(),
   },
-  'apps.list': { request: z.undefined(), response: z.array(appSummarySchema).readonly() },
+  'apps.list': {
+    request: z.undefined(),
+    /** `wasReset` means `apps.json` was corrupt, so every app is new again. */
+    response: z.object({ apps: z.array(appSummarySchema), wasReset: z.boolean() }),
+  },
+  'apps.rescan': { request: z.undefined(), response: z.undefined() },
+  'apps.showInFolder': { request: z.object({ folder: z.string() }), response: z.undefined() },
+  /** Forgets an app whose folder has gone. */
+  'apps.forget': {
+    request: z.object({ name: z.string(), shouldKeepData: z.boolean() }),
+    response: z.undefined(),
+  },
   /** What the user has to agree to before the app can be enabled. */
   'apps.getReview': { request: z.object({ name: z.string() }), response: appApprovalSchema },
   'apps.enable': {
@@ -38,6 +49,7 @@ export const ipcContract = {
     /** `path` is the saved directory, or the suggested one when none has been chosen. */
     response: z.object({ state: z.enum(['unset', 'missing', 'ready']), path: z.string() }),
   },
+  'appsDirectory.open': { request: z.undefined(), response: z.undefined() },
   'appsDirectory.browse': {
     request: z.undefined(),
     /** `null` when the user cancels. */

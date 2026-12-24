@@ -21,6 +21,7 @@
   --color-accent-text: var(--offtab-color-accent-text);
   --color-accent-bg: var(--offtab-color-accent-bg);
   --color-on-accent: var(--offtab-color-on-accent);
+  --color-knob: var(--offtab-color-knob);
   --color-ok: var(--offtab-color-ok);
   --color-danger: var(--offtab-color-danger);
   --color-warn: var(--offtab-color-warn);

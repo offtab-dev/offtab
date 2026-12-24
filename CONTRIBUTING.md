@@ -101,6 +101,9 @@ response, and the main process checks both. Add a channel to the contract first,
   words like `powerful` or `seamless`.
 - **British English:** colour, organise, behaviour, licence (noun). Code keeps its own spelling.
 - **Sentence case** for headings, buttons and menus.
+- **Few words in the UI.** One short sentence per description, or none if the screen is clear without
+  it. Don't explain what the user can already see, or list every case. Always keep a short warning
+  when something can run code or delete data.
 - **Straight apostrophes and quotes:** `'` or `\'`, never the curly `’`, in code, tests, docs and UI
   text.
 - Buttons are verbs: "Run now", not "OK".

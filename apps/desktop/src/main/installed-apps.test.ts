@@ -43,17 +43,20 @@ it('remembers apps after a restart, until they are removed', async () => {
   expect([...(await load()).getAll().keys()]).toEqual(['constructor']);
 });
 
-it.each(['{ "rain-check": ', '[]', '{ "rain-check": { "isEnabled": "yes" } }'])(
-  'backs up a corrupt file and starts empty: %s',
-  async (text) => {
-    await writeFile(file, text);
-    const apps = await load();
-    expect(apps.getAll().size).toBe(0);
-    expect(logger.warn).toHaveBeenCalledOnce();
+it.each([
+  '{ "rain-check": ',
+  '[]',
+  '{ "rain-check": { "isEnabled": "yes" } }',
+  JSON.stringify({ '../outside': APP }),
+])('backs up a corrupt file and starts empty: %s', async (text) => {
+  await writeFile(file, text);
+  const apps = await load();
+  expect(apps.getAll().size).toBe(0);
+  expect(logger.warn).toHaveBeenCalledOnce();
+  expect(apps.wasReset).toBe(true);
 
-    apps.set('rain-check', APP);
-    const backup = (await readdir(folder)).find((name) => name.includes('corrupt'));
-    expect(await readFile(join(folder, backup ?? ''), 'utf8')).toBe(text);
-    expect((await load()).getAll().get('rain-check')).toEqual(APP);
-  },
-);
+  apps.set('rain-check', APP);
+  const backup = (await readdir(folder)).find((name) => name.includes('corrupt'));
+  expect(await readFile(join(folder, backup ?? ''), 'utf8')).toBe(text);
+  expect((await load()).getAll().get('rain-check')).toEqual(APP);
+});

@@ -8,9 +8,13 @@ export const appSummarySchema = z.object({
   name: z.string().nullable(),
   /** The folder's name inside the apps directory. */
   folder: z.string(),
+  /** The path to show, with `→` and the real folder for a symlink. */
+  location: z.string(),
   displayName: z.string(),
   version: z.string().nullable(),
   description: z.string().nullable(),
+  /** A Lucide icon name. */
+  icon: z.string().nullable(),
   /** `missing` means Offtab knows the app, but its folder has gone. */
   state: z.enum(APP_STATES),
   /** Why an invalid or conflicting app can't be enabled. */

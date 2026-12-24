@@ -1,0 +1,35 @@
+import { shell } from 'electron';
+import type { AppCatalogue } from './app-catalogue';
+import type { AppLifecycle } from './app-lifecycle';
+import type { InstalledApps } from './installed-apps';
+import type { IpcDispatcher } from './ipc-dispatcher';
+import { OfftabError } from '../shared/errors';
+
+/** Everything Offtab uses to find, enable and disable apps. */
+export interface Apps {
+  readonly catalogue: AppCatalogue;
+  readonly lifecycle: AppLifecycle;
+  readonly installedApps: InstalledApps;
+}
+
+export const handleApps = (
+  dispatcher: IpcDispatcher,
+  { catalogue, lifecycle, installedApps }: Apps,
+): void => {
+  dispatcher.handle('apps.list', () => ({
+    apps: [...catalogue.list()],
+    wasReset: installedApps.wasReset,
+  }));
+  dispatcher.handle('apps.rescan', () => catalogue.refresh());
+  dispatcher.handle('apps.getReview', ({ name }) => lifecycle.getReview(name));
+  dispatcher.handle('apps.enable', ({ name, approval }) => lifecycle.enable(name, approval));
+  dispatcher.handle('apps.disable', ({ name }) => lifecycle.disable(name));
+  dispatcher.handle('apps.forget', ({ name, shouldKeepData }) =>
+    lifecycle.forget(name, shouldKeepData),
+  );
+  dispatcher.handle('apps.showInFolder', ({ folder }) => {
+    const path = catalogue.pathOf(folder);
+    if (path === undefined) throw new OfftabError('APP_UNAVAILABLE', 'That folder has gone.');
+    shell.showItemInFolder(path);
+  });
+};

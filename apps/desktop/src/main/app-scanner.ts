@@ -1,5 +1,5 @@
-import { readdir, readFile, stat } from 'node:fs/promises';
-import { join } from 'node:path';
+import { readdir, readFile, readlink, stat } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
 import { parseManifest } from '@offtab/manifest/parse-manifest';
 import type { ManifestResult } from '@offtab/manifest/parse-manifest';
 
@@ -7,6 +7,8 @@ export interface ScannedApp {
   /** The folder's name inside the apps directory. */
   readonly folder: string;
   readonly result: ManifestResult;
+  /** Where the folder really is, when it's a symlink. */
+  readonly linkTarget: string | undefined;
 }
 
 interface CachedApp extends ScannedApp {
@@ -20,6 +22,14 @@ const stampOf = async (file: string): Promise<string | undefined> => {
     return [mtimeMs, ctimeMs, size].join(':');
   } catch {
     return undefined;
+  }
+};
+
+const linkTargetOf = async (directory: string, folder: string): Promise<string | undefined> => {
+  try {
+    return resolve(directory, await readlink(join(directory, folder)));
+  } catch {
+    return undefined; // Not a symlink.
   }
 };
 
@@ -53,9 +63,10 @@ export const createAppScanner = () => {
     const stamp = await stampOf(file);
     if (stamp === undefined) return undefined;
 
+    const linkTarget = await linkTargetOf(directory, folder);
     const cached = cache.get(file);
-    if (cached?.stamp === stamp) return cached;
-    return { folder, stamp, result: await readManifest(file) };
+    if (cached?.stamp === stamp) return { ...cached, linkTarget };
+    return { folder, stamp, linkTarget, result: await readManifest(file) };
   };
 
   return async (directory: string): Promise<readonly ScannedApp[] | undefined> => {

@@ -1,6 +1,7 @@
 import { manifestSchema } from '@offtab/manifest/manifest-schema';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { UsableApp } from './app-catalogue';
+import type { AppSummary } from '../shared/app-summary';
 import { AppLifecycle, approvalFor } from './app-lifecycle';
 import type { HookResult, HookRun } from './hook-runner';
 import type { InstalledApp } from './installed-apps';
@@ -26,6 +27,8 @@ const ALL_HOOKS = {
 
 let app: UsableApp | undefined;
 let saved: Map<string, InstalledApp>;
+let listed: AppSummary[];
+let deleteData: ReturnType<typeof vi.fn<(name: string) => Promise<void>>>;
 let runs: HookRun[];
 let results: Partial<Record<string, HookResult>>;
 let lifecycle: AppLifecycle;
@@ -39,11 +42,14 @@ const commandsRun = () => runs.map(({ command }) => command);
 beforeEach(() => {
   vi.clearAllMocks();
   saved = new Map();
+  listed = [];
+  deleteData = vi.fn(() => Promise.resolve());
   runs = [];
   results = {};
   setManifest(ALL_HOOKS);
   lifecycle = new AppLifecycle({
-    catalogue: { find: () => app, refresh: () => Promise.resolve() },
+    catalogue: { find: () => app, list: () => listed, refresh: () => Promise.resolve() },
+    deleteData,
     installedApps: {
       getAll: () => saved,
       set: (name, value) => saved.set(name, value),
@@ -143,4 +149,36 @@ it.each([
   expect(commandsRun().slice(-2)).toEqual(['disable', 'uninstall']);
   expect(runs.at(-1)).toMatchObject({ env: { KEEP_DATA: value }, timeoutMs: 120_000 });
   expect(saved.size).toBe(0);
+});
+
+describe('forget', () => {
+  const summaryWith = (state: AppSummary['state']): AppSummary => ({
+    name: 'hello',
+    folder: 'hello',
+    location: '~/offtab-apps/hello',
+    displayName: 'Hello',
+    version: '1.0.0',
+    description: null,
+    icon: null,
+    state,
+    problems: [],
+  });
+
+  it.each([true, false])('forgets a missing app (keep data: %s)', async (shouldKeepData) => {
+    await lifecycle.enable('hello', currentApproval());
+    listed = [summaryWith('missing')];
+    await lifecycle.forget('hello', shouldKeepData);
+    expect(saved.size).toBe(0);
+    expect(deleteData).toHaveBeenCalledTimes(shouldKeepData ? 0 : 1);
+  });
+
+  it('keeps the app and its data when the folder is back', async () => {
+    await lifecycle.enable('hello', currentApproval());
+    listed = [summaryWith('enabled')];
+    await expect(lifecycle.forget('hello', false)).rejects.toMatchObject({
+      code: 'APP_NOT_MISSING',
+    });
+    expect(deleteData).not.toHaveBeenCalled();
+    expect(saved.size).toBe(1);
+  });
 });

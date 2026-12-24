@@ -24,7 +24,7 @@ test("enabling a reviewed app runs its hooks with Offtab's own node", async ({ h
     const { offtab } = globalThis as unknown as { offtab: OfftabApi };
     const approval = await offtab.invoke('apps.getReview', { name: 'hello' });
     await offtab.invoke('apps.enable', { name: 'hello', approval });
-    const apps = await offtab.invoke('apps.list');
+    const { apps } = await offtab.invoke('apps.list');
     return apps.map(({ state }) => state);
   });
   expect(states).toEqual(['enabled']);

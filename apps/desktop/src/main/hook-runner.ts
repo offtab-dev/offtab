@@ -2,7 +2,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
 import { closeSync, mkdirSync, openSync, writeSync } from 'node:fs';
 import { delimiter, join } from 'node:path';
-import type { HookName } from '../shared/app-approval';
+import type { HookName } from '../shared/hook-names';
 import { rotateLogIfFull } from './log-rotation';
 
 const isWindows = process.platform === 'win32';

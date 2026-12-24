@@ -9,7 +9,7 @@ const DISCOVERY_TIMEOUT_MS = 5000;
 const statesIn = (page: Page) =>
   page.evaluate(async () => {
     const { offtab } = globalThis as unknown as { offtab: OfftabApi };
-    const apps = await offtab.invoke('apps.list');
+    const { apps } = await offtab.invoke('apps.list');
     return apps.map(({ folder, state }) => `${folder}: ${state}`);
   });
 

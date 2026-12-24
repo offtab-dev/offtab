@@ -71,6 +71,7 @@ it('follows symlinked folders', async () => {
   await addApp('elsewhere', manifestOf('linked'), root);
   await symlink(join(root, 'elsewhere'), join(appsFolder, 'linked'), 'junction');
   expect(await statesByFolder()).toEqual({ linked: 'new' });
+  expect(catalogue.list()[0]?.location).toContain(` → ${join(root, 'elsewhere')}`);
 });
 
 it('flags every folder that shares a name, even an enabled app', async () => {

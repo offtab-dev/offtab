@@ -1,8 +1,13 @@
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import type { AppSummary } from '../shared/app-summary';
 import type { ScannedApp } from './app-scanner';
+import { shortenHome } from './apps-directory';
 import type { InstalledApp } from './installed-apps';
 
 type Installed = ReadonlyMap<string, InstalledApp>;
+
+const formatPath = (path: string): string => shortenHome(path, homedir());
 
 const nameOf = ({ result }: ScannedApp): string | undefined =>
   result.ok ? result.manifest.name : undefined;
@@ -24,16 +29,18 @@ const savedStateOf = (app: InstalledApp | undefined): 'new' | 'enabled' | 'disab
 
 const summariseFound = (
   { folder, result }: ScannedApp,
+  location: string,
   foldersByName: ReadonlyMap<string, readonly string[]>,
   installed: Installed,
 ): AppSummary => {
   if (!result.ok) {
-    const unknown = { name: null, version: null, description: null };
+    const unknown = { name: null, version: null, description: null, icon: null };
     const problems = [...result.problems];
-    return { ...unknown, folder, displayName: folder, state: 'invalid', problems };
+    return { ...unknown, folder, location, displayName: folder, state: 'invalid', problems };
   }
-  const { name, displayName, version, description } = result.manifest;
-  const summary = { name, folder, displayName, version, description };
+  const { name, displayName, version, description, ui } = result.manifest;
+  const icon = ui?.pages[0]?.icon ?? null;
+  const summary = { name, folder, location, displayName, version, description, icon };
   const others = (foldersByName.get(name) ?? []).filter((each) => each !== folder);
   if (others.length > 0) {
     const problem = `Another folder has an app with the same name, "${name}": ${others.join(', ')}`;
@@ -42,12 +49,14 @@ const summariseFound = (
   return { ...summary, state: savedStateOf(installed.get(name)), problems: [] };
 };
 
-const summariseMissing = (name: string, app: InstalledApp): AppSummary => ({
+const summariseMissing = (name: string, app: InstalledApp, location: string): AppSummary => ({
   name,
   folder: app.folder,
+  location,
   displayName: name,
   version: app.lastSeenVersion,
   description: null,
+  icon: null,
   state: 'missing',
   problems: [],
 });
@@ -56,7 +65,12 @@ const summariseMissing = (name: string, app: InstalledApp): AppSummary => ({
 export const summariseApps = (
   scanned: readonly ScannedApp[],
   installed: Installed,
+  directory: string,
 ): readonly AppSummary[] => {
+  const locate = (folder: string, linkTarget?: string): string => {
+    const location = formatPath(join(directory, folder));
+    return linkTarget === undefined ? location : `${location} → ${formatPath(linkTarget)}`;
+  };
   const foldersByName = groupFolders(scanned);
   const folders = new Set(scanned.map((app) => app.folder));
   // An app whose app.json was just broken has no name, but its folder shows it's still there.
@@ -64,8 +78,10 @@ export const summariseApps = (
     ([name, app]) => !foldersByName.has(name) && !folders.has(app.folder),
   );
   return [
-    ...scanned.map((app) => summariseFound(app, foldersByName, installed)),
-    ...missing.map(([name, app]) => summariseMissing(name, app)),
+    ...scanned.map((app) =>
+      summariseFound(app, locate(app.folder, app.linkTarget), foldersByName, installed),
+    ),
+    ...missing.map(([name, app]) => summariseMissing(name, app, locate(app.folder))),
   ];
 };
 

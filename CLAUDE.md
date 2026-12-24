@@ -50,4 +50,6 @@ Docs, comments, UI text and commit messages:
 - No filler or hype words.
 - British spelling (colour, organise, behaviour, licence as a noun).
 - Sentence case for headings, buttons and menus.
+- Keep UI text to a few words: one short sentence per description, or none if the screen is clear
+  without it. Don't explain what the user can already see.
 - Straight apostrophes and quotes (`'` or `\'`), never curly ones (`’`), in code, tests and UI text.
