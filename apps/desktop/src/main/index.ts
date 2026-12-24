@@ -105,6 +105,7 @@ const start = async (): Promise<void> => {
     uiRoot: UI_ROOT,
     pageOrigin: allowedSite,
     findAppFolder: apps.catalogue.findEnabledPath,
+    logger: createLogger('apps'),
   });
   if (devServerUrl) applyDevCsp(devServerUrl);
   const window = createMainWindow(store, {

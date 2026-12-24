@@ -2,8 +2,10 @@ cmdk
 commitlint
 corkboard
 dialog
+dialogs
 fontsource
 gdbus
+importmap
 lefthook
 matchday
 nosniff
@@ -14,4 +16,3 @@ taskkill
 timezone
 unmaximize
 userns
-dialogs

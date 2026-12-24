@@ -2,7 +2,9 @@ import { readFile } from 'node:fs/promises';
 import { protocol } from 'electron';
 import { resolveAppUiFile } from './app-ui-files';
 import type { FindAppFolder } from './app-ui-files';
+import { createBundledReactCheck } from './bundled-react';
 import { PRODUCTION_CSP } from './content-security-policy';
+import type { Logger } from './logger';
 import { mimeTypeOf } from './mime-types';
 import { APPS_HOST, resolveUiFile, SCHEME } from './ui-url';
 
@@ -33,10 +35,12 @@ const errorResponse = (status: number, headers: HeaderValues = {}): Response =>
 const fileResponse = async (
   file: string | null | undefined,
   headers: HeaderValues = {},
+  onRead?: (file: string, content: Buffer) => void,
 ): Promise<Response> => {
   if (!file) return errorResponse(NOT_FOUND, headers);
   try {
     const body = await readFile(file);
+    onRead?.(file, body);
     return new Response(body, {
       headers: { ...SECURITY_HEADERS, ...headers, 'Content-Type': mimeTypeOf(file) },
     });
@@ -51,11 +55,13 @@ interface ProtocolOptions {
   /** The origin of Offtab's page, the only one that may load apps' files. */
   readonly pageOrigin: string;
   readonly findAppFolder: FindAppFolder;
+  readonly logger: Logger;
 }
 
 /** Serves Offtab's own UI and enabled apps' `ui` folders. Must run after the app is ready. */
 export const handleOfftabProtocol = (options: ProtocolOptions): void => {
-  const { uiRoot, pageOrigin, findAppFolder } = options;
+  const { uiRoot, pageOrigin, findAppFolder, logger } = options;
+  const checkForReact = createBundledReactCheck(logger);
   // An app's files can change at any time, so they're never cached.
   const appHeaders = { 'Access-Control-Allow-Origin': pageOrigin, 'Cache-Control': 'no-store' };
 
@@ -64,6 +70,10 @@ export const handleOfftabProtocol = (options: ProtocolOptions): void => {
 
     const url = new URL(request.url);
     if (url.host !== APPS_HOST) return fileResponse(resolveUiFile(uiRoot, request.url));
-    return fileResponse(await resolveAppUiFile(url, findAppFolder), appHeaders);
+    const [, appName = ''] = url.pathname.split('/');
+    const file = await resolveAppUiFile(url, findAppFolder);
+    return fileResponse(file, appHeaders, (path, content) => {
+      checkForReact(appName, path, content);
+    });
   });
 };

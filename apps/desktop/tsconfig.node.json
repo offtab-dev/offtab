@@ -6,9 +6,11 @@
   "include": [
     "electron.vite.config.ts",
     "playwright.config.ts",
+    "shared-modules-plugin.ts",
     "e2e",
     "src/main",
     "src/preload",
     "src/shared"
-  ]
+  ],
+  "exclude": ["e2e/apps"]
 }

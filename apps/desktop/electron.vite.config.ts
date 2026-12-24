@@ -1,6 +1,7 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'electron-vite';
+import { sharedModulesPlugin } from './shared-modules-plugin';
 
 export default defineConfig({
   main: {},
@@ -11,6 +12,6 @@ export default defineConfig({
     },
   },
   renderer: {
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), sharedModulesPlugin()],
   },
 });
