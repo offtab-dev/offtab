@@ -1,24 +1,13 @@
-import { existsSync, mkdirSync, renameSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { LogFunctions } from 'electron-log';
 import log from 'electron-log/main';
 import { DATA_DIR } from './data-folder';
-import { archivedLogName, formatLogEntry } from './log-format';
+import { formatLogEntry } from './log-format';
+import { MAX_LOG_BYTES, rotateLog } from './log-rotation';
 
 export const LOG_DIR = join(DATA_DIR, 'logs');
 const LOG_FILE = join(LOG_DIR, 'main.log');
-const MAX_LOG_BYTES = 5_242_880; // 5 MB
-/** The current file plus four rotated ones. */
-const ARCHIVED_FILES = 4;
-
-/** Shifts `main.log` to `main.1.log`, `main.1.log` to `main.2.log`, and drops the oldest. */
-const rotate = (file: string): void => {
-  for (let index = ARCHIVED_FILES - 1; index >= 1; index--) {
-    const from = archivedLogName(file, index);
-    if (existsSync(from)) renameSync(from, archivedLogName(file, index + 1));
-  }
-  renameSync(file, archivedLogName(file, 1));
-};
 
 /** Writes JSON lines to `~/.offtab/logs/main.log`, redacting secrets. Call once at startup. */
 export const setUpLogging = (): void => {
@@ -28,7 +17,7 @@ export const setUpLogging = (): void => {
   file.maxSize = MAX_LOG_BYTES;
   file.writeOptions = { flag: 'a', mode: 0o600, encoding: 'utf8' };
   file.archiveLogFn = (oldFile) => {
-    rotate(oldFile.path);
+    rotateLog(oldFile.path);
   };
   file.format = ({ message }) => [formatLogEntry(message)];
   console.format = ({ message }) => [formatLogEntry(message)];

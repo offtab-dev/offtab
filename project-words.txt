@@ -10,6 +10,7 @@ nosniff
 nvmrc
 offtab
 prefault
+taskkill
 timezone
 unmaximize
 userns

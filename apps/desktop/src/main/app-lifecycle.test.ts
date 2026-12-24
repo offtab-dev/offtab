@@ -1,0 +1,146 @@
+import { manifestSchema } from '@offtab/manifest/manifest-schema';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { UsableApp } from './app-catalogue';
+import { AppLifecycle, approvalFor } from './app-lifecycle';
+import type { HookResult, HookRun } from './hook-runner';
+import type { InstalledApp } from './installed-apps';
+
+const logger = { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() };
+
+const manifestWith = (setup: object, version = '1.0.0') =>
+  manifestSchema.parse({
+    name: 'hello',
+    version,
+    displayName: 'Hello',
+    description: 'Hi.',
+    setup,
+  });
+
+const ALL_HOOKS = {
+  onInstall: 'install',
+  onEnable: 'enable',
+  onEnableTimeout: 60,
+  onDisable: 'disable',
+  onUninstall: 'uninstall',
+};
+
+let app: UsableApp | undefined;
+let saved: Map<string, InstalledApp>;
+let runs: HookRun[];
+let results: Partial<Record<string, HookResult>>;
+let lifecycle: AppLifecycle;
+
+const setManifest = (setup: object, version?: string): void => {
+  app = { folder: 'hello', path: '/apps/hello', manifest: manifestWith(setup, version) };
+};
+const currentApproval = () => approvalFor(app?.manifest ?? manifestWith({}));
+const commandsRun = () => runs.map(({ command }) => command);
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  saved = new Map();
+  runs = [];
+  results = {};
+  setManifest(ALL_HOOKS);
+  lifecycle = new AppLifecycle({
+    catalogue: { find: () => app, refresh: () => Promise.resolve() },
+    installedApps: {
+      getAll: () => saved,
+      set: (name, value) => saved.set(name, value),
+      remove: (name) => saved.delete(name),
+    },
+    hooks: {
+      run: (run) => {
+        runs.push(run);
+        return Promise.resolve(results[run.hook] ?? { outcome: 'ok' });
+      },
+    },
+    logger,
+  });
+});
+
+describe('enable', () => {
+  it('runs onInstall then onEnable for a new app, and only onEnable after that', async () => {
+    await lifecycle.enable('hello', await lifecycle.getReview('hello'));
+    expect(commandsRun()).toEqual(['install', 'enable']);
+    expect(runs.map(({ timeoutMs }) => timeoutMs)).toEqual([300_000, 60_000]);
+    expect(saved.get('hello')?.isEnabled).toBe(true);
+
+    await lifecycle.disable('hello');
+    await lifecycle.enable('hello');
+    expect(commandsRun()).toEqual(['install', 'enable', 'disable', 'enable']);
+  });
+
+  it('runs nothing until the app is reviewed', async () => {
+    await expect(lifecycle.enable('hello')).rejects.toMatchObject({ code: 'APP_NEEDS_REVIEW' });
+    expect(runs).toEqual([]);
+  });
+
+  it('asks for another review when a command changed after the last one', async () => {
+    const reviewed = currentApproval();
+    setManifest({ ...ALL_HOOKS, onInstall: 'something else' });
+    await expect(lifecycle.enable('hello', reviewed)).rejects.toMatchObject({
+      code: 'APP_NEEDS_REVIEW',
+    });
+    expect(runs).toEqual([]);
+  });
+
+  it('leaves the app new when onInstall fails', async () => {
+    results.onInstall = { outcome: 'failed', exitCode: 1 };
+    await expect(lifecycle.enable('hello', currentApproval())).rejects.toMatchObject({
+      code: 'APP_HOOK_FAILED',
+    });
+    expect(saved.size).toBe(0);
+  });
+
+  it('leaves the app disabled when onEnable runs out of time', async () => {
+    results.onEnable = { outcome: 'timeout' };
+    await expect(lifecycle.enable('hello', currentApproval())).rejects.toThrow('60 seconds');
+    expect(saved.get('hello')).toMatchObject({ isEnabled: false });
+  });
+
+  it('keeps the last seen version, so onUpdate can still run', async () => {
+    await lifecycle.enable('hello', currentApproval());
+    await lifecycle.disable('hello');
+    setManifest(ALL_HOOKS, '2.0.0');
+    await lifecycle.enable('hello');
+    expect(saved.get('hello')?.lastSeenVersion).toBe('1.0.0');
+  });
+
+  it('refuses an app that is missing or has a problem', async () => {
+    app = undefined;
+    await expect(lifecycle.enable('hello')).rejects.toMatchObject({ code: 'APP_UNAVAILABLE' });
+  });
+
+  it('refuses a second change while the first is running', async () => {
+    const first = lifecycle.enable('hello', currentApproval());
+    await expect(lifecycle.disable('hello')).rejects.toMatchObject({ code: 'APP_BUSY' });
+    await first;
+  });
+});
+
+it('disables the app even when onDisable fails', async () => {
+  await lifecycle.enable('hello', currentApproval());
+  results.onDisable = { outcome: 'failed', exitCode: 1 };
+  await lifecycle.disable('hello');
+  expect(saved.get('hello')?.isEnabled).toBe(false);
+  expect(logger.warn).toHaveBeenCalledOnce();
+});
+
+it('disables with the approved command, not one added since', async () => {
+  await lifecycle.enable('hello', currentApproval());
+  setManifest({ ...ALL_HOOKS, onDisable: 'something else' });
+  await lifecycle.disable('hello');
+  expect(commandsRun().at(-1)).toBe('disable');
+});
+
+it.each([
+  [true, '1'],
+  [false, '0'],
+])('uninstalls and forgets the app (keep data: %s)', async (shouldKeepData, value) => {
+  await lifecycle.enable('hello', currentApproval());
+  await lifecycle.uninstall('hello', shouldKeepData);
+  expect(commandsRun().slice(-2)).toEqual(['disable', 'uninstall']);
+  expect(runs.at(-1)).toMatchObject({ env: { KEEP_DATA: value }, timeoutMs: 120_000 });
+  expect(saved.size).toBe(0);
+});

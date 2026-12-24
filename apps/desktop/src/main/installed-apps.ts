@@ -1,6 +1,7 @@
 import { readFile, rename } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
+import { appApprovalSchema } from '../shared/app-approval';
 import { DATA_DIR } from './data-folder';
 import { writeJsonFileSync } from './json-file';
 import type { Logger } from './logger';
@@ -14,12 +15,7 @@ const installedAppSchema = z.object({
   /** Compared with `app.json` to know when to run `onUpdate`. */
   lastSeenVersion: z.string(),
   /** What the user agreed to at review. `null` until then. */
-  approved: z
-    .object({
-      permissions: z.record(z.string(), z.unknown()),
-      hooks: z.record(z.string(), z.string()),
-    })
-    .nullable(),
+  approved: appApprovalSchema.nullable(),
 });
 
 const appsFileSchema = z.record(z.string(), installedAppSchema);

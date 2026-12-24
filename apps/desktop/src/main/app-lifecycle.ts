@@ -1,0 +1,176 @@
+import { isDeepStrictEqual } from 'node:util';
+import type { Manifest } from '@offtab/manifest/manifest-schema';
+import { HOOK_NAMES } from '../shared/app-approval';
+import type { AppApproval, HookName } from '../shared/app-approval';
+import { OfftabError } from '../shared/errors';
+import type { AppCatalogue, UsableApp } from './app-catalogue';
+import type { HookResult, HookRunner } from './hook-runner';
+import type { InstalledApp, InstalledApps } from './installed-apps';
+import type { Logger } from './logger';
+
+const MS_PER_SECOND = 1000;
+const INSTALL_TIMEOUT_SECONDS = 300;
+const UNINSTALL_TIMEOUT_SECONDS = 120;
+const DEFAULT_TIMEOUT_SECONDS = 30;
+
+interface LifecycleDeps {
+  readonly catalogue: Pick<AppCatalogue, 'find' | 'refresh'>;
+  readonly installedApps: InstalledApps;
+  readonly hooks: Pick<HookRunner, 'run'>;
+  readonly logger: Logger;
+}
+
+const timeoutSecondsOf = (hook: HookName, { setup }: Manifest): number => {
+  if (hook === 'onUninstall') return UNINSTALL_TIMEOUT_SECONDS;
+  if (hook === 'onEnable') return setup?.onEnableTimeout ?? DEFAULT_TIMEOUT_SECONDS;
+  if (hook === 'onDisable') return setup?.onDisableTimeout ?? DEFAULT_TIMEOUT_SECONDS;
+  return INSTALL_TIMEOUT_SECONDS;
+};
+
+/** Everything the user must agree to before the app runs. */
+export const approvalFor = ({ permissions, setup }: Manifest): AppApproval => {
+  const hooks: AppApproval['hooks'] = {};
+  for (const hook of HOOK_NAMES) {
+    const command = setup?.[hook];
+    if (command !== undefined) hooks[hook] = command;
+  }
+  return { permissions, hooks };
+};
+
+const failureMessage = (hook: HookName, seconds: number, result: HookResult): string => {
+  if (result.outcome === 'timeout') {
+    return `${hook} took longer than ${String(seconds)} seconds, so Offtab stopped it.`;
+  }
+  return `${hook} failed. The app's log says why.`;
+};
+
+/** Turns apps on and off, and runs their setup hooks. Only runs commands the user approved. */
+export class AppLifecycle {
+  private readonly busy = new Set<string>();
+
+  constructor(private readonly deps: LifecycleDeps) {}
+
+  /** What the user has to agree to, as it is on disk now. */
+  async getReview(name: string): Promise<AppApproval> {
+    return approvalFor((await this.findApp(name)).manifest);
+  }
+
+  /**
+   * Enables an app. `approval` is what the user just agreed to. It's needed for a new app, and
+   * when the permissions or hooks have changed since. If a hook fails, the app stays disabled.
+   */
+  async enable(name: string, approval?: AppApproval): Promise<void> {
+    await this.exclusively(name, async () => {
+      const app = await this.findApp(name);
+      const current = approvalFor(app.manifest);
+      const saved = this.deps.installedApps.getAll().get(name);
+      if (!isDeepStrictEqual(approval ?? saved?.approved, current)) {
+        throw new OfftabError('APP_NEEDS_REVIEW', 'Review this app before you enable it.');
+      }
+
+      const installed = await this.install(app, current, saved);
+      if (installed.isEnabled) return;
+
+      await this.runOrThrow(app, 'onEnable', current);
+      this.deps.installedApps.set(name, { ...installed, isEnabled: true });
+    });
+  }
+
+  /** Disables an app, even if `onDisable` fails. */
+  async disable(name: string): Promise<void> {
+    await this.exclusively(name, () => this.disableNow(name));
+  }
+
+  /** Forgets an app, after running its hooks if its folder is still there. */
+  async uninstall(name: string, shouldKeepData: boolean): Promise<void> {
+    await this.exclusively(name, async () => {
+      await this.disableNow(name);
+      await this.runOrWarn(name, 'onUninstall', { KEEP_DATA: shouldKeepData ? '1' : '0' });
+      this.deps.installedApps.remove(name);
+    });
+  }
+
+  /** Runs `onInstall` for a new app, then saves what was approved. */
+  private async install(
+    app: UsableApp,
+    approved: AppApproval,
+    saved: InstalledApp | undefined,
+  ): Promise<InstalledApp> {
+    // Saved only once onInstall works, so a failed install is still a new app.
+    if (!saved?.approved) await this.runOrThrow(app, 'onInstall', approved);
+    const installed: InstalledApp = {
+      isEnabled: saved?.isEnabled ?? false,
+      folder: app.folder,
+      lastSeenVersion: saved?.lastSeenVersion ?? app.manifest.version,
+      approved,
+    };
+    this.deps.installedApps.set(app.manifest.name, installed);
+    return installed;
+  }
+
+  private async disableNow(name: string): Promise<void> {
+    const saved = this.deps.installedApps.getAll().get(name);
+    if (!saved?.isEnabled) return;
+    await this.runOrWarn(name, 'onDisable');
+    this.deps.installedApps.set(name, { ...saved, isEnabled: false });
+  }
+
+  private async findApp(name: string): Promise<UsableApp> {
+    await this.deps.catalogue.refresh();
+    const app = this.deps.catalogue.find(name);
+    if (app) return app;
+    throw new OfftabError(
+      'APP_UNAVAILABLE',
+      "Offtab can't use this app. Its folder may have gone, or its app.json may have a problem.",
+    );
+  }
+
+  /** Two changes to one app at once could run its hooks in the wrong order. */
+  private async exclusively(name: string, action: () => Promise<void>): Promise<void> {
+    if (this.busy.has(name)) {
+      throw new OfftabError('APP_BUSY', 'This app is still being set up. Try again in a moment.');
+    }
+    this.busy.add(name);
+    try {
+      await action();
+    } finally {
+      this.busy.delete(name);
+    }
+  }
+
+  private async runOrThrow(
+    app: UsableApp,
+    hook: HookName,
+    approval: AppApproval,
+    env: Readonly<Record<string, string>> = {},
+  ): Promise<void> {
+    const command = approval.hooks[hook];
+    if (command === undefined) return;
+
+    const { name } = app.manifest;
+    const seconds = timeoutSecondsOf(hook, app.manifest);
+    const timeoutMs = seconds * MS_PER_SECOND;
+    const run = { appName: name, hook, command, cwd: app.path, timeoutMs, env };
+    const result = await this.deps.hooks.run(run);
+    if (result.outcome === 'ok') return;
+
+    const cause = result.outcome === 'not-started' ? { cause: result.cause } : {};
+    throw new OfftabError('APP_HOOK_FAILED', failureMessage(hook, seconds, result), cause);
+  }
+
+  /** Runs a hook as it was approved, for steps that must finish whatever the hook does. */
+  private async runOrWarn(
+    name: string,
+    hook: HookName,
+    env?: Readonly<Record<string, string>>,
+  ): Promise<void> {
+    const app = this.deps.catalogue.find(name);
+    const approved = this.deps.installedApps.getAll().get(name)?.approved;
+    if (!app || !approved) return;
+    try {
+      await this.runOrThrow(app, hook, approved, env);
+    } catch (error) {
+      this.deps.logger.warn('A setup hook failed', { app: name, hook, error });
+    }
+  }
+}

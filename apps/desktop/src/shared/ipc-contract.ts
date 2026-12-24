@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { appApprovalSchema } from './app-approval';
 import { appSummarySchema } from './app-summary';
 import { THEMES } from './theme';
 
@@ -24,6 +25,14 @@ export const ipcContract = {
     response: z.undefined(),
   },
   'apps.list': { request: z.undefined(), response: z.array(appSummarySchema).readonly() },
+  /** What the user has to agree to before the app can be enabled. */
+  'apps.getReview': { request: z.object({ name: z.string() }), response: appApprovalSchema },
+  'apps.enable': {
+    /** `approval` is the review the user just agreed to. */
+    request: z.object({ name: z.string(), approval: appApprovalSchema.optional() }),
+    response: z.undefined(),
+  },
+  'apps.disable': { request: z.object({ name: z.string() }), response: z.undefined() },
   'appsDirectory.getStatus': {
     request: z.undefined(),
     /** `path` is the saved directory, or the suggested one when none has been chosen. */

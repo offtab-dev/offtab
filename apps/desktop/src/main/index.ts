@@ -4,17 +4,20 @@ import type { Tray } from 'electron';
 import { setAppMenu } from './app-menu';
 import { createAppCatalogue, keepRefreshing } from './app-catalogue';
 import type { AppCatalogue } from './app-catalogue';
+import { AppLifecycle } from './app-lifecycle';
 import { createAppStateStore, loadAppState } from './app-state';
 import { loadAppsDirectory } from './apps-directory';
 import type { AppsDirectory } from './apps-directory';
 import { devCsp } from './content-security-policy';
 import { ensureDataDir } from './data-folder';
+import { HookRunner } from './hook-runner';
 import { loadInstalledApps } from './installed-apps';
 import { registerIpc } from './ipc';
 import { createDispatcher } from './ipc-handlers';
 import { createMainWindow, revealWindow } from './main-window';
-import { createLogger, setUpLogging } from './logger';
+import { createLogger, LOG_DIR, setUpLogging } from './logger';
 import { guardNavigation } from './navigation';
+import { writeNodeShim } from './node-shim';
 import { handleUiProtocol, registerSchemePrivileges } from './protocol';
 import { createTray } from './tray';
 import { canShowTrayIcon } from './tray-support';
@@ -51,12 +54,23 @@ const applyDevCsp = (serverUrl: string): void => {
   );
 };
 
-const startCatalogue = async (appsDirectory: AppsDirectory): Promise<AppCatalogue> => {
+interface Apps {
+  readonly catalogue: AppCatalogue;
+  readonly lifecycle: AppLifecycle;
+}
+
+const startApps = async (appsDirectory: AppsDirectory): Promise<Apps> => {
   const appsLogger = createLogger('apps');
   const installedApps = await loadInstalledApps(appsLogger);
   const catalogue = createAppCatalogue({ appsDirectory, installedApps, logger: appsLogger });
   await keepRefreshing(catalogue, appsLogger);
-  return catalogue;
+
+  const hooks = new HookRunner({ logDir: join(LOG_DIR, 'apps'), binDir: await writeNodeShim() });
+  app.on('will-quit', () => {
+    hooks.stopAll();
+  });
+  const lifecycle = new AppLifecycle({ catalogue, installedApps, hooks, logger: appsLogger });
+  return { catalogue, lifecycle };
 };
 
 const showTray = (open: () => void): void => {
@@ -77,7 +91,7 @@ const start = async (): Promise<void> => {
     loadAppsDirectory(),
     canShowTrayIcon(),
   ]);
-  const catalogue = await startCatalogue(appsDirectory);
+  const apps = await startApps(appsDirectory);
   const store = createAppStateStore(state);
 
   setAppMenu();
@@ -93,7 +107,7 @@ const start = async (): Promise<void> => {
   // Same tick as loadURL, so this runs before the page can make a call.
   const ipcLogger = createLogger('ipc');
   const dispatcher = createDispatcher({
-    catalogue,
+    ...apps,
     appsDirectory,
     store,
     window,

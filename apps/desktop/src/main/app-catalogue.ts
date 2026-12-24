@@ -1,3 +1,5 @@
+import { join } from 'node:path';
+import type { Manifest } from '@offtab/manifest/manifest-schema';
 import type { AppSummary } from '../shared/app-summary';
 import type { AppsDirectory } from './apps-directory';
 import { createAppScanner } from './app-scanner';
@@ -14,7 +16,16 @@ interface CatalogueDeps {
   readonly logger: Logger;
 }
 
+export interface UsableApp {
+  readonly folder: string;
+  /** The folder's full path. */
+  readonly path: string;
+  readonly manifest: Manifest;
+}
+
 export interface AppCatalogue {
+  /** An app that's safe to run: present, valid and with a name no other folder uses. */
+  readonly find: (name: string) => UsableApp | undefined;
   /** Empty while the apps directory is missing, so no app looks deleted. */
   readonly list: () => readonly AppSummary[];
   /** Looks at the disk now. */
@@ -29,10 +40,20 @@ export const createAppCatalogue = ({
 }: CatalogueDeps): AppCatalogue => {
   const scan = createAppScanner();
   let scanned: readonly ScannedApp[] | undefined;
+  let directory = '';
   let lastLogged = '[]';
 
   const list = (): readonly AppSummary[] =>
     scanned ? summariseApps(scanned, installedApps.getAll()) : [];
+
+  const find = (name: string): UsableApp | undefined => {
+    const [app, ...others] = (scanned ?? []).filter(
+      ({ result }) => result.ok && result.manifest.name === name,
+    );
+    if (!app?.result.ok || others.length > 0) return undefined;
+    const { folder, result } = app;
+    return { folder, path: join(directory, folder), manifest: result.manifest };
+  };
 
   const logChanges = (): void => {
     const apps = list().map(({ folder, state }) => ({ folder, state }));
@@ -44,6 +65,7 @@ export const createAppCatalogue = ({
 
   const refresh = async (): Promise<void> => {
     const { state, path } = await appsDirectory.getStatus();
+    directory = path;
     scanned = state === 'ready' ? await scan(path) : undefined;
     for (const [name, app] of findRenamedApps(scanned ?? [], installedApps.getAll())) {
       installedApps.set(name, app);
@@ -51,7 +73,7 @@ export const createAppCatalogue = ({
     logChanges();
   };
 
-  return { list, refresh };
+  return { find, list, refresh };
 };
 
 /**
