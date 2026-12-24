@@ -34,13 +34,14 @@ const summariseFound = (
   installed: Installed,
 ): AppSummary => {
   if (!result.ok) {
-    const unknown = { name: null, version: null, description: null, icon: null };
+    const unknown = { name: null, version: null, description: null, icon: null, sidebar: null };
     const problems = [...result.problems];
     return { ...unknown, folder, location, displayName: folder, state: 'invalid', problems };
   }
   const { name, displayName, version, description, ui } = result.manifest;
   const icon = ui?.pages[0]?.icon ?? null;
-  const summary = { name, folder, location, displayName, version, description, icon };
+  const sidebar = ui ? { section: ui.sidebar.section, order: ui.sidebar.order } : null;
+  const summary = { name, folder, location, displayName, version, description, icon, sidebar };
   const others = (foldersByName.get(name) ?? []).filter((each) => each !== folder);
   if (others.length > 0) {
     const problem = `Another folder has an app with the same name, "${name}": ${others.join(', ')}`;
@@ -57,6 +58,7 @@ const summariseMissing = (name: string, app: InstalledApp, location: string): Ap
   version: app.lastSeenVersion,
   description: null,
   icon: null,
+  sidebar: null,
   state: 'missing',
   problems: [],
 });

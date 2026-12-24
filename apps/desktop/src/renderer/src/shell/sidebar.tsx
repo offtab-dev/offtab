@@ -1,33 +1,11 @@
-import type { LucideIcon } from 'lucide-react';
 import { Bell, LayoutGrid, Settings } from 'lucide-react';
-import { NavLink } from 'react-router';
+import { NavItem } from './nav-item';
 import { SearchButton } from './search-button';
+import { SidebarApps } from './sidebar-apps';
 import { SidebarHeader } from './sidebar-header';
 import { useSidebarStore } from './sidebar-store';
 
-interface NavItemProps {
-  readonly to: string;
-  readonly label: string;
-  readonly icon: LucideIcon;
-  readonly isCollapsed: boolean;
-}
-
-const NavItem = ({ to, label, icon: Icon, isCollapsed }: NavItemProps) => {
-  return (
-    <NavLink
-      to={to}
-      title={isCollapsed ? label : undefined}
-      className={({ isActive }) =>
-        `flex h-row items-center gap-2.5 rounded-md transition-colors hover:bg-hover hover:text-text ${
-          isCollapsed ? 'justify-center' : 'px-2.5'
-        } ${isActive ? 'bg-hover font-medium text-text' : 'text-muted'}`
-      }
-    >
-      <Icon size={16} aria-hidden="true" className="shrink-0" />
-      <span className={isCollapsed ? 'sr-only' : ''}>{label}</span>
-    </NavLink>
-  );
-};
+const ICON_SIZE = 16;
 
 interface SidebarProps {
   readonly platform: string;
@@ -47,19 +25,27 @@ export const Sidebar = ({ platform }: SidebarProps) => {
       <SidebarHeader isMac={isMac} isCollapsed={isCollapsed} />
       <SearchButton platform={platform} isCollapsed={isCollapsed} />
 
-      {!isCollapsed && (
-        <>
-          <div className="px-2.5 pt-1 pb-1 text-[11px] font-medium tracking-wide text-muted uppercase">
-            Apps
-          </div>
-          <p className="px-2.5 pb-2 text-muted">No apps yet.</p>
-        </>
-      )}
-      <NavItem to="/apps" label="Manage apps" icon={LayoutGrid} isCollapsed={isCollapsed} />
+      <SidebarApps isCollapsed={isCollapsed} />
+      <NavItem
+        to="/apps"
+        label="Manage apps"
+        icon={<LayoutGrid size={ICON_SIZE} aria-hidden="true" />}
+        isCollapsed={isCollapsed}
+      />
 
       <div className="mt-auto flex flex-col gap-1">
-        <NavItem to="/notifications" label="Notifications" icon={Bell} isCollapsed={isCollapsed} />
-        <NavItem to="/settings" label="Settings" icon={Settings} isCollapsed={isCollapsed} />
+        <NavItem
+          to="/notifications"
+          label="Notifications"
+          icon={<Bell size={ICON_SIZE} aria-hidden="true" />}
+          isCollapsed={isCollapsed}
+        />
+        <NavItem
+          to="/settings"
+          label="Settings"
+          icon={<Settings size={ICON_SIZE} aria-hidden="true" />}
+          isCollapsed={isCollapsed}
+        />
       </div>
     </nav>
   );

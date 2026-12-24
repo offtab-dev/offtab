@@ -1,6 +1,8 @@
 import type { AppSummary } from '../../../shared/app-summary';
 import { Switch } from '../components/ui/switch';
-import { AppIcon } from './app-icon';
+import { AppGlyph } from './app-glyph';
+
+const ICON_SIZE = 18;
 
 interface AppTileProps {
   readonly app: AppSummary;
@@ -19,7 +21,9 @@ export const AppTile = ({ app, isBusy, onSwitch, onShowProblems }: AppTileProps)
         hasProblems ? 'hover:bg-hover' : ''
       }`}
     >
-      <AppIcon name={app.icon} />
+      <div className="flex size-8.5 shrink-0 items-center justify-center rounded-lg bg-accent-bg text-accent-text">
+        <AppGlyph name={app.icon} size={ICON_SIZE} />
+      </div>
       <div className="min-w-0 flex-1">
         <h2 className="m-0 truncate text-[length:inherit] font-semibold">
           {hasProblems ? (

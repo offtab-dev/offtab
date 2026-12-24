@@ -1,32 +1,16 @@
 import type { AppSummary } from '../../../shared/app-summary';
+import { useAppSwitchStore } from './app-switch-store';
 import { AppTile } from './app-tile';
 import { useAppsStore } from './apps-store';
 import { AppsDirectoryGone, NoApps } from './empty-apps';
 import { ManageAppsHeader } from './manage-apps-header';
 import { MissingAppDialog } from './missing-app-dialog';
-import { ProblemDialog } from './problem-dialog';
-import { ReviewDialog } from './review-dialog';
-import { useAppSwitch } from './use-app-switch';
-import type { AppDialog } from './use-app-switch';
-import { useApps } from './use-apps';
 
 const LostListNotice = () => (
   <p role="status" className="m-0 rounded-lg border border-line bg-accent-bg px-3.5 py-2.5">
     Your app list was damaged. Turn your apps on again.
   </p>
 );
-
-interface OpenDialogProps {
-  readonly dialog: AppDialog;
-  readonly onClose: () => void;
-}
-
-const OpenDialog = ({ dialog, onClose }: OpenDialogProps) =>
-  dialog.kind === 'review' ? (
-    <ReviewDialog app={dialog.app} name={dialog.name} onClose={onClose} />
-  ) : (
-    <ProblemDialog app={dialog.app} problems={dialog.problems} onClose={onClose} />
-  );
 
 const MissingApps = ({ apps }: { readonly apps: readonly AppSummary[] }) => {
   const postponed = useAppsStore((state) => state.postponed);
@@ -48,39 +32,27 @@ const MissingApps = ({ apps }: { readonly apps: readonly AppSummary[] }) => {
 };
 
 const AppGrid = ({ apps }: { readonly apps: readonly AppSummary[] }) => {
-  const { dialog, setDialog, busyFolders, switchApp } = useAppSwitch();
+  const { setDialog, busyFolders, switchApp } = useAppSwitchStore();
 
   return (
-    <>
-      <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-3 p-0">
-        {apps.map((app) => (
-          <AppTile
-            key={app.folder}
-            app={app}
-            isBusy={busyFolders.has(app.folder)}
-            onSwitch={(isOn) => {
-              switchApp(app, isOn);
-            }}
-            onShowProblems={() => {
-              setDialog({ kind: 'problem', app, problems: app.problems });
-            }}
-          />
-        ))}
-      </ul>
-      {dialog && (
-        <OpenDialog
-          dialog={dialog}
-          onClose={() => {
-            setDialog(undefined);
+    <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-3 p-0">
+      {apps.map((app) => (
+        <AppTile
+          key={app.folder}
+          app={app}
+          isBusy={busyFolders.has(app.folder)}
+          onSwitch={(isOn) => void switchApp(app, isOn)}
+          onShowProblems={() => {
+            setDialog({ kind: 'problem', app, problems: app.problems });
           }}
         />
-      )}
-    </>
+      ))}
+    </ul>
   );
 };
 
 export const ManageAppsPage = () => {
-  const { apps, wasReset, directory } = useApps();
+  const { apps, wasReset, directory } = useAppsStore();
   if (!apps || !directory) return null;
 
   const present = apps.filter((app) => app.state !== 'missing');

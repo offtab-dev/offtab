@@ -1,4 +1,5 @@
 import { createHashRouter, Navigate } from 'react-router';
+import { AppPage } from './apps/app-page';
 import { ManageAppsPage } from './apps/manage-apps-page';
 import { PlaceholderPage } from './pages/placeholder-page';
 import { SettingsPage } from './pages/settings-page';
@@ -28,6 +29,7 @@ export const router = createHashRouter([
         handle: crumbs('Apps', 'Manage apps'),
         element: <ManageAppsPage />,
       },
+      { path: 'apps/:name', handle: crumbs('Apps'), element: <AppPage /> },
       {
         path: 'notifications',
         handle: crumbs('Notifications'),

@@ -1,4 +1,5 @@
 import { useMatches } from 'react-router';
+import { useAppsStore } from '../apps/apps-store';
 
 /** Extra data on a route. `crumbs` are the breadcrumb labels shown in the title bar. */
 export interface RouteHandle {
@@ -7,6 +8,11 @@ export interface RouteHandle {
 
 /** Breadcrumb labels for the current page, from the deepest route that has them. */
 export const useCrumbs = (): readonly string[] => {
-  const handles = useMatches().map((match) => match.handle as RouteHandle | undefined);
-  return handles.findLast((handle) => handle !== undefined)?.crumbs ?? [];
+  const matches = useMatches();
+  const appName = matches.at(-1)?.params.name;
+  const app = useAppsStore((state) => state.apps?.find((each) => each.name === appName));
+
+  const handles = matches.map((match) => match.handle as RouteHandle | undefined);
+  const crumbs = handles.findLast((handle) => handle !== undefined)?.crumbs ?? [];
+  return app ? [...crumbs, app.displayName] : crumbs;
 };

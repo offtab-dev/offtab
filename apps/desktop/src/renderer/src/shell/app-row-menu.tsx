@@ -1,0 +1,49 @@
+import { Ellipsis } from 'lucide-react';
+import { useNavigate } from 'react-router';
+import type { AppSummary } from '../../../shared/app-summary';
+import { useAppSwitchStore } from '../apps/app-switch-store';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '../components/ui/dropdown-menu';
+
+const ICON_SIZE = 14;
+
+interface AppRowMenuProps {
+  readonly app: AppSummary;
+  readonly isCollapsed: boolean;
+  readonly isOpen: boolean;
+  readonly onOpenChange: (isOpen: boolean) => void;
+}
+
+export const AppRowMenu = ({ app, isCollapsed, isOpen, onOpenChange }: AppRowMenuProps) => {
+  const navigate = useNavigate();
+  const switchApp = useAppSwitchStore((state) => state.switchApp);
+
+  return (
+    <DropdownMenu open={isOpen} onOpenChange={onOpenChange} modal={false}>
+      {/* The collapsed sidebar has no room for the button, but the menu still opens beside it. */}
+      <DropdownMenuTrigger
+        aria-label={`${app.displayName} menu`}
+        className={`absolute inset-y-0 right-1 my-auto flex size-6 items-center justify-center rounded-sm bg-hover text-muted opacity-0 hover:text-text data-[state=open]:opacity-100 ${
+          isCollapsed ? 'invisible' : 'group-hover:opacity-100 focus-visible:opacity-100'
+        }`}
+      >
+        <Ellipsis size={ICON_SIZE} aria-hidden="true" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuItem onSelect={() => void navigate('/apps')}>
+          Open in Manage apps
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          onSelect={() => void window.offtab.invoke('apps.showInFolder', { folder: app.folder })}
+        >
+          Show in folder
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => void switchApp(app, false)}>Disable</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+};

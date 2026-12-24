@@ -14,3 +14,4 @@ taskkill
 timezone
 unmaximize
 userns
+dialogs

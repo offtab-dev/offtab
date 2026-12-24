@@ -160,6 +160,7 @@ describe('forget', () => {
     version: '1.0.0',
     description: null,
     icon: null,
+    sidebar: null,
     state,
     problems: [],
   });

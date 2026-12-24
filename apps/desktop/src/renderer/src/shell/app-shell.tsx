@@ -1,4 +1,7 @@
 import { Outlet, redirect, useLoaderData } from 'react-router';
+import { AppDialogs } from '../apps/app-dialogs';
+import { useAppsStore } from '../apps/apps-store';
+import { useAppsRefresh } from '../apps/use-apps-refresh';
 import { CommandPalette } from '../palette/command-palette';
 import { useCoreCommands } from '../palette/use-core-commands';
 import { usePaletteShortcut } from '../palette/use-palette-shortcut';
@@ -9,12 +12,12 @@ import { TitleBar } from './title-bar';
 
 /** Loaded before the shell first renders, so the layout never jumps. */
 export const appShellLoader = async () => {
-  const [info, ui, appsDirectory] = await Promise.all([
+  const [info, ui] = await Promise.all([
     window.offtab.invoke('app.getInfo'),
     window.offtab.invoke('ui.getState'),
-    window.offtab.invoke('appsDirectory.getStatus'),
+    useAppsStore.getState().refresh(),
   ]);
-  if (appsDirectory.state !== 'ready') return redirect('/welcome');
+  if (useAppsStore.getState().directory?.state !== 'ready') return redirect('/welcome');
 
   initTheme(ui.theme);
   initSidebar(ui.sidebarCollapsed);
@@ -25,6 +28,7 @@ export const AppShell = () => {
   const { platform } = useLoaderData<typeof appShellLoader>();
   usePaletteShortcut(platform);
   useCoreCommands();
+  useAppsRefresh();
 
   return (
     <div className="flex h-full">
@@ -36,6 +40,7 @@ export const AppShell = () => {
         </main>
       </div>
       <CommandPalette />
+      <AppDialogs />
     </div>
   );
 };
