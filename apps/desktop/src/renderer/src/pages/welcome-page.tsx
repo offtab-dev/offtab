@@ -19,7 +19,7 @@ const FirstRunIntro = () => (
   <>
     <h1 className="m-0 text-2xl font-semibold">Welcome to Offtab</h1>
     <p className="m-0 text-sm text-muted">
-      Choose a folder for your apps. Offtab creates the folder if it doesn’t exist.
+      Choose a folder for your apps. Offtab creates the folder if it doesn't exist.
     </p>
   </>
 );
@@ -28,8 +28,8 @@ const MissingIntro = () => (
   <>
     <h1 className="m-0 text-2xl font-semibold">Your apps directory is missing</h1>
     <p className="m-0 text-sm text-muted">
-      Offtab can’t find the folder below. It may have been moved or deleted, or be on a drive that
-      isn’t connected. Create it again, or choose another folder.
+      Offtab can't find the folder below. It may have been moved or deleted, or be on a drive that
+      isn't connected. Create it again, or choose another folder.
     </p>
   </>
 );

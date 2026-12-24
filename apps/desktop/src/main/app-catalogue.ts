@@ -67,7 +67,7 @@ export const keepRefreshing = async (catalogue: AppCatalogue, logger: Logger): P
       await catalogue.refresh();
       lastFailure = undefined;
     } catch (error) {
-      if (String(error) !== lastFailure) logger.error('Couldn’t look for apps', error);
+      if (String(error) !== lastFailure) logger.error("Couldn't look for apps", error);
       lastFailure = String(error);
     }
     setTimeout(() => void refresh(), SCAN_INTERVAL_MS);

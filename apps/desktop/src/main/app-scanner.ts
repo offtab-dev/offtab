@@ -27,7 +27,7 @@ const readManifest = async (file: string): Promise<ManifestResult> => {
   try {
     return parseManifest(await readFile(file, 'utf8'));
   } catch {
-    return { ok: false, problems: ['app.json: can’t be read'] };
+    return { ok: false, problems: ["app.json: can't be read"] };
   }
 };
 

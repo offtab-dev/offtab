@@ -73,7 +73,7 @@ describe('loadAppsDirectory', () => {
 
   // Windows has no such mode, and root can write anywhere.
   it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
-    'refuses a folder it can’t write to',
+    "refuses a folder it can't write to",
     async () => {
       const folder = join(home, 'locked');
       await mkdir(folder);

@@ -113,7 +113,7 @@ it('lists nothing, rather than missing apps, while the apps directory is missing
 
 // Windows has no such mode, and root can read anything.
 it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
-  'lists nothing while the apps directory can’t be read',
+  "lists nothing while the apps directory can't be read",
   async () => {
     install('one');
     await chmod(appsFolder, 0o000);

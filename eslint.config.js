@@ -35,7 +35,7 @@ export default defineConfig(
 
       // Arrow functions only. Class methods are the one exception.
       'func-style': ['error', 'expression'],
-      'prefer-arrow-callback': 'error',
+      // `func-style` misses `const save = function () {}`, callbacks and object methods.
       'no-restricted-syntax': [
         'error',
         {
@@ -53,7 +53,6 @@ export default defineConfig(
       'max-depth': ['error', 3],
       'no-nested-ternary': 'error',
       'no-else-return': ['error', { allowElseIf: false }],
-      'prefer-const': 'error',
       'promise/prefer-await-to-then': 'error',
 
       // Readability: warnings. They don't block merging; don't add new ones without a reason.

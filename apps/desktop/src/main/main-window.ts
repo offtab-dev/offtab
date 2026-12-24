@@ -35,7 +35,7 @@ const showTrayHint = async (): Promise<void> => {
     type: 'info',
     message: 'Offtab is still running',
     detail:
-      'Your desktop doesn’t show tray icons, so Offtab has no icon there. To open it again, ' +
+      "Your desktop doesn't show tray icons, so Offtab has no icon there. To open it again, " +
       'launch Offtab from your app menu. To quit, press Ctrl+Q in the Offtab window.',
   });
 };

@@ -125,8 +125,8 @@ const main = async (): Promise<void> => {
     await app.whenReady();
     await start();
   } catch (error) {
-    logger.error('Offtab couldn’t start', error);
-    dialog.showErrorBox('Offtab couldn’t start', String(error));
+    logger.error("Offtab couldn't start", error);
+    dialog.showErrorBox("Offtab couldn't start", String(error));
     app.exit(1);
   }
 };

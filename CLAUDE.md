@@ -22,6 +22,8 @@ notifications. `CONTRIBUTING.md` has the full standards; this is the short versi
 ## Rules that are easy to miss
 
 - No `any`. Use `unknown` and narrow it.
+- Single quotes. Double quotes only when the text contains an apostrophe (`"Offtab's"`), and in JSX
+  attributes. Prettier enforces it.
 - Arrow functions only (`const name = () => {}`); class methods are the exception.
 - Every IPC channel is in `src/shared/ipc-contract.ts` with zod schemas. Add it there first.
 - Throw `OfftabError` with a stable `code`. Log with `createLogger(scope)`, never `console.log`.
@@ -48,3 +50,4 @@ Docs, comments, UI text and commit messages:
 - No filler or hype words.
 - British spelling (colour, organise, behaviour, licence as a noun).
 - Sentence case for headings, buttons and menus.
+- Straight apostrophes and quotes (`'` or `\'`), never curly ones (`’`), in code, tests and UI text.

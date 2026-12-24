@@ -62,7 +62,7 @@ const createFolder = async (path: string): Promise<void> => {
     }
     throw new OfftabError(
       'APPS_DIRECTORY_NOT_CREATED',
-      'Offtab can’t create that folder. Check its permissions, or choose another folder.',
+      "Offtab can't create that folder. Check its permissions, or choose another folder.",
       { cause },
     );
   }
@@ -76,7 +76,7 @@ const checkUsable = async (path: string): Promise<void> => {
   } catch (cause) {
     throw new OfftabError(
       'APPS_DIRECTORY_NOT_WRITABLE',
-      'Offtab can’t read and write in that folder. Check its permissions, or choose another folder.',
+      "Offtab can't read and write in that folder. Check its permissions, or choose another folder.",
       { cause },
     );
   }

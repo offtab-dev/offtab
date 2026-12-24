@@ -54,6 +54,9 @@ reason: function and file length, complexity, magic numbers and short names.
 
 - Strict mode, plus `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`.
 - No `any`. Use `unknown` and narrow it.
+- **Single quotes** for strings. Use double quotes only when the text contains an apostrophe
+  (`"Offtab's"`), and backticks only for `${}` or several lines. JSX attributes use double quotes,
+  like HTML. Prettier enforces this (`singleQuote`).
 - Write functions as arrow functions, including components: `export const Sidebar = () => ...`.
   Class methods are the only exception. Arrow functions aren't hoisted, so define helpers before
   code that calls them as the module loads.
@@ -98,6 +101,8 @@ response, and the main process checks both. Add a channel to the contract first,
   words like `powerful` or `seamless`.
 - **British English:** colour, organise, behaviour, licence (noun). Code keeps its own spelling.
 - **Sentence case** for headings, buttons and menus.
+- **Straight apostrophes and quotes:** `'` or `\'`, never the curly `’`, in code, tests, docs and UI
+  text.
 - Buttons are verbs: "Run now", not "OK".
 - Comments are rare. Write one only for what the code can't say: a non-obvious reason, a
   workaround or a platform quirk.
