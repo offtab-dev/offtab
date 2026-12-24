@@ -1,6 +1,7 @@
 import { createHashRouter, Navigate } from 'react-router';
 import { PlaceholderPage } from './pages/placeholder-page';
 import { SettingsPage } from './pages/settings-page';
+import { WelcomePage, welcomeLoader } from './pages/welcome-page';
 import { AppShell, appShellLoader } from './shell/app-shell';
 import type { RouteHandle } from './shell/route-handle';
 
@@ -8,6 +9,12 @@ const crumbs = (...labels: string[]): RouteHandle => ({ crumbs: labels });
 
 /** Hash URLs (`#/settings`), so reloading never asks the protocol for a file that isn't there. */
 export const router = createHashRouter([
+  {
+    path: 'welcome',
+    element: <WelcomePage />,
+    loader: welcomeLoader,
+    HydrateFallback: () => null,
+  },
   {
     element: <AppShell />,
     loader: appShellLoader,

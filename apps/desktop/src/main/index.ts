@@ -3,6 +3,7 @@ import { app, dialog, session } from 'electron';
 import type { Tray } from 'electron';
 import { setAppMenu } from './app-menu';
 import { createAppStateStore, loadAppState } from './app-state';
+import { loadAppsDirectory } from './apps-directory';
 import { devCsp } from './content-security-policy';
 import { ensureDataDir } from './data-folder';
 import { registerIpc } from './ipc';
@@ -50,7 +51,11 @@ const start = async (): Promise<void> => {
   await ensureDataDir();
   setUpLogging();
   logger.info('Offtab started', { version: app.getVersion(), platform: process.platform });
-  const [state, hasTray] = await Promise.all([loadAppState(), canShowTrayIcon()]);
+  const [state, appsDirectory, hasTray] = await Promise.all([
+    loadAppState(),
+    loadAppsDirectory(),
+    canShowTrayIcon(),
+  ]);
   const store = createAppStateStore(state);
 
   setAppMenu();
@@ -65,7 +70,8 @@ const start = async (): Promise<void> => {
   });
   // Same tick as loadURL, so this runs before the page can make a call.
   const ipcLogger = createLogger('ipc');
-  registerIpc(createDispatcher({ store, window, logger: ipcLogger }), isOfftabUrl, ipcLogger);
+  const dispatcher = createDispatcher({ appsDirectory, store, window, logger: ipcLogger });
+  registerIpc(dispatcher, isOfftabUrl, ipcLogger);
   const open = (): void => {
     revealWindow(window);
   };

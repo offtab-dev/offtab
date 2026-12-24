@@ -1,4 +1,4 @@
-import { Outlet, useLoaderData } from 'react-router';
+import { Outlet, redirect, useLoaderData } from 'react-router';
 import { CommandPalette } from '../palette/command-palette';
 import { useCoreCommands } from '../palette/use-core-commands';
 import { usePaletteShortcut } from '../palette/use-palette-shortcut';
@@ -9,10 +9,13 @@ import { TitleBar } from './title-bar';
 
 /** Loaded before the shell first renders, so the layout never jumps. */
 export const appShellLoader = async () => {
-  const [info, ui] = await Promise.all([
+  const [info, ui, appsDirectory] = await Promise.all([
     window.offtab.invoke('app.getInfo'),
     window.offtab.invoke('ui.getState'),
+    window.offtab.invoke('appsDirectory.getStatus'),
   ]);
+  if (appsDirectory.state !== 'ready') return redirect('/welcome');
+
   initTheme(ui.theme);
   initSidebar(ui.sidebarCollapsed);
   return { platform: info.platform };

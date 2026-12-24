@@ -22,6 +22,20 @@ export const ipcContract = {
     request: z.object({ collapsed: z.boolean() }),
     response: z.undefined(),
   },
+  'appsDirectory.getStatus': {
+    request: z.undefined(),
+    /** `path` is the saved directory, or the suggested one when none has been chosen. */
+    response: z.object({ state: z.enum(['unset', 'missing', 'ready']), path: z.string() }),
+  },
+  'appsDirectory.browse': {
+    request: z.undefined(),
+    /** `null` when the user cancels. */
+    response: z.object({ path: z.string().nullable() }),
+  },
+  'appsDirectory.choose': {
+    request: z.object({ path: z.string() }),
+    response: z.undefined(),
+  },
   'ui.setTheme': { request: z.object({ theme: z.enum(THEMES) }), response: z.undefined() },
 } as const;
 
