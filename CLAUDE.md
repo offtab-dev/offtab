@@ -18,6 +18,7 @@ notifications. `CONTRIBUTING.md` has the full standards; this is the short versi
 - `apps/desktop/src/renderer/src`: React UI
 - `apps/desktop/src/shared`: code both sides use, including the IPC contract
 - `apps/desktop/e2e`: Playwright tests
+- `docs`: docs for people who make apps
 
 ## Rules that are easy to miss
 
@@ -32,6 +33,8 @@ notifications. `CONTRIBUTING.md` has the full standards; this is the short versi
 - Files in kebab-case. Named exports. No barrel files.
 - Comments only for what the code can't say.
 - No code inside strings. Test apps and scripts are real files, such as in `apps/desktop/e2e/apps`.
+- Update `docs` when you change something for people who make apps. After a change to the manifest
+  schema, run `pnpm docs:reference`.
 - Conventional Commits: `feat(desktop): add the command palette`.
 
 ## Readability checklist

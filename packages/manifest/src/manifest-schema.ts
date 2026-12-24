@@ -20,40 +20,47 @@ const hookTimeoutSchema = z
   .int()
   .positive()
   .max(MAX_HOOK_TIMEOUT_SECONDS)
-  .default(DEFAULT_HOOK_TIMEOUT_SECONDS)
-  .describe('Seconds.');
+  .default(DEFAULT_HOOK_TIMEOUT_SECONDS);
 
 const backendSchema = z.looseObject({
-  entryPoint: appPathSchema,
-  type: z.enum(['node', 'python', 'exec']).optional().describe('Worked out if left out.'),
+  entryPoint: appPathSchema.describe('The file to run.'),
+  type: z
+    .enum(['node', 'python', 'exec'])
+    .optional()
+    .describe('How to run it. Worked out from the file if left out.'),
   port: z
     .union([z.literal('auto'), z.int().min(MIN_PORT).max(MAX_PORT)], {
       error: `must be "auto" or a number from ${String(MIN_PORT)} to ${String(MAX_PORT)}`,
     })
-    .default('auto'),
-  healthCheck: z.string().startsWith('/', 'must start with "/"').default('/health'),
+    .default('auto')
+    .describe('"auto" picks a free port.'),
+  healthCheck: z
+    .string()
+    .startsWith('/', 'must start with "/"')
+    .default('/health')
+    .describe('The path Offtab asks to see if the backend is ready.'),
 });
 
 const permissionsSchema = z.looseObject({
-  notifications: z.boolean().default(false),
-  storage: z.boolean().default(false),
-  secrets: z.boolean().default(false),
-  schedules: z.boolean().default(false),
-  backend: z.boolean().default(false),
+  notifications: z.boolean().default(false).describe('Send notifications.'),
+  storage: z.boolean().default(false).describe('Save data on the computer.'),
+  secrets: z.boolean().default(false).describe('Store secrets, such as access tokens.'),
+  schedules: z.boolean().default(false).describe('Run jobs on a schedule.'),
+  backend: z.boolean().default(false).describe('Run a program in the background.'),
   network: z
     .array(z.string().regex(HOST_NAME, 'must be a host name only, such as "api.github.com"'))
     .default([])
-    .describe('Hosts the app connects to.'),
+    .describe('Hosts the app connects to, such as "api.github.com".'),
 });
 
 const setupSchema = z.looseObject({
-  onInstall: nonEmptyString.optional(),
-  onUpdate: nonEmptyString.optional(),
-  onEnable: nonEmptyString.optional(),
-  onDisable: nonEmptyString.optional(),
-  onUninstall: nonEmptyString.optional(),
-  onEnableTimeout: hookTimeoutSchema,
-  onDisableTimeout: hookTimeoutSchema,
+  onInstall: nonEmptyString.optional().describe('Runs the first time the app is turned on.'),
+  onUpdate: nonEmptyString.optional().describe('Runs when `version` changes.'),
+  onEnable: nonEmptyString.optional().describe('Runs each time the app is turned on.'),
+  onDisable: nonEmptyString.optional().describe('Runs each time the app is turned off.'),
+  onUninstall: nonEmptyString.optional().describe('Runs when the app is removed.'),
+  onEnableTimeout: hookTimeoutSchema.describe('Seconds `onEnable` may take, up to 300.'),
+  onDisableTimeout: hookTimeoutSchema.describe('Seconds `onDisable` may take, up to 300.'),
   configSchema: z
     .record(z.string(), z.unknown())
     .optional()
@@ -75,29 +82,30 @@ export const manifestSchema = z.looseObject({
       'must be lower-case words joined by hyphens, such as "rain-check"',
     )
     .describe('Identifies the app. Never change it.'),
-  version: semverSchema,
-  displayName: nonEmptyString,
-  description: nonEmptyString,
-  author: z.string().optional(),
-  license: z.string().optional(),
-  tags: z.array(z.string()).default([]),
-  minOfftabVersion: semverSchema.optional(),
+  version: semverSchema.describe('Such as "1.0.0". Changing it runs `setup.onUpdate`.'),
+  displayName: nonEmptyString.describe('The name people see.'),
+  description: nonEmptyString.describe('One short sentence, shown on Manage apps.'),
+  author: z.string().optional().describe('Who made the app.'),
+  license: z.string().optional().describe('Such as "MIT".'),
+  tags: z.array(z.string()).default([]).describe('Words that describe the app.'),
+  minOfftabVersion: semverSchema.optional().describe('The oldest Offtab the app works with.'),
 
-  ui: uiSchema.optional(),
-  backend: backendSchema.optional(),
+  ui: uiSchema.optional().describe("The app's pages."),
+  backend: backendSchema.optional().describe('A program that runs in the background.'),
   crons: z
     .array(jobSchema)
     .refine(hasUniqueNames, 'must not use the same job name twice')
-    .default([]),
-  permissions: permissionsSchema.prefault({}),
-  setup: setupSchema.optional(),
+    .default([])
+    .describe('Jobs that run on a schedule.'),
+  permissions: permissionsSchema.prefault({}).describe('What the app needs to use.'),
+  setup: setupSchema.optional().describe('Shell commands that run in the app folder.'),
 
-  iconPath: appPathSchema.optional(),
-  highlights: z.array(z.string()).default([]),
-  screenshots: z.array(appPathSchema).default([]),
-  screenshotsDark: z.array(appPathSchema).default([]),
-  heroImage: appPathSchema.optional(),
-  heroImageDark: appPathSchema.optional(),
+  iconPath: appPathSchema.optional().describe("An image for the app's icon."),
+  highlights: z.array(z.string()).default([]).describe('Short lines about what the app does.'),
+  screenshots: z.array(appPathSchema).default([]).describe('Images of the app.'),
+  screenshotsDark: z.array(appPathSchema).default([]).describe('The same, in the dark theme.'),
+  heroImage: appPathSchema.optional().describe('A large image of the app.'),
+  heroImageDark: appPathSchema.optional().describe('The same, in the dark theme.'),
 });
 
 export type Manifest = z.infer<typeof manifestSchema>;

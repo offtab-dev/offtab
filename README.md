@@ -5,7 +5,13 @@
 Offtab runs your own web apps in one desktop window. Apps can have a backend, run jobs on a
 schedule and send notifications. It works on Linux, macOS and Windows.
 
-Offtab is in early development and doesn't run yet.
+Offtab is in early development. There's no installer yet, but you can run it from the source.
+
+## Make an app
+
+- [Make your first app](docs/first-app.md)
+- [`app.json` reference](docs/app-json.md)
+- [Use React](docs/react.md)
 
 ## Develop
 
@@ -15,7 +21,7 @@ from the version pinned in `package.json`.
 ```sh
 corepack enable
 pnpm install
-pnpm check
+pnpm dev
 ```
 
 | Command             | What it does                                           |
@@ -37,6 +43,7 @@ pnpm check
 ```
 apps/       the desktop app
 packages/   the app SDK, backend clients and manifest schema
+docs/       docs for people who make apps
 examples/   example apps
 ```
 

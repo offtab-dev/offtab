@@ -38,25 +38,35 @@ const exactlyOneOf = (first: string, second: string) => ({
 export const jobSchema = z
   .looseObject({
     name: z.string().min(1, 'must not be empty').describe('Unique within the app.'),
-    every: z.int().positive().optional().describe('Seconds between runs.'),
+    every: z.int().positive().optional().describe('Seconds between runs. Use this or `cron_expr`.'),
     cron_expr: z
       .string()
       .refine(hasFiveFields, 'must be a cron expression with 5 fields, such as "0 9 * * 1-5"')
-      .optional(),
+      .optional()
+      .describe('When to run, such as "0 9 * * 1-5". Use this or `every`.'),
     script: z
       .string()
       .refine(
         isScriptReference,
         'must be a .js, .mjs, .cjs or .py file inside the app folder and a function, such as "jobs/check.js:run"',
       )
-      .optional(),
-    command: z.string().min(1, 'must not be empty').optional().describe('A shell command.'),
+      .optional()
+      .describe('A file and function, such as "jobs/check.js:run". Use this or `command`.'),
+    command: z
+      .string()
+      .min(1, 'must not be empty')
+      .optional()
+      .describe('A shell command. Use this or `script`.'),
     timezone: z
       .string()
       .refine(isTimezone, 'must be an IANA timezone, such as "Europe/London"')
       .optional()
       .describe("Defaults to the computer's timezone."),
-    timeout: z.int().positive().default(DEFAULT_TIMEOUT_SECONDS).describe('Seconds.'),
+    timeout: z
+      .int()
+      .positive()
+      .default(DEFAULT_TIMEOUT_SECONDS)
+      .describe('Seconds a run may take.'),
     enabled: z.boolean().default(true).describe('False adds the job paused.'),
     silent: z
       .boolean()

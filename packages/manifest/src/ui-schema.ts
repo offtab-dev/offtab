@@ -6,11 +6,15 @@ const DEFAULT_SIDEBAR_ORDER = 10;
 const pageSchema = z.looseObject({
   route: z
     .string()
-    .regex(/^\/(?:[\w-]+(?:\/[\w-]+)*)?$/, 'must start with "/", such as "/" or "/settings"'),
-  label: z.string().min(1, 'must not be empty'),
+    .regex(/^\/(?:[\w-]+(?:\/[\w-]+)*)?$/, 'must start with "/", such as "/" or "/settings"')
+    .describe('The page\'s address in the app, such as "/" or "/settings".'),
+  label: z.string().min(1, 'must not be empty').describe("The page's name in the sidebar."),
   icon: z.string().optional().describe('A Lucide icon name, such as "CloudRain".'),
-  entryPoint: uiPathSchema.optional().describe('Overrides ui.entry for this page.'),
-  mountFunction: z.string().optional().describe('The export to call instead of the default.'),
+  entryPoint: uiPathSchema.optional().describe('Used instead of `ui.entry` for this page.'),
+  mountFunction: z
+    .string()
+    .optional()
+    .describe("The name of the function to call, if it isn't `mount`."),
   settings: z.boolean().default(false).describe("True for the app's Settings page."),
 });
 
@@ -21,17 +25,21 @@ const hasUniqueRoutes = (pages: readonly Page[]): boolean =>
 
 export const uiSchema = z
   .looseObject({
-    entry: uiPathSchema.optional().describe('The JavaScript module that shows the app.'),
+    entry: uiPathSchema
+      .optional()
+      .describe('The JavaScript file for the pages. Needed unless each has its own `entryPoint`.'),
     pages: z
       .array(pageSchema)
       .min(1, 'needs at least one page')
-      .refine(hasUniqueRoutes, 'must not use the same route twice'),
+      .refine(hasUniqueRoutes, 'must not use the same route twice')
+      .describe('One or more pages.'),
     sidebar: z
       .looseObject({
-        section: z.string().default('Apps'),
-        order: z.number().default(DEFAULT_SIDEBAR_ORDER),
+        section: z.string().default('Apps').describe('The heading to list the app under.'),
+        order: z.number().default(DEFAULT_SIDEBAR_ORDER).describe('Lower numbers come first.'),
       })
-      .prefault({}),
+      .prefault({})
+      .describe('Where the app goes in the sidebar.'),
     isolation: z
       .enum(['none', 'shadow'])
       .default('none')

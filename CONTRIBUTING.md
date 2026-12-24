@@ -110,6 +110,10 @@ response, and the main process checks both. Add a channel to the contract first,
 - Comments are rare. Write one only for what the code can't say: a non-obvious reason, a
   workaround or a platform quirk.
 
+The docs for people who make apps are in `docs`. Update them in the same change as the code. The
+tables in `docs/app-json.md` come from the manifest schema: run `pnpm docs:reference` after you
+change it.
+
 Vale checks the Markdown and cspell checks spelling. Both report warnings in CI without blocking.
 
 ## Tests

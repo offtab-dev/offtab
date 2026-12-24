@@ -1,0 +1,82 @@
+# Use React
+
+A page can be a React component. Export it as the default, and Offtab renders it:
+
+```jsx
+import { useState } from 'react';
+
+const Counter = () => {
+  const [count, setCount] = useState(0);
+  return <button onClick={() => setCount(count + 1)}>Count: {count}</button>;
+};
+
+export default Counter;
+```
+
+JSX needs a build step. Your `app.json` points at the file it makes, such as `ui/index.js`.
+
+## Leave React out of your bundle
+
+Mark these as **external** in your build, so your app uses Offtab's copy (React 19):
+
+- `react`
+- `react/jsx-runtime`
+- `react-dom`
+- `react-dom/client`
+
+**Why:** each copy of React keeps its own note of which component it's drawing. `useState` reads that
+note. If Offtab's React draws your component but `useState` comes from your copy, the note is empty,
+and you get an error such as `Cannot read properties of null (reading 'useState')`.
+
+A component without hooks may still work, so you might not notice until you add one. Offtab writes a
+warning in `~/.offtab/logs/main.log` when an app contains its own React.
+
+## Build with Vite
+
+Install the tools:
+
+```sh
+npm install --save-dev vite @vitejs/plugin-react react react-dom
+```
+
+Put your component in `src/index.jsx`, and this in `vite.config.mjs`:
+
+```js
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  plugins: [react()],
+  // Some packages read this. Vite leaves it alone when it builds a library.
+  define: { 'process.env.NODE_ENV': '"production"' },
+  build: {
+    outDir: 'ui',
+    lib: { entry: 'src/index.jsx', formats: ['es'], fileName: () => 'index.js' },
+    rolldownOptions: {
+      external: ['react', 'react/jsx-runtime', 'react-dom', 'react-dom/client'],
+    },
+  },
+});
+```
+
+Then run `npx vite build`. It empties `ui/` first, so keep only built files there. This needs Vite 8
+or newer; in older versions, `rolldownOptions` is called `rollupOptions`.
+
+Build for production, as above. Offtab doesn't share `react/jsx-dev-runtime`, which development
+builds use.
+
+## If you must bundle React
+
+Export `mount` instead of a component, and render with your own copy:
+
+```jsx
+import { createRoot } from 'react-dom/client';
+
+export const mount = (element) => {
+  const root = createRoot(element);
+  root.render(<Counter />);
+  return () => root.unmount();
+};
+```
+
+Don't also export a default, or Offtab uses that instead.
