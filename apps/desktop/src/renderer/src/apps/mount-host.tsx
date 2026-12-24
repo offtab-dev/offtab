@@ -1,9 +1,6 @@
+import type { AppContext, Mount } from '@offtab/app-sdk';
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
-import type { AppSummary } from '../../../shared/app-summary';
 import { isUnmount } from './app-entry';
-import type { AppContext, Mount } from './app-entry';
-import { appPagePath } from './app-page-path';
 
 /** Mounts into a new element. Returns what to call when the page closes. */
 const start = (
@@ -40,29 +37,21 @@ const start = (
 };
 
 interface MountHostProps {
-  readonly app: AppSummary;
   readonly mount: Mount;
+  readonly context: AppContext;
 }
 
 /** Shows a page that draws itself with `mount(element, context)`. */
-export const MountHost = ({ app, mount }: MountHostProps) => {
+export const MountHost = ({ mount, context }: MountHostProps) => {
   const host = useRef<HTMLDivElement>(null);
-  const navigate = useNavigate();
   const [failure, setFailure] = useState<{ readonly error: unknown }>();
-  const { displayName } = app;
-  const name = app.name ?? '';
-  const version = app.version ?? '';
 
   useEffect(() => {
     if (!host.current) return undefined;
-    const context: AppContext = {
-      app: { name, displayName, version },
-      navigate: (route) => void navigate(appPagePath(name, route)),
-    };
     return start(host.current, mount, context, (error) => {
       setFailure({ error });
     });
-  }, [mount, name, displayName, version, navigate]);
+  }, [mount, context]);
 
   // Thrown while rendering, so the error boundary shows it.
   if (failure) throw failure.error;

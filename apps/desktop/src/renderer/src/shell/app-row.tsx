@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { useMatch } from 'react-router';
 import { AppGlyph } from '../apps/app-glyph';
 import { appPagePath } from '../apps/app-page-path';
+import { useNavBadgeStore } from '../apps/nav-badge-store';
 import { AppRowMenu } from './app-row-menu';
 import type { SidebarApp } from './group-apps';
+import { NavBadge } from './nav-badge';
 import { NavItem } from './nav-item';
 
 const ICON_SIZE = 16;
@@ -26,6 +28,7 @@ const PageLinks = ({ app }: { readonly app: SidebarApp }) => {
 /** An app's link. Its menu opens from the button, or with a right-click. */
 export const AppRow = ({ app, isCollapsed }: AppRowProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const count = useNavBadgeStore((state) => state.badges.get(app.name)) ?? 0;
   const { displayName, icon } = app.summary;
 
   return (
@@ -42,6 +45,7 @@ export const AppRow = ({ app, isCollapsed }: AppRowProps) => {
           label={displayName}
           icon={<AppGlyph name={icon} size={ICON_SIZE} />}
           isCollapsed={isCollapsed}
+          badge={count > 0 && <NavBadge count={count} isCollapsed={isCollapsed} />}
         />
         <AppRowMenu
           app={app.summary}

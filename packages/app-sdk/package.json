@@ -1,0 +1,41 @@
+{
+  "name": "@offtab/app-sdk",
+  "version": "0.1.0",
+  "description": "Hooks and types for apps that run in Offtab.",
+  "homepage": "https://offtab.org",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/offtab-dev/offtab.git",
+    "directory": "packages/app-sdk"
+  },
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "pnpm build",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "react": "19.3.1"
+  }
+}

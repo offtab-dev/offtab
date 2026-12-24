@@ -23,6 +23,7 @@ Mark these as **external** in your build, so your app uses Offtab's copy (React 
 - `react/jsx-runtime`
 - `react-dom`
 - `react-dom/client`
+- `@offtab/app-sdk`, if you use the [SDK](app-sdk.md)
 
 **Why:** each copy of React keeps its own note of which component it's drawing. `useState` reads that
 note. If Offtab's React draws your component but `useState` comes from your copy, the note is empty,
@@ -53,7 +54,7 @@ export default defineConfig({
     outDir: 'ui',
     lib: { entry: 'src/index.jsx', formats: ['es'], fileName: () => 'index.js' },
     rolldownOptions: {
-      external: ['react', 'react/jsx-runtime', 'react-dom', 'react-dom/client'],
+      external: ['react', 'react/jsx-runtime', 'react-dom', 'react-dom/client', '@offtab/app-sdk'],
     },
   },
 });

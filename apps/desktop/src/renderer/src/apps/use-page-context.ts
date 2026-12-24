@@ -1,0 +1,31 @@
+import type { AppContext } from '@offtab/app-sdk';
+import { useMemo } from 'react';
+import { useNavigate } from 'react-router';
+import type { AppSummary } from '../../../shared/app-summary';
+import { useThemeStore } from '../theme/theme-store';
+import { appPagePath } from './app-page-path';
+import { useNavBadgeStore } from './nav-badge-store';
+
+/** What an app's page can use. It stays the same object, or the page would mount again. */
+export const usePageContext = (app: AppSummary): AppContext => {
+  const navigate = useNavigate();
+  const { displayName } = app;
+  const name = app.name ?? '';
+  const version = app.version ?? '';
+
+  return useMemo(
+    () => ({
+      app: { name, displayName, version },
+      getTheme: () => useThemeStore.getState().theme,
+      onThemeChange: (listener) =>
+        useThemeStore.subscribe(({ theme }, previous) => {
+          if (theme !== previous.theme) listener(theme);
+        }),
+      navigate: (route) => void navigate(appPagePath(name, route)),
+      setNavBadge: (count) => {
+        useNavBadgeStore.getState().setBadge(name, count);
+      },
+    }),
+    [name, displayName, version, navigate],
+  );
+};

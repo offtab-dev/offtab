@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { AppSummary } from '../../../shared/app-summary';
 import { codeOf, messageOf } from '../ipc-error';
 import { useAppsStore } from './apps-store';
+import { useNavBadgeStore } from './nav-badge-store';
 
 /** Only one is open at a time. */
 export type AppDialog =
@@ -43,6 +44,7 @@ export const useAppSwitchStore = create<AppSwitchState>()((set) => ({
       set({ dialog: dialogFor(error, app, name) });
     }
     await useAppsStore.getState().refresh();
+    if (!isOn) useNavBadgeStore.getState().setBadge(name, 0);
     set(({ busyFolders }) => ({
       busyFolders: new Set([...busyFolders].filter((each) => each !== folder)),
     }));

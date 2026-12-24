@@ -1,0 +1,23 @@
+export interface AppInfo {
+  /** The `name` in `app.json`. */
+  readonly name: string;
+  readonly displayName: string;
+  readonly version: string;
+}
+
+export type Theme = 'dark' | 'light';
+
+/** What Offtab gives each page. The React hooks read the same object. */
+export interface AppContext {
+  readonly app: AppInfo;
+  readonly getTheme: () => Theme;
+  /** Calls `listener` when the theme changes. Returns a function that stops it. */
+  readonly onThemeChange: (listener: (theme: Theme) => void) => () => void;
+  /** Opens another of the app's pages, such as `/settings`. */
+  readonly navigate: (route: string) => void;
+  /** Shows a number beside the app in the sidebar, until the app changes it. 0 removes it. */
+  readonly setNavBadge: (count: number) => void;
+}
+
+/** What a page exports when it isn't a React component. May return a function that cleans up. */
+export type Mount = (element: HTMLElement, context: AppContext) => unknown;

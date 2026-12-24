@@ -1,3 +1,4 @@
+import * as appSdk from '@offtab/app-sdk';
 import * as react from 'react';
 import * as jsxRuntime from 'react/jsx-runtime';
 import * as reactDom from 'react-dom';
@@ -10,6 +11,7 @@ const MODULES: Readonly<Record<SharedModule, unknown>> = {
   'react/jsx-runtime': jsxRuntime,
   'react-dom': reactDom,
   'react-dom/client': reactDomClient,
+  '@offtab/app-sdk': appSdk,
 };
 
 /** Gives apps Offtab's copies of the shared packages. Call before loading any app. */

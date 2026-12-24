@@ -64,8 +64,8 @@ export const mount = (element, { app }) => {
 Offtab calls `mount` when the page opens. It gives you two things:
 
 - **`element`:** an empty element to put your page in. Offtab removes it when the page closes.
-- **`context`:** has `app` (its `name`, `displayName` and `version`) and `navigate(route)`, which
-  opens another of your app's pages.
+- **`context`:** your app's details, the theme and more. The [SDK reference](app-sdk.md) lists it
+  all.
 
 If your page starts a timer, or listens to `window`, return a function that stops it. Offtab calls
 that function when the page closes.
@@ -91,4 +91,5 @@ macOS) to reload Offtab's window.
 ## Next
 
 - [Use React](react.md) for bigger pages.
+- Use the theme, open other pages and show a badge with the [SDK](app-sdk.md).
 - Keep your code somewhere else and put a symlink to it in the apps folder.

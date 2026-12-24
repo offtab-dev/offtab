@@ -4,6 +4,7 @@ export const SHARED_MODULES = [
   'react/jsx-runtime',
   'react-dom',
   'react-dom/client',
+  '@offtab/app-sdk',
 ] as const;
 
 export type SharedModule = (typeof SHARED_MODULES)[number];
@@ -12,7 +13,7 @@ export type SharedModule = (typeof SHARED_MODULES)[number];
 export const SHARED_MODULES_GLOBAL = '__offtabModules';
 
 export const sharedModulePath = (name: SharedModule): string =>
-  `/shared/${name.replace('/', '-')}.js`;
+  `/shared/${name.replace('@', '').replace('/', '-')}.js`;
 
 /** The exact text in the page. The security policy allows it by its hash. */
 export const IMPORT_MAP = JSON.stringify({

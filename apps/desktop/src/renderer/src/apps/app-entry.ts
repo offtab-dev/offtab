@@ -1,17 +1,8 @@
+import type { Mount } from '@offtab/app-sdk';
 import type { ComponentType } from 'react';
 import type { AppPageSummary } from '../../../shared/app-summary';
 
-/** What Offtab gives an app's `mount()`. */
-export interface AppContext {
-  readonly app: { readonly name: string; readonly displayName: string; readonly version: string };
-  /** Opens another of the app's pages, such as `/settings`. */
-  readonly navigate: (route: string) => void;
-}
-
 type Unmount = () => void;
-
-/** The app may do nothing on unmount, or be async. */
-export type Mount = (element: HTMLElement, context: AppContext) => unknown;
 
 export type AppEntry =
   | { readonly kind: 'component'; readonly Component: ComponentType }

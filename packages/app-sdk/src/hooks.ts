@@ -1,0 +1,23 @@
+import { useEffect, useSyncExternalStore } from 'react';
+import type { AppContext, AppInfo, Theme } from './app-context.ts';
+import { useAppContext } from './offtab-provider.ts';
+
+/** The app's `name`, `displayName` and `version`. */
+export const useAppInfo = (): AppInfo => useAppContext().app;
+
+/** Offtab's theme. The component renders again when it changes. */
+export const useTheme = (): Theme => {
+  const { onThemeChange, getTheme } = useAppContext();
+  return useSyncExternalStore(onThemeChange, getTheme);
+};
+
+/** A function that opens another of the app's pages, such as `/settings`. */
+export const useNavigate = (): AppContext['navigate'] => useAppContext().navigate;
+
+/** Shows a number beside the app in the sidebar. It stays after the page closes. 0 removes it. */
+export const useNavBadge = (count: number): void => {
+  const { setNavBadge } = useAppContext();
+  useEffect(() => {
+    setNavBadge(count);
+  }, [setNavBadge, count]);
+};

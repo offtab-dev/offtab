@@ -1,9 +1,11 @@
+import { OfftabProvider } from '@offtab/app-sdk';
 import { useEffect, useState } from 'react';
 import type { AppPageSummary, AppSummary } from '../../../shared/app-summary';
 import { AppErrorBoundary } from './app-error-boundary';
 import { forgetScript, loadEntry } from './app-entry';
 import type { AppEntry } from './app-entry';
 import { MountHost } from './mount-host';
+import { usePageContext } from './use-page-context';
 
 interface PageProps {
   readonly app: AppSummary;
@@ -13,6 +15,7 @@ interface PageProps {
 type Loaded = { readonly entry: AppEntry } | { readonly error: unknown };
 
 const LoadedPage = ({ app, page }: PageProps) => {
+  const context = usePageContext(app);
   const [loaded, setLoaded] = useState<Loaded>();
   const { script, mountFunction } = page;
   const version = app.version ?? '';
@@ -38,8 +41,12 @@ const LoadedPage = ({ app, page }: PageProps) => {
   if ('error' in loaded) throw loaded.error;
 
   const { entry } = loaded;
-  if (entry.kind === 'mount') return <MountHost app={app} mount={entry.mount} />;
-  return <entry.Component />;
+  if (entry.kind === 'mount') return <MountHost mount={entry.mount} context={context} />;
+  return (
+    <OfftabProvider context={context}>
+      <entry.Component />
+    </OfftabProvider>
+  );
 };
 
 /** One of an app's pages. A new page or version starts from scratch. */
