@@ -2,14 +2,7 @@ import { spawnSync } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
 import { _electron as electron, expect, test as base } from '@playwright/test';
 import type { ElectronApplication, Page } from '@playwright/test';
-import {
-  collectErrors,
-  logQuitSteps,
-  printCallStacks,
-  printErrors,
-  printLog,
-  printProcesses,
-} from './diagnostics';
+import { collectErrors, logQuitSteps, printCallStacks, printLogs } from './diagnostics';
 import { APP_DIR, createTestHome } from './test-home';
 import type { TestHome } from './test-home';
 
@@ -64,10 +57,7 @@ const killTree = (child: ChildProcess): void => {
 const quitOrKill = async ({ app, child }: Launched): Promise<boolean> => {
   const closed = app.close();
   const hasQuit = await waitForExit(child);
-  if (!hasQuit) {
-    printProcesses(child);
-    printCallStacks(child);
-  }
+  if (!hasQuit) printCallStacks(child);
   // Even after it has quit: Playwright also waits for any helper that's still running.
   killTree(child);
   await closed;
@@ -108,9 +98,7 @@ export const test = base.extend<OfftabFixtures>({
       return app;
     });
     if (testInfo.status !== testInfo.expectedStatus) {
-      printLog(home.dir);
-      for (const readErrors of errors) printErrors(readErrors());
-      for (const { child } of launched) if (!hasExited(child)) printProcesses(child);
+      printLogs(home.dir, errors.map((readErrors) => readErrors()).join('\n'));
     }
     await Promise.all(launched.map(quitOrKill));
   },
