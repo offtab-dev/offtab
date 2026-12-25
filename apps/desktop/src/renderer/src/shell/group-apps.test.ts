@@ -14,6 +14,7 @@ const appWith = (name: string, changes: Partial<AppSummary> = {}): AppSummary =>
   sidebar: { section: 'Apps', order: 10 },
   state: 'enabled',
   isEnabled: true,
+  isDevMode: false,
   problems: [],
   ...changes,
 });

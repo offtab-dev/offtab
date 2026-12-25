@@ -2,14 +2,21 @@ import { Ellipsis } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import type { AppSummary } from '../../../shared/app-summary';
 import { useAppSwitchStore } from '../apps/app-switch-store';
+import { useAppsStore } from '../apps/apps-store';
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '../components/ui/dropdown-menu';
 
 const ICON_SIZE = 14;
+
+const setDevMode = async (name: string, isOn: boolean): Promise<void> => {
+  await window.offtab.invoke('apps.setDevMode', { name, isOn });
+  await useAppsStore.getState().refresh();
+};
 
 interface AppRowMenuProps {
   readonly app: AppSummary;
@@ -42,6 +49,12 @@ export const AppRowMenu = ({ app, isCollapsed, isOpen, onOpenChange }: AppRowMen
         >
           Show in folder
         </DropdownMenuItem>
+        <DropdownMenuCheckboxItem
+          checked={app.isDevMode}
+          onCheckedChange={(isOn) => void setDevMode(app.name ?? '', isOn)}
+        >
+          Dev mode
+        </DropdownMenuCheckboxItem>
         <DropdownMenuItem onSelect={() => void switchApp(app, false)}>Disable</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

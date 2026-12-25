@@ -8,6 +8,7 @@ gdbus
 importmap
 lefthook
 matchday
+menuitemcheckbox
 nosniff
 nvmrc
 offtab

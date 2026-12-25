@@ -78,8 +78,11 @@ that function when the page closes.
 
 ## Change it
 
-Edits to `app.json` show up by themselves. After you edit `ui/index.js`, press Ctrl+R (Cmd+R on
-macOS) to reload Offtab's window.
+Edits to `app.json` show up by themselves. To see edits to the files in `ui/` too, turn on dev mode:
+right-click Counter in the sidebar and choose **Dev mode**. The page then starts again about a second
+after you save. It stays on until you turn it off.
+
+Without dev mode, open another page and come back to see your edits.
 
 ## If it doesn't work
 

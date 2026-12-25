@@ -2,10 +2,11 @@ import { OfftabProvider } from '@offtab/app-sdk';
 import { useEffect, useState } from 'react';
 import type { AppPageSummary, AppSummary } from '../../../shared/app-summary';
 import { AppErrorBoundary } from './app-error-boundary';
-import { forgetScript, loadEntry } from './app-entry';
+import { loadEntry } from './app-entry';
 import type { AppEntry } from './app-entry';
 import { MountHost } from './mount-host';
 import { usePageContext } from './use-page-context';
+import { useUiRevision } from './use-ui-revision';
 
 interface PageProps {
   readonly app: AppSummary;
@@ -14,17 +15,20 @@ interface PageProps {
 
 type Loaded = { readonly entry: AppEntry } | { readonly error: unknown };
 
-const PageContent = ({ app, page }: PageProps) => {
+interface PageContentProps extends PageProps {
+  readonly revision: string;
+}
+
+const PageContent = ({ app, page, revision }: PageContentProps) => {
   const context = usePageContext(app);
   const [loaded, setLoaded] = useState<Loaded>();
   const { script, mountFunction } = page;
-  const version = app.version ?? '';
 
   useEffect(() => {
     let isCurrent = true;
     const load = async (): Promise<void> => {
       try {
-        const entry = await loadEntry({ script, mountFunction }, version);
+        const entry = await loadEntry({ script, mountFunction }, revision);
         if (isCurrent) setLoaded({ entry });
       } catch (error) {
         if (isCurrent) setLoaded({ error });
@@ -34,7 +38,7 @@ const PageContent = ({ app, page }: PageProps) => {
     return () => {
       isCurrent = false;
     };
-  }, [script, mountFunction, version]);
+  }, [script, mountFunction, revision]);
 
   if (!loaded) return null;
   // Thrown while rendering, so the error boundary shows it.
@@ -49,18 +53,21 @@ const PageContent = ({ app, page }: PageProps) => {
   );
 };
 
-/** One of an app's pages. A new page or version starts from scratch. */
-export const MountedPage = ({ app, page }: PageProps) => (
-  <AppErrorBoundary
-    key={`${page.script} ${page.route} ${app.version ?? ''}`}
-    appName={app.displayName}
-    onRetry={() => {
-      forgetScript(page.script);
-    }}
-  >
-    {/* The SDK's tailwind.css looks for this attribute, to keep an app's classes to its page. */}
-    <div data-offtab-app={app.name} className="h-full">
-      <PageContent app={app} page={page} />
-    </div>
-  </AppErrorBoundary>
-);
+/** One of an app's pages. A new page or revision starts from scratch. */
+export const MountedPage = ({ app, page }: PageProps) => {
+  const { revision, retry } = useUiRevision(app.name ?? '', app.isDevMode);
+  if (revision === undefined) return null;
+
+  return (
+    <AppErrorBoundary
+      key={`${page.script} ${page.route} ${revision}`}
+      appName={app.displayName}
+      onRetry={retry}
+    >
+      {/* The SDK's tailwind.css looks for this attribute, to keep an app's classes to its page. */}
+      <div data-offtab-app={app.name} className="h-full">
+        <PageContent app={app} page={page} revision={revision} />
+      </div>
+    </AppErrorBoundary>
+  );
+};

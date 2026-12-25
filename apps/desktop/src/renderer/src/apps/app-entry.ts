@@ -31,19 +31,17 @@ export const pickEntry = (module: AppModule, mountFunction: string | null): AppE
   throw new Error('The page needs a React component as its default export, or a mount() function.');
 };
 
-/** How often each script was asked for again. A browser keeps the first copy of each URL. */
-const reloads = new Map<string, number>();
-
-/** Makes the next `loadEntry` fetch the script again. */
-export const forgetScript = (script: string): void => {
-  reloads.set(script, (reloads.get(script) ?? 0) + 1);
-};
+/**
+ * Puts the revision in the script's folder: `/ui@{revision}/index.js`. A browser keeps the first
+ * copy of each URL, and files the script loads by relative path get the new revision too.
+ */
+export const withRevision = (script: string, revision: string): string =>
+  script.replace(/^(offtab:\/\/apps\/[^/]+\/ui)\//, `$1@${revision}/`);
 
 export const loadEntry = async (
   { script, mountFunction }: Pick<AppPageSummary, 'script' | 'mountFunction'>,
-  version: string,
+  revision: string,
 ): Promise<AppEntry> => {
-  const url = `${script}?v=${encodeURIComponent(version)}-${String(reloads.get(script) ?? 0)}`;
-  const module = (await import(/* @vite-ignore */ url)) as AppModule;
+  const module = (await import(/* @vite-ignore */ withRevision(script, revision))) as AppModule;
   return pickEntry(module, mountFunction);
 };

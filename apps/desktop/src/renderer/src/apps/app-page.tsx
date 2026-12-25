@@ -12,5 +12,5 @@ export const AppPage = () => {
 
   const page = app.pages.find(({ route }) => route === `/${rest}`);
   if (!page) return <Navigate to={appPagePath(name, firstPage.route)} replace />;
-  return <MountedPage app={app} page={page} />;
+  return <MountedPage key={`${name} ${app.version ?? ''}`} app={app} page={page} />;
 };

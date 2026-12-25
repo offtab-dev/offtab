@@ -10,6 +10,7 @@ const APP: InstalledApp = {
   folder: 'rain-check',
   lastSeenVersion: '0.1.0',
   approved: { permissions: { notifications: true }, hooks: { onInstall: 'node setup.js' } },
+  isDevMode: true,
 };
 
 const logger = { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() };
@@ -41,6 +42,11 @@ it('remembers apps after a restart, until they are removed', async () => {
 
   apps.remove('rain-check');
   expect([...(await load()).getAll().keys()]).toEqual(['constructor']);
+});
+
+it('reads a file saved before dev mode existed', async () => {
+  await writeFile(file, JSON.stringify({ 'rain-check': { ...APP, isDevMode: undefined } }));
+  expect((await load()).getAll().get('rain-check')).toEqual({ ...APP, isDevMode: false });
 });
 
 it.each([

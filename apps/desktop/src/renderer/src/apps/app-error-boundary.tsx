@@ -7,6 +7,7 @@ const TWO_REACTS = /Invalid hook call|of null \(reading 'use/;
 
 interface AppErrorBoundaryProps {
   readonly appName: string;
+  /** Must give the boundary a new `key`, which clears the error. */
   readonly onRetry: () => void;
   readonly children: ReactNode;
 }
@@ -23,11 +24,6 @@ export class AppErrorBoundary extends Component<AppErrorBoundaryProps, AppErrorB
     return { message: error instanceof Error ? error.message : String(error) };
   }
 
-  private readonly retry = (): void => {
-    this.props.onRetry();
-    this.setState({ message: undefined });
-  };
-
   override render(): ReactNode {
     const { message } = this.state;
     if (message === undefined) return this.props.children;
@@ -42,7 +38,7 @@ export class AppErrorBoundary extends Component<AppErrorBoundaryProps, AppErrorB
           {TWO_REACTS.test(message) && (
             <p className="m-0">Leave react and react-dom out of the app's bundle.</p>
           )}
-          <Button onClick={this.retry}>Try again</Button>
+          <Button onClick={this.props.onRetry}>Try again</Button>
         </div>
       </div>
     );

@@ -34,6 +34,8 @@ export const appSummarySchema = z.object({
   state: z.enum(APP_STATES),
   /** Stays true while an enabled app's `app.json` is broken. */
   isEnabled: z.boolean(),
+  /** Whether an open page reloads when the app's files change. */
+  isDevMode: z.boolean(),
   /** Why an invalid or conflicting app can't be enabled. */
   problems: z.array(z.string()),
 });

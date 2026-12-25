@@ -42,7 +42,13 @@ const addApp = async (folder: string, manifest: string, parent = appsFolder): Pr
 
 const install = (name: string, changes: Partial<InstalledApp> = {}): void => {
   const approved = { permissions: {}, hooks: {} };
-  const app = { isEnabled: true, folder: name, lastSeenVersion: '1.0.0', approved };
+  const app = {
+    isEnabled: true,
+    folder: name,
+    lastSeenVersion: '1.0.0',
+    approved,
+    isDevMode: false,
+  };
   installedApps.set(name, { ...app, ...changes });
 };
 

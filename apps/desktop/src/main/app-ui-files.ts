@@ -1,8 +1,8 @@
 import { realpath } from 'node:fs/promises';
 import { join, sep } from 'node:path';
 
-/** `/{name}/ui/{path}` */
-const APP_FILE_PATH = /^\/([^/]+)\/ui\/(.+)$/;
+/** `/{name}/ui/{path}`, or `/{name}/ui@{revision}/{path}`, which is the same file. */
+const APP_FILE_PATH = /^\/([^/]+)\/ui(?:@[^/]+)?\/(.+)$/;
 
 /** The path of an enabled app's folder. */
 export type FindAppFolder = (name: string) => string | undefined;

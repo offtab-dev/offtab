@@ -3,6 +3,7 @@ import type { AppCatalogue } from './app-catalogue';
 import type { AppLifecycle } from './app-lifecycle';
 import type { InstalledApps } from './installed-apps';
 import type { IpcDispatcher } from './ipc-dispatcher';
+import { stampUiFolder } from './ui-stamp';
 import { OfftabError } from '../shared/errors';
 
 /** Everything Offtab uses to find, enable and disable apps. */
@@ -27,6 +28,14 @@ export const handleApps = (
   dispatcher.handle('apps.forget', ({ name, shouldKeepData }) =>
     lifecycle.forget(name, shouldKeepData),
   );
+  dispatcher.handle('apps.setDevMode', ({ name, isOn }) => {
+    const app = installedApps.getAll().get(name);
+    if (!app) throw new OfftabError('APP_UNAVAILABLE', 'That app has gone.');
+    installedApps.set(name, { ...app, isDevMode: isOn });
+  });
+  dispatcher.handle('apps.getUiStamp', async ({ name }) => ({
+    stamp: await stampUiFolder(catalogue.findEnabledPath(name)),
+  }));
   dispatcher.handle('apps.showInFolder', ({ folder }) => {
     const path = catalogue.pathOf(folder);
     if (path === undefined) throw new OfftabError('APP_UNAVAILABLE', 'That folder has gone.');

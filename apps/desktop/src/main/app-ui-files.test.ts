@@ -30,6 +30,7 @@ it('finds files in the ui folder', async () => {
   expect(await resolveUrl('offtab://apps/hello/ui/assets/a%20b.css?v=1')).toBe(
     join(ui, 'assets', 'a b.css'),
   );
+  expect(await resolveUrl('offtab://apps/hello/ui@1f-0/index.js')).toBe(join(ui, 'index.js'));
 });
 
 it.each([
@@ -39,6 +40,8 @@ it.each([
   'offtab://apps/hello/ui/missing.js',
   'offtab://apps/hello/ui/../app.json',
   'offtab://apps/hello/ui/%2e%2e/app.json',
+  'offtab://apps/hello/ui@1f-0/%2e%2e%2fapp.json',
+  'offtab://apps/hello/ui-private/key.txt',
   'offtab://apps/hello/ui/%2e%2e%2fapp.json',
   'offtab://apps/hello/ui/..%5capp.json',
   'offtab://apps/hello/ui/..%2fui-private%2fkey.txt',

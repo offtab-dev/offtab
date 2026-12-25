@@ -161,6 +161,7 @@ export class AppLifecycle {
       folder: app.folder,
       lastSeenVersion: version,
       approved,
+      isDevMode: saved?.isDevMode ?? false,
     };
     this.deps.installedApps.set(app.manifest.name, installed);
     return installed;

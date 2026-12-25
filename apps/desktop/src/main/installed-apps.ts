@@ -17,6 +17,8 @@ const installedAppSchema = z.object({
   lastSeenVersion: z.string(),
   /** What the user agreed to at review. `null` until then. */
   approved: appApprovalSchema.nullable(),
+  /** Whether an open page reloads when the app's files change. */
+  isDevMode: z.boolean().default(false),
 });
 
 const appsFileSchema = z.record(manifestSchema.shape.name, installedAppSchema);

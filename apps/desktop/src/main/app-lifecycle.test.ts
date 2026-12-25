@@ -120,6 +120,15 @@ describe('enable', () => {
     expect(saved.get('hello')).toMatchObject({ isEnabled: true, lastSeenVersion: '2.0.0' });
   });
 
+  it('keeps dev mode when the app is turned off and on', async () => {
+    await lifecycle.enable('hello', currentApproval());
+    const app = saved.get('hello');
+    if (app) saved.set('hello', { ...app, isDevMode: true });
+    await lifecycle.disable('hello');
+    await lifecycle.enable('hello');
+    expect(saved.get('hello')).toMatchObject({ isEnabled: true, isDevMode: true });
+  });
+
   it('refuses an app that is missing or has a problem', async () => {
     app = undefined;
     await expect(lifecycle.enable('hello')).rejects.toMatchObject({ code: 'APP_UNAVAILABLE' });
@@ -212,6 +221,7 @@ describe('forget', () => {
     sidebar: null,
     state,
     isEnabled: state === 'enabled',
+    isDevMode: false,
     problems: [],
   });
 

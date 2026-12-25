@@ -63,6 +63,9 @@ export default defineConfig({
 Then run `npx vite build`. It empties `ui/` first, so keep only built files there. This needs Vite 8
 or newer; in older versions, `rolldownOptions` is called `rollupOptions`.
 
+To see your edits as you save, run `npx vite build --watch` and turn on
+[dev mode](first-app.md#change-it).
+
 Build for production, as above. Offtab doesn't share `react/jsx-dev-runtime`, which development
 builds use.
 

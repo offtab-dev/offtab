@@ -22,7 +22,11 @@ Put this in `src/index.css`, in place of `@import 'tailwindcss'`:
 
 ```css
 @import '@offtab/app-sdk/tailwind.css';
+@source not '../ui';
 ```
+
+The second line stops Tailwind reading your built files. Without it, `vite build --watch` never stops
+building.
 
 In `vite.config.mjs`, add the plugin and name the CSS file:
 
@@ -65,7 +69,7 @@ React waits for the stylesheet before it shows the page.
 - **Classes stay in your app.** They reach your page, and menus or dialogs you add to the body. They
   can't change Offtab's sidebar or title bar.
 
-To add a colour, put it after the import. You can then use `bg-brand` and `text-brand`:
+To add a colour, put it after those lines. You can then use `bg-brand` and `text-brand`:
 
 ```css
 @theme {

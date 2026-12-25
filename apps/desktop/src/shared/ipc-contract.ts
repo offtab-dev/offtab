@@ -44,6 +44,15 @@ export const ipcContract = {
     response: z.undefined(),
   },
   'apps.disable': { request: z.object({ name: z.string() }), response: z.undefined() },
+  'apps.setDevMode': {
+    request: z.object({ name: z.string(), isOn: z.boolean() }),
+    response: z.undefined(),
+  },
+  /** `stamp` changes when any file in the app's `ui` folder does. */
+  'apps.getUiStamp': {
+    request: z.object({ name: z.string() }),
+    response: z.object({ stamp: z.string() }),
+  },
   'appsDirectory.getStatus': {
     request: z.undefined(),
     /** `path` is the saved directory, or the suggested one when none has been chosen. */
