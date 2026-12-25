@@ -2,6 +2,14 @@ import { spawnSync } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
 import { _electron as electron, expect, test as base } from '@playwright/test';
 import type { ElectronApplication, Page } from '@playwright/test';
+import {
+  collectErrors,
+  logQuitSteps,
+  printCallStacks,
+  printErrors,
+  printLog,
+  printProcesses,
+} from './diagnostics';
 import { APP_DIR, createTestHome } from './test-home';
 import type { TestHome } from './test-home';
 
@@ -17,9 +25,12 @@ interface Launched {
   readonly child: ChildProcess;
 }
 
+const hasExited = ({ exitCode, signalCode }: ChildProcess): boolean =>
+  exitCode !== null || signalCode !== null;
+
 const waitForExit = (child: ChildProcess): Promise<boolean> =>
   new Promise((resolve) => {
-    if (child.exitCode !== null || child.signalCode !== null) {
+    if (hasExited(child)) {
       resolve(true);
       return;
     }
@@ -33,9 +44,12 @@ const waitForExit = (child: ChildProcess): Promise<boolean> =>
   });
 
 /** Kills the app and its helpers. On Linux and macOS, Playwright gives each app its own group. */
-const killTree = ({ pid }: ChildProcess): void => {
+const killTree = (child: ChildProcess): void => {
+  const { pid } = child;
   if (pid === undefined) return;
   if (process.platform === 'win32') {
+    // Windows can give an exited app's id to another program.
+    if (hasExited(child)) return;
     spawnSync('taskkill', ['/pid', String(pid), '/T', '/F'], { windowsHide: true });
     return;
   }
@@ -50,6 +64,10 @@ const killTree = ({ pid }: ChildProcess): void => {
 const quitOrKill = async ({ app, child }: Launched): Promise<boolean> => {
   const closed = app.close();
   const hasQuit = await waitForExit(child);
+  if (!hasQuit) {
+    printProcesses(child);
+    printCallStacks(child);
+  }
   // Even after it has quit: Playwright also waits for any helper that's still running.
   killTree(child);
   await closed;
@@ -58,6 +76,7 @@ const quitOrKill = async ({ app, child }: Launched): Promise<boolean> => {
 
 /** Use this, not `app.close()`, which waits for ever when something doesn't exit. */
 export const quit = async (app: ElectronApplication): Promise<void> => {
+  await logQuitSteps(app);
   const hasQuit = await quitOrKill({ app, child: app.process() });
   expect(hasQuit, 'Offtab quits by itself').toBe(true);
 };
@@ -78,13 +97,21 @@ export const test = base.extend<OfftabFixtures>({
     await use(home);
     await home.remove();
   },
-  launchApp: async ({ home }, use) => {
+  launchApp: async ({ home }, use, testInfo) => {
     const launched: Launched[] = [];
+    const errors: (() => string)[] = [];
     await use(async () => {
       const app = await launchOfftab(home);
-      launched.push({ app, child: app.process() });
+      const child = app.process();
+      errors.push(collectErrors(child));
+      launched.push({ app, child });
       return app;
     });
+    if (testInfo.status !== testInfo.expectedStatus) {
+      printLog(home.dir);
+      for (const readErrors of errors) printErrors(readErrors());
+      for (const { child } of launched) if (!hasExited(child)) printProcesses(child);
+    }
     await Promise.all(launched.map(quitOrKill));
   },
   app: async ({ launchApp }, use) => {
