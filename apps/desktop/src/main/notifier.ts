@@ -1,8 +1,8 @@
 import { join } from 'node:path';
 import { appPagePath } from '../shared/app-page-path';
 import { OfftabError } from '../shared/errors';
-import type { NewNotification, NotificationTarget } from '../shared/notification';
-import type { AppCatalogue } from './app-catalogue';
+import type { NewNotification, Notification, NotificationTarget } from '../shared/notification';
+import type { AppCatalogue, UsableApp } from './app-catalogue';
 import type { NotificationStore } from './notification-store';
 import type { Popup } from './popup';
 
@@ -10,7 +10,9 @@ const LINK_PROTOCOLS = new Set(['http:', 'https:']);
 
 interface NotifierDeps {
   readonly catalogue: Pick<AppCatalogue, 'find' | 'list'>;
-  readonly notifications: Pick<NotificationStore, 'add' | 'markRead'>;
+  readonly notifications: Pick<NotificationStore, 'add' | 'getAll' | 'markRead'>;
+  /** Notifications are still saved, but don't pop up. */
+  readonly isDoNotDisturb: () => boolean;
   readonly showPopup: (popup: Popup) => void;
   /** Opens one of Offtab's pages, such as `/apps/hello`. */
   readonly openPage: (path: string) => void;
@@ -20,6 +22,8 @@ interface NotifierDeps {
 export interface Notifier {
   /** Saves a notification from an app that's on, and shows it on the desktop. */
   readonly send: (notification: NewNotification) => void;
+  /** Marks a notification read, then opens its link or page. */
+  readonly open: (id: string) => void;
 }
 
 const checkTarget = (target: NotificationTarget | null): void => {
@@ -31,22 +35,23 @@ const checkTarget = (target: NotificationTarget | null): void => {
   throw new OfftabError('INVALID_LINK', "A notification's link must be http or https.");
 };
 
+const iconPathOf = (app: UsableApp | undefined): string | undefined => {
+  const iconPath = app?.manifest.iconPath;
+  return app && iconPath !== undefined ? join(app.path, iconPath) : undefined;
+};
+
 export const createNotifier = ({
   catalogue,
   notifications,
+  isDoNotDisturb,
   showPopup,
   openPage,
   openLink,
 }: NotifierDeps): Notifier => {
-  const open = (app: string, target: NotificationTarget | null): void => {
+  const open = ({ id, app, target }: Notification): void => {
+    notifications.markRead([id]);
     if (target?.kind === 'link') openLink(target.url);
     else openPage(appPagePath(app, target?.route));
-  };
-
-  const findIcon = (name: string): string | undefined => {
-    const app = catalogue.find(name);
-    const iconPath = app?.manifest.iconPath;
-    return app && iconPath !== undefined ? join(app.path, iconPath) : undefined;
   };
 
   return {
@@ -56,16 +61,20 @@ export const createNotifier = ({
       if (!app) throw new OfftabError('APP_UNAVAILABLE', "That app isn't on.");
       checkTarget(target);
 
-      const { id } = notifications.add(notification);
+      const added = notifications.add(notification);
+      if (isDoNotDisturb()) return;
       showPopup({
         title: `${app.displayName}: ${title}`,
         body,
-        iconPath: findIcon(name),
+        iconPath: iconPathOf(catalogue.find(name)),
         onClick: () => {
-          notifications.markRead([id]);
-          open(name, target);
+          open(added);
         },
       });
+    },
+    open: (id) => {
+      const notification = notifications.getAll().find((each) => each.id === id);
+      if (notification) open(notification);
     },
   };
 };

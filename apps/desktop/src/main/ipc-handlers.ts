@@ -8,11 +8,14 @@ import type { AppsDirectory } from './apps-directory';
 import { handleAppsDirectory } from './apps-directory-handlers';
 import { IpcDispatcher } from './ipc-dispatcher';
 import type { Logger } from './logger';
+import { handleNotifications } from './notification-handlers';
+import type { NotificationStore } from './notification-store';
 import type { Notifier } from './notifier';
 
 interface HandlerDeps {
   readonly apps: Apps;
   readonly appsDirectory: AppsDirectory;
+  readonly notifications: NotificationStore;
   readonly notifier: Notifier;
   readonly store: AppStateStore;
   readonly window: BrowserWindow;
@@ -37,6 +40,7 @@ const handleWindow = (dispatcher: IpcDispatcher, window: BrowserWindow): void =>
 export const createDispatcher = ({
   apps,
   appsDirectory,
+  notifications,
   notifier,
   store,
   window,
@@ -56,16 +60,17 @@ export const createDispatcher = ({
   handleApps(dispatcher, apps);
   handleAppsDirectory(dispatcher, appsDirectory, window);
   handleWindow(dispatcher, window);
+  handleNotifications(dispatcher, notifications, notifier);
 
-  dispatcher.handle('notifications.send', (notification) => {
-    notifier.send(notification);
-  });
   dispatcher.handle('ui.getState', () => {
-    const { sidebarCollapsed, theme } = store.get();
-    return { sidebarCollapsed, theme };
+    const { sidebarCollapsed, theme, isDoNotDisturb } = store.get();
+    return { sidebarCollapsed, theme, isDoNotDisturb };
   });
   dispatcher.handle('ui.setSidebarCollapsed', ({ collapsed }) => {
     store.update({ sidebarCollapsed: collapsed });
+  });
+  dispatcher.handle('ui.setDoNotDisturb', ({ isOn }) => {
+    store.update({ isDoNotDisturb: isOn });
   });
   dispatcher.handle('ui.setTheme', ({ theme }) => {
     store.update({ theme });

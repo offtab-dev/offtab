@@ -1,4 +1,5 @@
-import { Bell, LayoutGrid, Settings } from 'lucide-react';
+import { LayoutGrid, Settings } from 'lucide-react';
+import { NotificationsButton } from '../notifications/notifications-button';
 import { NavItem } from './nav-item';
 import { SearchButton } from './search-button';
 import { SidebarApps } from './sidebar-apps';
@@ -34,12 +35,7 @@ export const Sidebar = ({ platform }: SidebarProps) => {
       />
 
       <div className="mt-auto flex flex-col gap-1">
-        <NavItem
-          to="/notifications"
-          label="Notifications"
-          icon={<Bell size={ICON_SIZE} aria-hidden="true" />}
-          isCollapsed={isCollapsed}
-        />
+        <NotificationsButton isCollapsed={isCollapsed} />
         <NavItem
           to="/settings"
           label="Settings"

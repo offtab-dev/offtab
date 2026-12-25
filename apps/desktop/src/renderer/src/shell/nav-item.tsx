@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { NavLink } from 'react-router';
 
 interface NavItemProps {
@@ -10,17 +10,15 @@ interface NavItemProps {
   readonly badge?: ReactNode;
 }
 
-export const NavItem = ({ to, label, icon, isCollapsed, badge }: NavItemProps) => (
-  <NavLink
-    to={to}
-    end
-    title={isCollapsed ? label : undefined}
-    className={({ isActive }) =>
-      `relative flex h-row shrink-0 items-center gap-2.5 rounded-md transition-colors hover:bg-hover hover:text-text ${
-        isCollapsed ? 'justify-center' : 'px-2.5'
-      } ${isActive ? 'bg-hover font-medium text-text' : 'text-muted'}`
-    }
-  >
+type NavItemContentProps = Omit<NavItemProps, 'to'>;
+
+const navItemClass = (isActive: boolean, isCollapsed: boolean): string =>
+  `relative flex h-row shrink-0 items-center gap-2.5 rounded-md transition-colors hover:bg-hover hover:text-text ${
+    isCollapsed ? 'justify-center' : 'px-2.5'
+  } ${isActive ? 'bg-hover font-medium text-text' : 'text-muted'}`;
+
+const NavItemContent = ({ label, icon, isCollapsed, badge }: NavItemContentProps) => (
+  <>
     {icon === undefined ? (
       <span className="w-4 shrink-0" />
     ) : (
@@ -28,5 +26,39 @@ export const NavItem = ({ to, label, icon, isCollapsed, badge }: NavItemProps) =
     )}
     <span className={isCollapsed ? 'sr-only' : 'truncate'}>{label}</span>
     {badge}
+  </>
+);
+
+export const NavItem = ({ to, ...content }: NavItemProps) => (
+  <NavLink
+    to={to}
+    end
+    title={content.isCollapsed ? content.label : undefined}
+    className={({ isActive }) => navItemClass(isActive, content.isCollapsed)}
+  >
+    <NavItemContent {...content} />
   </NavLink>
+);
+
+type NavButtonProps = NavItemContentProps & {
+  readonly isActive: boolean;
+} & ComponentProps<'button'>;
+
+/** Looks like a `NavItem`, but opens something instead of going to a page. */
+export const NavButton = ({
+  label,
+  icon,
+  isCollapsed,
+  badge,
+  isActive,
+  ...props
+}: NavButtonProps) => (
+  <button
+    type="button"
+    title={isCollapsed ? label : undefined}
+    className={navItemClass(isActive, isCollapsed)}
+    {...props}
+  >
+    <NavItemContent label={label} icon={icon} isCollapsed={isCollapsed} badge={badge} />
+  </button>
 );

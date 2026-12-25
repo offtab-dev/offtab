@@ -16,6 +16,9 @@ export interface NotificationStore {
   readonly getAll: () => readonly Notification[];
   readonly add: (notification: NewNotification) => Notification;
   readonly markRead: (ids: readonly string[]) => void;
+  readonly remove: (ids: readonly string[]) => void;
+  /** Goes up with each change, so the UI can tell when to fetch the list again. */
+  readonly getRevision: () => number;
 }
 
 /** Drops notifications that are too old, then the oldest ones over the limit. */
@@ -33,10 +36,12 @@ export const loadNotifications = async (
 ): Promise<NotificationStore> => {
   const saved = await readJsonFile(file, z.array(notificationSchema), []);
   let notifications = pruneNotifications(saved, Date.now());
+  let revision = 0;
 
   const save = (updated: readonly Notification[]): void => {
     writeJsonFileSync(file, updated);
     notifications = updated;
+    revision += 1;
   };
 
   return {
@@ -51,5 +56,10 @@ export const loadNotifications = async (
       const read = new Set(ids);
       save(notifications.map((each) => (read.has(each.id) ? { ...each, isRead: true } : each)));
     },
+    remove: (ids) => {
+      const removed = new Set(ids);
+      save(notifications.filter(({ id }) => !removed.has(id)));
+    },
+    getRevision: () => revision,
   };
 };

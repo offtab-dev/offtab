@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { expect, it, vi } from 'vitest';
-import type { NotificationTarget } from '../shared/notification';
+import type { NewNotification, Notification, NotificationTarget } from '../shared/notification';
 import type { AppSummary } from '../shared/app-summary';
 import type { UsableApp } from './app-catalogue';
 import { createNotifier } from './notifier';
@@ -8,26 +8,33 @@ import type { Popup } from './popup';
 
 const GOAL = { app: 'matchday', title: 'Goal', body: '1-0' };
 
-const setUp = (isEnabled = true) => {
+const setUp = ({ isEnabled = true, isDoNotDisturb = false } = {}) => {
   const summary = { name: 'matchday', displayName: 'Matchday', isEnabled } as AppSummary;
   const usable = { path: '/apps/matchday', manifest: { iconPath: 'icon.png' } } as UsableApp;
   const popups: Popup[] = [];
+  let saved: Notification | undefined;
   const deps = {
     catalogue: { list: () => [summary], find: () => usable },
     notifications: {
-      add: vi.fn(() => ({ ...GOAL, target: null, id: 'one', createdAt: 0, isRead: false })),
+      add: vi.fn((notification: NewNotification) => {
+        saved = { ...notification, id: 'one', createdAt: 0, isRead: false };
+        return saved;
+      }),
+      getAll: () => (saved ? [saved] : []),
       markRead: vi.fn(),
     },
+    isDoNotDisturb: () => isDoNotDisturb,
     showPopup: (popup: Popup) => {
       popups.push(popup);
     },
     openPage: vi.fn(),
     openLink: vi.fn(),
   };
+  const notifier = createNotifier(deps);
   const send = (target: NotificationTarget | null): void => {
-    createNotifier(deps).send({ ...GOAL, target });
+    notifier.send({ ...GOAL, target });
   };
-  return { ...deps, popups, send };
+  return { ...deps, popups, send, open: notifier.open };
 };
 
 it("saves the notification and shows the app's name and icon", () => {
@@ -52,6 +59,17 @@ it.each([
   expect(notifications.markRead).toHaveBeenCalledWith(['one']);
   expect(openPage).toHaveBeenCalledWith(path);
   expect(openLink).not.toHaveBeenCalled();
+});
+
+it('saves notifications without a pop-up while on do not disturb', () => {
+  const { notifications, open, openPage, popups, send } = setUp({ isDoNotDisturb: true });
+  send({ kind: 'route', route: '/scores' });
+  expect(notifications.add).toHaveBeenCalled();
+  expect(popups).toEqual([]);
+
+  open('one');
+  expect(notifications.markRead).toHaveBeenCalledWith(['one']);
+  expect(openPage).toHaveBeenCalledWith('/apps/matchday/scores');
 });
 
 it('opens a link outside Offtab', () => {
@@ -82,7 +100,7 @@ it("refuses a route that doesn't start with /", () => {
 });
 
 it("refuses an app that isn't on", () => {
-  const { notifications, send } = setUp(false);
+  const { notifications, send } = setUp({ isEnabled: false });
   expect(() => {
     send(null);
   }).toThrow("isn't on");

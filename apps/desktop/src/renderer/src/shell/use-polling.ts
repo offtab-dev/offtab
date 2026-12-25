@@ -1,12 +1,9 @@
 import { useEffect } from 'react';
-import { useAppsStore } from './apps-store';
 
 const REFRESH_INTERVAL_MS = 1000;
 
-/** Keeps the list of apps up to date. The shell's loader fetches it first. */
-export const useAppsRefresh = (): void => {
-  const refresh = useAppsStore((state) => state.refresh);
-
+/** Keeps a store up to date. The shell's loader fetches it first. */
+export const usePolling = (refresh: () => Promise<void>): void => {
   useEffect(() => {
     const timer = setInterval(() => void refresh(), REFRESH_INTERVAL_MS);
     return () => {

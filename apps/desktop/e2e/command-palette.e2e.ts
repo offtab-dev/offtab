@@ -54,7 +54,7 @@ test('arrow keys move through the commands', async ({ window }) => {
   await window.keyboard.press('ArrowDown');
   await expect(selected).toHaveText('Notifications');
   await window.keyboard.press('Enter');
-  await expect(window.getByRole('heading', { level: 1 })).toHaveText('Notifications');
+  await expect(window.getByRole('dialog', { name: 'Notifications' })).toBeVisible();
 });
 
 test('a search with no match says so', async ({ window }) => {

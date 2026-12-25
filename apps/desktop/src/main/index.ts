@@ -7,6 +7,7 @@ import { deleteAppData } from './app-data';
 import type { Apps } from './app-handlers';
 import { AppLifecycle } from './app-lifecycle';
 import { createAppStateStore, loadAppState } from './app-state';
+import type { AppStateStore } from './app-state';
 import { loadAppsDirectory } from './apps-directory';
 import type { AppsDirectory } from './apps-directory';
 import { devCsp } from './content-security-policy';
@@ -87,6 +88,7 @@ const startApps = async (appsDirectory: AppsDirectory): Promise<Apps> => {
 const startNotifier = (
   { catalogue }: Apps,
   notifications: NotificationStore,
+  store: AppStateStore,
   window: BrowserWindow,
 ): Notifier => {
   const notificationsLogger = createLogger('notifications');
@@ -100,6 +102,7 @@ const startNotifier = (
   return createNotifier({
     catalogue,
     notifications,
+    isDoNotDisturb: () => store.get().isDoNotDisturb,
     showPopup: (popup) => {
       showPopup(popup, notificationsLogger);
     },
@@ -153,10 +156,11 @@ const start = async (): Promise<void> => {
   });
   // Same tick as loadURL, so this runs before the page can make a call.
   const ipcLogger = createLogger('ipc');
-  const notifier = startNotifier(apps, notifications, window);
+  const notifier = startNotifier(apps, notifications, store, window);
   const dispatcher = createDispatcher({
     apps,
     appsDirectory,
+    notifications,
     notifier,
     store,
     window,

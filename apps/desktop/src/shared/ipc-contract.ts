@@ -1,8 +1,10 @@
 import { z } from 'zod';
 import { appApprovalSchema } from './app-approval';
 import { appSummarySchema } from './app-summary';
-import { newNotificationSchema } from './notification';
+import { newNotificationSchema, notificationSchema } from './notification';
 import { THEMES } from './theme';
+
+const idsSchema = z.object({ ids: z.array(z.string()) });
 
 /** Every IPC channel the renderer can call, with its request and response schemas. */
 export const ipcContract = {
@@ -19,7 +21,11 @@ export const ipcContract = {
   },
   'ui.getState': {
     request: z.undefined(),
-    response: z.object({ sidebarCollapsed: z.boolean(), theme: z.enum(THEMES) }),
+    response: z.object({
+      sidebarCollapsed: z.boolean(),
+      theme: z.enum(THEMES),
+      isDoNotDisturb: z.boolean(),
+    }),
   },
   'ui.setSidebarCollapsed': {
     request: z.object({ collapsed: z.boolean() }),
@@ -70,6 +76,19 @@ export const ipcContract = {
     response: z.undefined(),
   },
   'notifications.send': { request: newNotificationSchema, response: z.undefined() },
+  'notifications.list': {
+    /** `knownRevision` is the last one the caller saw. */
+    request: z.object({ knownRevision: z.number().nullable() }),
+    /** Oldest first. `null` when nothing has changed. */
+    response: z.object({
+      revision: z.number(),
+      notifications: z.array(notificationSchema).nullable(),
+    }),
+  },
+  'notifications.open': { request: z.object({ id: z.string() }), response: z.undefined() },
+  'notifications.markRead': { request: idsSchema, response: z.undefined() },
+  'notifications.remove': { request: idsSchema, response: z.undefined() },
+  'ui.setDoNotDisturb': { request: z.object({ isOn: z.boolean() }), response: z.undefined() },
   'ui.setTheme': { request: z.object({ theme: z.enum(THEMES) }), response: z.undefined() },
 } as const;
 

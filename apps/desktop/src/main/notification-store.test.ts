@@ -42,6 +42,17 @@ it('remembers notifications, and which are read, after a restart', async () => {
   ]);
 });
 
+it('removes notifications, and says when something changed', async () => {
+  const store = await loadNotifications(file);
+  const first = store.add(GOAL);
+  const second = store.add(GOAL);
+  const revision = store.getRevision();
+  store.remove([first.id]);
+  expect(store.getAll()).toEqual([second]);
+  expect(store.getRevision()).toBeGreaterThan(revision);
+  expect((await loadNotifications(file)).getAll()).toEqual([second]);
+});
+
 it('keeps notifications for 30 days', () => {
   const kept = sentAt(NOW - 30 * DAY_MS);
   expect(pruneNotifications([sentAt(kept.createdAt - 1), kept], NOW)).toEqual([kept]);
