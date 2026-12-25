@@ -1,0 +1,19 @@
+/*
+ * Tailwind 4 for an app's pages, with Offtab's theme. Import this instead of `tailwindcss`.
+ * Tailwind's reset is left out, because Offtab's page already has it.
+ */
+
+@layer theme, base, components, utilities;
+
+@import 'tailwindcss/theme' layer(theme);
+@import './tailwind-theme.css';
+
+@layer utilities {
+  /*
+   * Reaches the app's page, and menus or dialogs it adds to the body.
+   * Stops at #root, so an app never changes Offtab's sidebar or title bar.
+   */
+  @scope (body, [data-offtab-app]) to (#root) {
+    @tailwind utilities;
+  }
+}

@@ -13,6 +13,7 @@ Offtab is in early development. There's no installer yet, but you can run it fro
 - [`app.json` reference](docs/app-json.md)
 - [Use React](docs/react.md)
 - [App SDK reference](docs/app-sdk.md)
+- [Style your app](docs/styling.md)
 
 ## Develop
 

@@ -1,5 +1,5 @@
+import { Button } from '@offtab/app-sdk';
 import { useState } from 'react';
-import { Button } from '../components/ui/button';
 import { messageOf } from '../ipc-error';
 import { AppDialogFrame } from './app-dialog';
 import { useAppsStore } from './apps-store';

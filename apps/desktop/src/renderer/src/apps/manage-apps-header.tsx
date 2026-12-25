@@ -1,5 +1,5 @@
+import { Button, PageHeader } from '@offtab/app-sdk';
 import { Folder, RotateCw } from 'lucide-react';
-import { Button } from '../components/ui/button';
 import { useAppsStore } from './apps-store';
 
 const ICON_SIZE = 14;
@@ -20,18 +20,19 @@ export const ManageAppsHeader = ({ path }: { readonly path: string }) => {
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <div className="min-w-55 flex-1">
-        <h1 className="m-0 text-lg font-semibold">Manage apps</h1>
-        <p className="m-0 text-xs text-muted">
-          Your apps are in <span className="font-mono text-text">{path}</span>
-        </p>
-      </div>
-      <OpenAppsFolderButton />
-      <Button onClick={() => void rescan()}>
-        <RotateCw size={ICON_SIZE} aria-hidden="true" />
-        Rescan
-      </Button>
-    </div>
+    <PageHeader
+      title="Manage apps"
+      actions={
+        <>
+          <OpenAppsFolderButton />
+          <Button onClick={() => void rescan()}>
+            <RotateCw size={ICON_SIZE} aria-hidden="true" />
+            Rescan
+          </Button>
+        </>
+      }
+    >
+      Your apps are in <span className="font-mono text-text">{path}</span>
+    </PageHeader>
   );
 };

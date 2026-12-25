@@ -1,6 +1,6 @@
+import { Button } from '@offtab/app-sdk';
 import { Component } from 'react';
 import type { ReactNode } from 'react';
-import { Button } from '../components/ui/button';
 
 /** What React's hooks throw when the app's React isn't the copy that renders it. */
 const TWO_REACTS = /Invalid hook call|of null \(reading 'use/;

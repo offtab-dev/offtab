@@ -6,10 +6,12 @@ const VARIANTS = {
   danger: 'border border-line bg-panel font-medium text-danger hover:bg-hover',
 } as const;
 
-interface ButtonProps extends ComponentProps<'button'> {
+export interface ButtonProps extends ComponentProps<'button'> {
+  /** `secondary` if left out. Use one `primary` button per page. */
   readonly variant?: keyof typeof VARIANTS;
 }
 
+/** Takes everything a `<button>` does. Doesn't submit a form unless its `type` is `submit`. */
 export const Button = ({ variant = 'secondary', className = '', ...props }: ButtonProps) => (
   <button
     type="button"

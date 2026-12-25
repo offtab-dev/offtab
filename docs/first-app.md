@@ -92,4 +92,5 @@ macOS) to reload Offtab's window.
 
 - [Use React](react.md) for bigger pages.
 - Use the theme, open other pages and show a badge with the [SDK](app-sdk.md).
+- [Style your app](styling.md) to match Offtab.
 - Keep your code somewhere else and put a symlink to it in the apps folder.

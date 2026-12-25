@@ -1,0 +1,40 @@
+/*
+ * Offtab's theme for Tailwind 4: `text-muted`, `bg-panel`, `rounded-md` and so on.
+ * Offtab's own styles use this file too, so apps always match.
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Only theme colours exist, so nothing uses a palette colour that ignores the theme by mistake. */
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-bg: var(--offtab-color-bg);
+  --color-sidebar: var(--offtab-color-sidebar);
+  --color-panel: var(--offtab-color-panel);
+  --color-hover: var(--offtab-color-hover);
+  --color-line: var(--offtab-color-line);
+  --color-text: var(--offtab-color-text);
+  --color-muted: var(--offtab-color-muted);
+  --color-accent: var(--offtab-color-accent);
+  --color-accent-text: var(--offtab-color-accent-text);
+  --color-accent-bg: var(--offtab-color-accent-bg);
+  --color-on-accent: var(--offtab-color-on-accent);
+  --color-knob: var(--offtab-color-knob);
+  --color-ok: var(--offtab-color-ok);
+  --color-danger: var(--offtab-color-danger);
+  --color-warn: var(--offtab-color-warn);
+  --color-shade: var(--offtab-color-shade);
+
+  --font-sans: var(--offtab-font-sans);
+  --font-mono: var(--offtab-font-mono);
+
+  --spacing: var(--offtab-spacing);
+  --spacing-row: var(--offtab-row-height);
+  --radius-sm: var(--offtab-radius-sm);
+  --radius-md: var(--offtab-radius-md);
+  --radius-lg: var(--offtab-radius-lg);
+
+  --default-transition-duration: var(--offtab-duration);
+}

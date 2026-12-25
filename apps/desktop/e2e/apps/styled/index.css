@@ -1,0 +1,6 @@
+@import '@offtab/app-sdk/tailwind.css';
+
+/* The app's own corners. Offtab's must stay as they are. */
+@theme {
+  --radius-md: 13px;
+}

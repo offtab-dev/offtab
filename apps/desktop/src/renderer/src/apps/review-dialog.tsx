@@ -1,7 +1,7 @@
+import { Button } from '@offtab/app-sdk';
 import type { AppApproval } from '../../../shared/app-approval';
 import type { AppSummary } from '../../../shared/app-summary';
 import { HOOK_NAMES } from '../../../shared/hook-names';
-import { Button } from '../components/ui/button';
 import { AppDialogFrame } from './app-dialog';
 import { describePermissions } from './describe-permissions';
 import { useReview } from './use-review';

@@ -71,8 +71,8 @@ reason: function and file length, complexity, magic numbers and short names.
 - Keep state local with `useState`. Shared UI state, such as the theme, sidebar and palette, lives
   in [Zustand](https://zustand.docs.pmnd.rs/) stores (`*-store.ts`). Components read only the
   parts they need: `useSidebarStore((state) => state.isCollapsed)`.
-- Build the UI from the components in `components/ui`, styled with Tailwind and the theme tokens.
-  Don't hard-code colours.
+- Build the UI from the components in `@offtab/app-sdk`, which apps use too. Ones that only Offtab
+  needs are in `components/ui`. Style with Tailwind and the theme tokens. Don't hard-code colours.
 - Every control has a label and works from the keyboard. ESLint runs `jsx-a11y`.
 
 ## IPC

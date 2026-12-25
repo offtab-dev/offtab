@@ -1,17 +1,19 @@
-interface SwitchProps {
+export interface ToggleProps {
+  /** Says what it turns on, for screen readers. It isn't shown. */
   readonly label: string;
   readonly isOn: boolean;
-  readonly isDisabled: boolean;
   readonly onChange: (isOn: boolean) => void;
+  readonly disabled?: boolean;
 }
 
-export const Switch = ({ label, isOn, isDisabled, onChange }: SwitchProps) => (
+/** An on/off switch. */
+export const Toggle = ({ label, isOn, onChange, disabled = false }: ToggleProps) => (
   <button
     type="button"
     role="switch"
     aria-checked={isOn}
     aria-label={label}
-    disabled={isDisabled}
+    disabled={disabled}
     onClick={() => {
       onChange(!isOn);
     }}

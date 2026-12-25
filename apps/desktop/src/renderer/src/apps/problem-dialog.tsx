@@ -1,5 +1,5 @@
+import { Button } from '@offtab/app-sdk';
 import type { AppSummary } from '../../../shared/app-summary';
-import { Button } from '../components/ui/button';
 import { AppDialogFrame } from './app-dialog';
 
 interface ProblemDialogProps {

@@ -3,9 +3,16 @@
 `@offtab/app-sdk` connects a page to Offtab. Offtab provides it when your app runs, like
 [React](react.md#leave-react-out-of-your-bundle), so mark it as external in your build.
 
-It isn't on npm yet. You can import it, but your editor won't know its types.
+## Install it
 
-## What you can use
+You only need the package for its types and its [Tailwind theme](styling.md#use-tailwind). It isn't on
+npm yet, so install it from a copy of Offtab's source, after `pnpm install` there:
+
+```sh
+npm install --save-dev ../offtab/packages/app-sdk
+```
+
+## Hooks and functions
 
 | In React             | In `mount(element, context)`      | What it does                                               |
 | -------------------- | --------------------------------- | ---------------------------------------------------------- |
@@ -69,7 +76,54 @@ export const mount = (element, context) => {
 };
 ```
 
+## Components
+
+These React components look like Offtab and follow its theme:
+
+| Component    | What it's for                         | Props                                                                                 |
+| ------------ | ------------------------------------- | ------------------------------------------------------------------------------------- |
+| `PageHeader` | The title at the top of a page        | `title`, `children` (a short line), `actions` (buttons)                               |
+| `Card`       | A bordered panel                      | Any `<div>` prop                                                                      |
+| `Button`     | A button                              | `variant`: `"primary"`, `"secondary"` (default) or `"danger"`; any `<button>` prop    |
+| `Input`      | A text field                          | Any `<input>` prop                                                                    |
+| `Toggle`     | An on/off switch                      | `label`, `isOn`, `onChange(isOn)`, `disabled`                                         |
+| `Badge`      | A word or two about something's state | `tone`: `"neutral"` (default), `"accent"`, `"ok"`, `"warn"` or `"danger"`; `children` |
+| `EmptyState` | A list or page with nothing to show   | `title`, `children` (what to do next), `actions` (buttons)                            |
+
+```jsx
+import { Button, Card, Input, PageHeader, Toggle } from '@offtab/app-sdk';
+import { useState } from 'react';
+
+const Reminders = () => {
+  const [isOn, setIsOn] = useState(true);
+
+  return (
+    <div style={{ padding: '24px 28px' }}>
+      <PageHeader title="Reminders" actions={<Button variant="primary">Add</Button>} />
+      <Card style={{ marginTop: 20 }}>
+        <label>
+          Remind me about <Input placeholder="Bins" />
+        </label>
+        <Toggle label="Reminders" isOn={isOn} onChange={setIsOn} />
+      </Card>
+    </div>
+  );
+};
+
+export default Reminders;
+```
+
+- `Toggle` doesn't show its `label`; screen readers read it out. Give an `Input` a `<label>` or an
+  `aria-label`.
+- The components need Offtab's copy of React, like the hooks.
+- For the rest of your page, see [Style your app](styling.md).
+
 ## SDK level
 
-`SDK_LEVEL` is a number that goes up when Offtab adds something. It's 1 now. Check it before you use
+`SDK_LEVEL` is a number that goes up when Offtab adds something. It's 2 now. Check it before you use
 something newer.
+
+| Level | What it added                  |
+| ----- | ------------------------------ |
+| 1     | The hooks and `OfftabProvider` |
+| 2     | The components                 |

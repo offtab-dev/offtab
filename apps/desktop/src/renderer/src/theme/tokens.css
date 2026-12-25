@@ -1,7 +1,7 @@
 /*
  * Offtab's theme tokens. The one source for colours, fonts, sizes and motion.
  * Light values are the base; `.dark` on <html> switches to dark, which is the default.
- * Feature 03 publishes these to apps.
+ * Apps use these too, so don't rename or remove one. `docs/styling.md` lists them.
  */
 
 :root {

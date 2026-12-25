@@ -14,7 +14,7 @@ interface PageProps {
 
 type Loaded = { readonly entry: AppEntry } | { readonly error: unknown };
 
-const LoadedPage = ({ app, page }: PageProps) => {
+const PageContent = ({ app, page }: PageProps) => {
   const context = usePageContext(app);
   const [loaded, setLoaded] = useState<Loaded>();
   const { script, mountFunction } = page;
@@ -58,6 +58,9 @@ export const MountedPage = ({ app, page }: PageProps) => (
       forgetScript(page.script);
     }}
   >
-    <LoadedPage app={app} page={page} />
+    {/* The SDK's tailwind.css looks for this attribute, to keep an app's classes to its page. */}
+    <div data-offtab-app={app.name} className="h-full">
+      <PageContent app={app} page={page} />
+    </div>
   </AppErrorBoundary>
 );

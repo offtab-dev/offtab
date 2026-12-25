@@ -1,5 +1,5 @@
+import { Toggle } from '@offtab/app-sdk';
 import type { AppSummary } from '../../../shared/app-summary';
-import { Switch } from '../components/ui/switch';
 import { AppGlyph } from './app-glyph';
 
 const ICON_SIZE = 18;
@@ -41,10 +41,10 @@ export const AppTile = ({ app, isBusy, onSwitch, onShowProblems }: AppTileProps)
           {app.location}
         </p>
       </div>
-      <Switch
+      <Toggle
         label={`Enable ${app.displayName}`}
         isOn={app.isEnabled}
-        isDisabled={hasProblems || isBusy}
+        disabled={hasProblems || isBusy}
         onChange={onSwitch}
       />
     </li>
