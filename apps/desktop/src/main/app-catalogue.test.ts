@@ -73,14 +73,18 @@ it('shows the saved state of apps that were approved', async () => {
   expect(await statesByFolder()).toEqual({ one: 'enabled', two: 'disabled' });
 });
 
-it("gives each page's own script, or the app's", async () => {
+it("gives each page's own script, or the app's, and the app's styles", async () => {
   const pages = [
     { route: '/', label: 'Home' },
     { route: '/more', label: 'More', entryPoint: './ui/more pages.js', mountFunction: 'show' },
   ];
-  const ui = { entry: 'ui/index.js', pages };
+  const ui = { entry: 'ui/index.js', pages, isolation: 'shadow', styles: ['ui/a b.css'] };
   await addApp('one', manifestOf('one', { ui }));
   await catalogue.refresh();
+  expect(catalogue.list()[0]).toMatchObject({
+    isIsolated: true,
+    styles: ['offtab://apps/one/ui/a%20b.css'],
+  });
   expect(catalogue.list()[0]?.pages).toEqual([
     { route: '/', label: 'Home', script: 'offtab://apps/one/ui/index.js', mountFunction: null },
     {

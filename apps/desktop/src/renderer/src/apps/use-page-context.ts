@@ -7,7 +7,7 @@ import { appPagePath } from './app-page-path';
 import { useNavBadgeStore } from './nav-badge-store';
 
 /** What an app's page can use. It stays the same object, or the page would mount again. */
-export const usePageContext = (app: AppSummary): AppContext => {
+export const usePageContext = (app: AppSummary, portalContainer: HTMLElement): AppContext => {
   const navigate = useNavigate();
   const { displayName } = app;
   const name = app.name ?? '';
@@ -25,7 +25,8 @@ export const usePageContext = (app: AppSummary): AppContext => {
       setNavBadge: (count) => {
         useNavBadgeStore.getState().setBadge(name, count);
       },
+      portalContainer,
     }),
-    [name, displayName, version, navigate],
+    [name, displayName, version, navigate, portalContainer],
   );
 };

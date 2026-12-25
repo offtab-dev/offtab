@@ -2,8 +2,9 @@ import { OfftabProvider } from '@offtab/app-sdk';
 import { useEffect, useState } from 'react';
 import type { AppPageSummary, AppSummary } from '../../../shared/app-summary';
 import { AppErrorBoundary } from './app-error-boundary';
-import { loadEntry } from './app-entry';
+import { loadEntry, withRevision } from './app-entry';
 import type { AppEntry } from './app-entry';
+import { IsolatedPage } from './isolated-page';
 import { MountHost } from './mount-host';
 import { usePageContext } from './use-page-context';
 import { useUiRevision } from './use-ui-revision';
@@ -15,12 +16,27 @@ interface PageProps {
 
 type Loaded = { readonly entry: AppEntry } | { readonly error: unknown };
 
+interface EntryViewProps {
+  readonly app: AppSummary;
+  readonly entry: AppEntry;
+  readonly portalContainer: HTMLElement;
+}
+
+const EntryView = ({ app, entry, portalContainer }: EntryViewProps) => {
+  const context = usePageContext(app, portalContainer);
+  if (entry.kind === 'mount') return <MountHost mount={entry.mount} context={context} />;
+  return (
+    <OfftabProvider context={context}>
+      <entry.Component />
+    </OfftabProvider>
+  );
+};
+
 interface PageContentProps extends PageProps {
   readonly revision: string;
 }
 
 const PageContent = ({ app, page, revision }: PageContentProps) => {
-  const context = usePageContext(app);
   const [loaded, setLoaded] = useState<Loaded>();
   const { script, mountFunction } = page;
 
@@ -45,11 +61,13 @@ const PageContent = ({ app, page, revision }: PageContentProps) => {
   if ('error' in loaded) throw loaded.error;
 
   const { entry } = loaded;
-  if (entry.kind === 'mount') return <MountHost mount={entry.mount} context={context} />;
+  if (!app.isIsolated) {
+    return <EntryView app={app} entry={entry} portalContainer={document.body} />;
+  }
   return (
-    <OfftabProvider context={context}>
-      <entry.Component />
-    </OfftabProvider>
+    <IsolatedPage styles={app.styles.map((url) => withRevision(url, revision))}>
+      {(portalContainer) => <EntryView app={app} entry={entry} portalContainer={portalContainer} />}
+    </IsolatedPage>
   );
 };
 

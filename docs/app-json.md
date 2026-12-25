@@ -9,7 +9,7 @@ New to this? Start with [Make your first app](first-app.md).
 
 Offtab checks every field below, but doesn't use all of them yet:
 
-- **Not used yet:** `backend`, `crons`, `ui.isolation`, `ui.styles`, `ui.pages[].settings`,
+- **Not used yet:** `backend`, `crons`, `ui.pages[].settings`,
   `setup.configSchema`, `minOfftabVersion`, `author`, `license`, `tags`, `iconPath`, `highlights`,
   and the screenshot and hero images.
 - **`permissions`** are shown when you turn an app on, but Offtab doesn't enforce them.

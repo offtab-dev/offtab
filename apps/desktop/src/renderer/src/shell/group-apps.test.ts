@@ -11,6 +11,8 @@ const appWith = (name: string, changes: Partial<AppSummary> = {}): AppSummary =>
   description: null,
   icon: null,
   pages: [],
+  isIsolated: false,
+  styles: [],
   sidebar: { section: 'Apps', order: 10 },
   state: 'enabled',
   isEnabled: true,

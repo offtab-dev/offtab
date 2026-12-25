@@ -1,0 +1,6 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-paper: rgb(255, 230, 128);
+  --font-note: 'Paper Mono', serif;
+}

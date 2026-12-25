@@ -218,6 +218,8 @@ describe('forget', () => {
     description: null,
     icon: null,
     pages: [],
+    isIsolated: false,
+    styles: [],
     sidebar: null,
     state,
     isEnabled: state === 'enabled',

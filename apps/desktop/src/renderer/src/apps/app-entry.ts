@@ -32,11 +32,11 @@ export const pickEntry = (module: AppModule, mountFunction: string | null): AppE
 };
 
 /**
- * Puts the revision in the script's folder: `/ui@{revision}/index.js`. A browser keeps the first
- * copy of each URL, and files the script loads by relative path get the new revision too.
+ * Puts the revision in a file's folder: `/ui@{revision}/index.js`. A browser keeps the first copy of
+ * each URL, and files that this one loads by relative path get the new revision too.
  */
-export const withRevision = (script: string, revision: string): string =>
-  script.replace(/^(offtab:\/\/apps\/[^/]+\/ui)\//, `$1@${revision}/`);
+export const withRevision = (url: string, revision: string): string =>
+  url.replace(/^(offtab:\/\/apps\/[^/]+\/ui)\//, `$1@${revision}/`);
 
 export const loadEntry = async (
   { script, mountFunction }: Pick<AppPageSummary, 'script' | 'mountFunction'>,

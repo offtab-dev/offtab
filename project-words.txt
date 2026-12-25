@@ -17,3 +17,4 @@ taskkill
 timezone
 unmaximize
 userns
+wght

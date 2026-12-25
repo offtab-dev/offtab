@@ -14,13 +14,15 @@ npm install --save-dev ../offtab/packages/app-sdk
 
 ## Hooks and functions
 
-| In React             | In `mount(element, context)`      | What it does                                               |
-| -------------------- | --------------------------------- | ---------------------------------------------------------- |
-| `useAppInfo()`       | `context.app`                     | The app's `name`, `displayName` and `version`              |
-| `useTheme()`         | `context.getTheme()`              | `"dark"` or `"light"`                                      |
-|                      | `context.onThemeChange(listener)` | Calls `listener(theme)`; returns a function that stops it  |
-| `useNavigate()`      | `context.navigate(route)`         | Opens another of your pages, such as `/settings`           |
-| `useNavBadge(count)` | `context.setNavBadge(count)`      | Shows a number beside your app in the sidebar; 0 clears it |
+| In React               | In `mount(element, context)`      | What it does                                                                               |
+| ---------------------- | --------------------------------- | ------------------------------------------------------------------------------------------ |
+| `useAppInfo()`         | `context.app`                     | The app's `name`, `displayName` and `version`                                              |
+| `useTheme()`           | `context.getTheme()`              | `"dark"` or `"light"`                                                                      |
+|                        | `context.onThemeChange(listener)` | Calls `listener(theme)`; returns a function that stops it                                  |
+| `useNavigate()`        | `context.navigate(route)`         | Opens another of your pages, such as `/settings`                                           |
+| `useNavBadge(count)`   | `context.setNavBadge(count)`      | Shows a number beside your app in the sidebar; 0 clears it                                 |
+| `usePortalContainer()` | `context.portalContainer`         | Where to put menus and dialogs in an [isolated app](styling.md#give-your-app-its-own-look) |
+| `loadFonts(fonts)`     | `loadFonts(fonts)`                | Loads [fonts](styling.md#fonts) from your app's files                                      |
 
 A badge stays after your page closes. It goes when your app is turned off or Offtab restarts.
 
@@ -120,10 +122,11 @@ export default Reminders;
 
 ## SDK level
 
-`SDK_LEVEL` is a number that goes up when Offtab adds something. It's 2 now. Check it before you use
+`SDK_LEVEL` is a number that goes up when Offtab adds something. It's 3 now. Check it before you use
 something newer.
 
-| Level | What it added                  |
-| ----- | ------------------------------ |
-| 1     | The hooks and `OfftabProvider` |
-| 2     | The components                 |
+| Level | What it added                                               |
+| ----- | ----------------------------------------------------------- |
+| 1     | The hooks and `OfftabProvider`                              |
+| 2     | The components                                              |
+| 3     | `portalContainer`, `usePortalContainer()` and `loadFonts()` |

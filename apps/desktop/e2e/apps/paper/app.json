@@ -1,0 +1,12 @@
+{
+  "name": "paper",
+  "version": "1.0.0",
+  "displayName": "Paper",
+  "description": "Has its own look.",
+  "ui": {
+    "entry": "ui/index.js",
+    "pages": [{ "route": "/", "label": "Paper" }],
+    "isolation": "shadow",
+    "styles": ["ui/index.css"]
+  }
+}

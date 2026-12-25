@@ -9,6 +9,8 @@ There are three ways to match the rest:
 
 All three follow the light and dark themes by themselves.
 
+Or [give your app its own look](#give-your-app-its-own-look), apart from Offtab's.
+
 ## Use Tailwind
 
 This builds on the [Vite setup for React](react.md#build-with-vite). Install Tailwind 4 and the
@@ -110,4 +112,85 @@ uses the last part of its name: `--offtab-color-muted` is `text-muted`.
 
 Offtab doesn't keep CSS you write yourself to your page. A rule for `button` changes Offtab's buttons
 too, and stays until Offtab's window reloads. Start your selectors with a class of your own, such as
-`.my-app button`.
+`.my-app button`, or isolate your app.
+
+## Give your app its own look
+
+An isolated app starts with no styles from Offtab, and its CSS can't change anything outside it. Turn
+it on in `app.json`, and list your stylesheets there:
+
+```json
+"ui": {
+  "entry": "ui/index.js",
+  "pages": [{ "route": "/", "label": "Notes" }],
+  "isolation": "shadow",
+  "styles": ["ui/index.css"]
+}
+```
+
+Offtab loads the stylesheets before it shows the page, so don't add a `<link>`. Your page fills the
+whole area under the title bar.
+
+Your page is in a [shadow root](https://developer.mozilla.org/docs/Web/API/Web_components/Using_shadow_DOM),
+which changes a few things:
+
+- **`html`, `body` and `:root`** match nothing. Use `:host` for the page itself.
+- **[CSS variables](#css-variables)** still work, if you want some of Offtab's colours.
+- **`document.querySelector`** doesn't find your elements. Search from the `element` that `mount()`
+  gets, or use a React ref.
+
+### Menus and dialogs
+
+Libraries often put these in the page's body, where your styles don't reach. Put them in the portal
+container instead. With Radix:
+
+```jsx
+<DropdownMenu.Portal container={usePortalContainer()}>
+```
+
+Without React, use `context.portalContainer`.
+
+### Fonts
+
+`@font-face` does nothing in an isolated app. Load fonts with the SDK, then use them in your CSS as
+usual:
+
+```js
+import { loadFonts } from '@offtab/app-sdk';
+
+await loadFonts([
+  {
+    family: 'My Notes Font',
+    src: new URL(/* @vite-ignore */ 'fonts/notes.woff2', import.meta.url).href,
+    weight: '400',
+  },
+]);
+```
+
+- `weight` and `style` are optional. For a variable font, give a range, such as `'100 900'`.
+- Other apps can see the font too, so give it a name of its own.
+- With Vite, put the file in `public/fonts/`. Vite copies it to `ui/fonts/`.
+
+### Tailwind in an isolated app
+
+Use Tailwind itself, with your own theme, not the SDK's `tailwind.css`:
+
+```css
+@import 'tailwindcss';
+@source not '../ui';
+
+@theme {
+  --color-paper: #ffe680;
+}
+```
+
+Every class works except `dark:`, which doesn't follow Offtab's theme. Use `useTheme()` or
+`context.getTheme()` instead.
+
+The SDK's components have no styles in an isolated app. To use them, add these lines after the first
+one. They also replace Tailwind's colours with Offtab's:
+
+```css
+@import '@offtab/app-sdk/tailwind-theme.css';
+@source '../node_modules/@offtab/app-sdk';
+```

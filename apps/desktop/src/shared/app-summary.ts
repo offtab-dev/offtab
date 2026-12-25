@@ -28,6 +28,10 @@ export const appSummarySchema = z.object({
   /** A Lucide icon name. */
   icon: z.string().nullable(),
   pages: z.array(appPageSchema),
+  /** Whether its pages are in a shadow root, apart from Offtab's styles. */
+  isIsolated: z.boolean(),
+  /** An isolated app's stylesheets, at `offtab://apps/{name}/ui/...`. */
+  styles: z.array(z.string()),
   /** Its place in the sidebar. `null` when it has no pages. */
   sidebar: z.object({ section: z.string(), order: z.number() }).nullable(),
   /** `missing` means Offtab knows the app, but its folder has gone. */

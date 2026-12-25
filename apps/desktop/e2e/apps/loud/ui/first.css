@@ -1,0 +1,8 @@
+* {
+  color: rgb(255, 0, 0);
+  letter-spacing: 3px;
+}
+
+:host {
+  background: var(--offtab-color-panel);
+}

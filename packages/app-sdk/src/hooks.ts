@@ -21,3 +21,6 @@ export const useNavBadge = (count: number): void => {
     setNavBadge(count);
   }, [setNavBadge, count]);
 };
+
+/** Where to put menus and dialogs, so an isolated app's styles reach them. */
+export const usePortalContainer = (): HTMLElement => useAppContext().portalContainer;

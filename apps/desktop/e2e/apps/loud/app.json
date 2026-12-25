@@ -1,0 +1,12 @@
+{
+  "name": "loud",
+  "version": "1.0.0",
+  "displayName": "Loud",
+  "description": "Its CSS matches everything.",
+  "ui": {
+    "entry": "ui/index.js",
+    "pages": [{ "route": "/", "label": "Loud" }],
+    "isolation": "shadow",
+    "styles": ["ui/first.css", "ui/second.css"]
+  }
+}

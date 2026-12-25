@@ -29,7 +29,7 @@ const savedStateOf = (app: InstalledApp | undefined): 'new' | 'enabled' | 'disab
   return app.isEnabled ? 'enabled' : 'disabled';
 };
 
-const scriptUrl = (name: string, path: string): string => {
+const uiFileUrl = (name: string, path: string): string => {
   const parts = path.replace(/^\.\//, '').split('/');
   return `${SCHEME}://${APPS_HOST}/${name}/${parts.map(encodeURIComponent).join('/')}`;
 };
@@ -39,7 +39,7 @@ const pagesOf = ({ name, ui }: Manifest): AppPageSummary[] =>
     route,
     label,
     // The manifest needs one or the other.
-    script: scriptUrl(name, entryPoint ?? ui?.entry ?? ''),
+    script: uiFileUrl(name, entryPoint ?? ui?.entry ?? ''),
     mountFunction: mountFunction ?? null,
   }));
 
@@ -52,6 +52,8 @@ const describe = (manifest: Manifest) => {
     description,
     icon: ui?.pages[0]?.icon ?? null,
     pages: pagesOf(manifest),
+    isIsolated: ui?.isolation === 'shadow',
+    styles: (ui?.styles ?? []).map((path) => uiFileUrl(name, path)),
     sidebar: ui ? { section: ui.sidebar.section, order: ui.sidebar.order } : null,
   };
 };
@@ -76,6 +78,8 @@ const summariseInvalid = (
     icon: null,
     sidebar: null,
     pages: [],
+    isIsolated: false,
+    styles: [],
   };
   return { ...broken, ...unknown, displayName: folder, isEnabled: false, isDevMode: false };
 };
@@ -111,6 +115,8 @@ const summariseMissing = (name: string, app: InstalledApp, location: string): Ap
   description: null,
   icon: null,
   pages: [],
+  isIsolated: false,
+  styles: [],
   sidebar: null,
   state: 'missing',
   isEnabled: false,

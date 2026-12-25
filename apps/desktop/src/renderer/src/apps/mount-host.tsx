@@ -10,7 +10,8 @@ const start = (
   onError: (error: unknown) => void,
 ): (() => void) => {
   const element = document.createElement('div');
-  element.className = 'h-full';
+  // Not a class: Offtab's classes don't reach an isolated app.
+  element.style.height = '100%';
   host.append(element);
 
   const run = async (): Promise<unknown> => {
@@ -55,5 +56,5 @@ export const MountHost = ({ mount, context }: MountHostProps) => {
 
   // Thrown while rendering, so the error boundary shows it.
   if (failure) throw failure.error;
-  return <div ref={host} className="h-full" />;
+  return <div ref={host} style={{ height: '100%' }} />;
 };

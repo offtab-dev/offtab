@@ -17,6 +17,8 @@ export interface AppContext {
   readonly navigate: (route: string) => void;
   /** Shows a number beside the app in the sidebar, until the app changes it. 0 removes it. */
   readonly setNavBadge: (count: number) => void;
+  /** Where to put menus and dialogs, so an isolated app's styles reach them. */
+  readonly portalContainer: HTMLElement;
 }
 
 /** What a page exports when it isn't a React component. May return a function that cleans up. */
