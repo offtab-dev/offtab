@@ -55,6 +55,8 @@ export const useUiRevision = (name: string, isDevMode: boolean): UiRevision => {
 
   const retry = (): void => {
     retries.set(name, (retries.get(name) ?? 0) + 1);
+    // Hides the page at once, so the old error doesn't look like the new result.
+    setRevision(undefined);
     setAttempt((count) => count + 1);
   };
   return { revision, retry };
