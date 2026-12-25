@@ -10,12 +10,24 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '../components/ui/dropdown-menu';
+import { useNotificationsStore } from '../notifications/notifications-store';
+import { unreadIds } from '../notifications/unread-ids';
 
 const ICON_SIZE = 14;
 
 const setDevMode = async (name: string, isOn: boolean): Promise<void> => {
   await window.offtab.invoke('apps.setDevMode', { name, isOn });
   await useAppsStore.getState().refresh();
+};
+
+const MarkReadItem = ({ appName }: { readonly appName: string }) => {
+  const { notifications, markRead } = useNotificationsStore();
+  const unread = unreadIds(notifications, appName);
+  return (
+    <DropdownMenuItem disabled={unread.length === 0} onSelect={() => void markRead(unread)}>
+      Mark notifications as read
+    </DropdownMenuItem>
+  );
 };
 
 interface AppRowMenuProps {
@@ -49,6 +61,7 @@ export const AppRowMenu = ({ app, isCollapsed, isOpen, onOpenChange }: AppRowMen
         >
           Show in folder
         </DropdownMenuItem>
+        <MarkReadItem appName={app.name ?? ''} />
         <DropdownMenuCheckboxItem
           checked={app.isDevMode}
           onCheckedChange={(isOn) => void setDevMode(app.name ?? '', isOn)}

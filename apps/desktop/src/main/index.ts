@@ -26,9 +26,10 @@ import { createNotifier } from './notifier';
 import type { Notifier } from './notifier';
 import { showPopup } from './popup';
 import { handleOfftabProtocol, registerSchemePrivileges } from './protocol';
-import { createTray } from './tray';
+import { createTray, showUnread } from './tray';
 import { canShowTrayIcon } from './tray-support';
 import { siteOf, UI_ENTRY_URL } from './ui-url';
+import { watchUnread } from './watch-unread';
 import { BACKGROUND_COLORS } from '../shared/theme';
 
 const PRELOAD_PATH = join(import.meta.dirname, '../preload/index.cjs');
@@ -113,12 +114,16 @@ const startNotifier = (
   });
 };
 
-const showTray = (open: () => void): void => {
-  tray = createTray({
+const showTray = (open: () => void, notifications: NotificationStore): void => {
+  const created = createTray({
     open,
     quit: () => {
       app.quit();
     },
+  });
+  tray = created;
+  watchUnread(notifications, (hasUnread) => {
+    showUnread(created, hasUnread);
   });
 };
 
@@ -171,7 +176,7 @@ const start = async (): Promise<void> => {
     revealWindow(window);
   };
 
-  if (hasTray) showTray(open);
+  if (hasTray) showTray(open, notifications);
   app.on('second-instance', open);
   app.on('activate', open);
 };

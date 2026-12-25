@@ -75,3 +75,30 @@ test('do not disturb keeps notifications in the panel without pop-ups, even afte
   await send(window, 'Another goal', null);
   expect(await popupTitles(app)).toEqual(['Matchday: Another goal']);
 });
+
+test("an app's row counts its unread notifications, and its menu marks them read", async ({
+  app,
+  home,
+  window,
+}) => {
+  await turnOnApp(home, window);
+  await recordPopups(app);
+  const sidebar = window.getByRole('navigation', { name: 'Main' });
+  const row = sidebar.getByRole('link', { name: 'Matchday' });
+  const bell = sidebar.getByRole('button', { name: 'Notifications' });
+  const markRead = window.getByRole('menuitem', { name: 'Mark notifications as read' });
+  await row.click({ button: 'right' });
+  await expect(markRead).toBeDisabled();
+  await window.keyboard.press('Escape');
+
+  await send(window, 'Kick-off', null);
+  await send(window, 'Goal', null);
+  await expect(row).toHaveText('Matchday2');
+  await expect(bell).toHaveText('Notifications2');
+
+  await row.click({ button: 'right' });
+  await markRead.click();
+  await expect(row).toHaveText('Matchday');
+  await expect(bell).toHaveText('Notifications');
+  expect((await readSaved(home)).map(({ isRead }) => isRead)).toEqual([true, true]);
+});

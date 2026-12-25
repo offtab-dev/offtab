@@ -8,22 +8,20 @@ import type { NotificationGroup } from './group-notifications';
 import { NotificationRow } from './notification-row';
 import { useNotificationsPanelStore } from './notifications-panel-store';
 import { useNotificationsStore } from './notifications-store';
+import { unreadIds } from './unread-ids';
 
 const ICON_SIZE = 14;
 
 const PanelHeader = () => {
   const { notifications, markRead, remove } = useNotificationsStore();
   const { isOn, setOn } = useDoNotDisturbStore();
-  const unread = notifications.filter(({ isRead }) => !isRead);
+  const unread = unreadIds(notifications);
 
   return (
     <header className="flex flex-col gap-3 border-b border-line p-3.5">
       <div className="flex items-center gap-2">
         <DialogTitle className="m-0 mr-auto text-sm font-semibold">Notifications</DialogTitle>
-        <Button
-          disabled={unread.length === 0}
-          onClick={() => void markRead(unread.map(({ id }) => id))}
-        >
+        <Button disabled={unread.length === 0} onClick={() => void markRead(unread)}>
           Mark all read
         </Button>
         <Button

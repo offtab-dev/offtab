@@ -5,15 +5,14 @@ import { NavButton } from '../shell/nav-item';
 import { useNotificationsPanelStore } from './notifications-panel-store';
 import { NotificationsPanel } from './notifications-panel';
 import { useNotificationsStore } from './notifications-store';
+import { unreadIds } from './unread-ids';
 
 const ICON_SIZE = 16;
 
 /** The bell. Its panel slides out beside the sidebar, below the title bar. */
 export const NotificationsButton = ({ isCollapsed }: { readonly isCollapsed: boolean }) => {
   const { isOpen, setOpen } = useNotificationsPanelStore();
-  const unreadCount = useNotificationsStore(
-    ({ notifications }) => notifications.filter(({ isRead }) => !isRead).length,
-  );
+  const unreadCount = useNotificationsStore((state) => unreadIds(state.notifications).length);
 
   return (
     <DialogPrimitive.Root open={isOpen} onOpenChange={setOpen} modal={false}>

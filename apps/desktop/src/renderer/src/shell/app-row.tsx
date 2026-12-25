@@ -3,6 +3,8 @@ import { useMatch } from 'react-router';
 import { AppGlyph } from '../apps/app-glyph';
 import { appPagePath } from '../../../shared/app-page-path';
 import { useNavBadgeStore } from '../apps/nav-badge-store';
+import { useNotificationsStore } from '../notifications/notifications-store';
+import { unreadIds } from '../notifications/unread-ids';
 import { AppRowMenu } from './app-row-menu';
 import type { SidebarApp } from './group-apps';
 import { NavBadge } from './nav-badge';
@@ -25,10 +27,17 @@ const PageLinks = ({ app }: { readonly app: SidebarApp }) => {
   ));
 };
 
+/** The badge an app sets for itself, or else how many of its notifications are unread. */
+const useBadgeCount = (name: string): number => {
+  const ownCount = useNavBadgeStore((state) => state.badges.get(name));
+  const unreadCount = useNotificationsStore((state) => unreadIds(state.notifications, name).length);
+  return ownCount ?? unreadCount;
+};
+
 /** An app's link. Its menu opens from the button, or with a right-click. */
 export const AppRow = ({ app, isCollapsed }: AppRowProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const count = useNavBadgeStore((state) => state.badges.get(app.name)) ?? 0;
+  const count = useBadgeCount(app.name);
   const { displayName, icon } = app.summary;
 
   return (

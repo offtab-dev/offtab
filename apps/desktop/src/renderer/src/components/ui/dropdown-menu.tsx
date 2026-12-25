@@ -22,7 +22,7 @@ export const DropdownMenuContent = (props: ComponentProps<typeof MenuPrimitive.C
 
 export const DropdownMenuItem = (props: ComponentProps<typeof MenuPrimitive.Item>) => (
   <MenuPrimitive.Item
-    className="flex h-7.5 cursor-default items-center rounded-sm px-2.5 outline-none select-none data-highlighted:bg-hover"
+    className="flex h-7.5 cursor-default items-center rounded-sm px-2.5 outline-none select-none data-disabled:opacity-60 data-highlighted:bg-hover"
     {...props}
   />
 );
