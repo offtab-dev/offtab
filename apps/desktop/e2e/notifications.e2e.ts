@@ -23,7 +23,10 @@ test('clicking a pop-up opens its page, even when the window is hidden', async (
   await window.evaluate(() => {
     Object.assign(globalThis, { hasReloaded: false });
   });
-  await window.getByRole('button', { name: 'Close', exact: true }).click();
+  // macOS has no Close button on the page.
+  await app.evaluate(({ BrowserWindow }) => {
+    BrowserWindow.getAllWindows()[0]?.close();
+  });
   const isVisible = () =>
     app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.isVisible());
   await expect.poll(isVisible).toBe(false);
