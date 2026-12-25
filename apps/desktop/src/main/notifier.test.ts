@@ -1,0 +1,90 @@
+import { join } from 'node:path';
+import { expect, it, vi } from 'vitest';
+import type { NotificationTarget } from '../shared/notification';
+import type { AppSummary } from '../shared/app-summary';
+import type { UsableApp } from './app-catalogue';
+import { createNotifier } from './notifier';
+import type { Popup } from './popup';
+
+const GOAL = { app: 'matchday', title: 'Goal', body: '1-0' };
+
+const setUp = (isEnabled = true) => {
+  const summary = { name: 'matchday', displayName: 'Matchday', isEnabled } as AppSummary;
+  const usable = { path: '/apps/matchday', manifest: { iconPath: 'icon.png' } } as UsableApp;
+  const popups: Popup[] = [];
+  const deps = {
+    catalogue: { list: () => [summary], find: () => usable },
+    notifications: {
+      add: vi.fn(() => ({ ...GOAL, target: null, id: 'one', createdAt: 0, isRead: false })),
+      markRead: vi.fn(),
+    },
+    showPopup: (popup: Popup) => {
+      popups.push(popup);
+    },
+    openPage: vi.fn(),
+    openLink: vi.fn(),
+  };
+  const send = (target: NotificationTarget | null): void => {
+    createNotifier(deps).send({ ...GOAL, target });
+  };
+  return { ...deps, popups, send };
+};
+
+it("saves the notification and shows the app's name and icon", () => {
+  const { notifications, popups, send } = setUp();
+  send(null);
+  expect(notifications.add).toHaveBeenCalledWith({ ...GOAL, target: null });
+  const iconPath = join('/apps/matchday', 'icon.png');
+  expect(popups).toEqual([
+    expect.objectContaining({ title: 'Matchday: Goal', body: '1-0', iconPath }),
+  ]);
+});
+
+it.each([
+  [null, '/apps/matchday'],
+  [{ kind: 'route', route: '/' }, '/apps/matchday'],
+  [{ kind: 'route', route: '/scores' }, '/apps/matchday/scores'],
+] as const)('opens %j in Offtab and marks it read', (target, path) => {
+  const { notifications, openLink, openPage, popups, send } = setUp();
+  send(target);
+  expect(notifications.markRead).not.toHaveBeenCalled();
+  popups[0]?.onClick();
+  expect(notifications.markRead).toHaveBeenCalledWith(['one']);
+  expect(openPage).toHaveBeenCalledWith(path);
+  expect(openLink).not.toHaveBeenCalled();
+});
+
+it('opens a link outside Offtab', () => {
+  const { openLink, openPage, popups, send } = setUp();
+  send({ kind: 'link', url: 'https://example.com/match' });
+  popups[0]?.onClick();
+  expect(openLink).toHaveBeenCalledWith('https://example.com/match');
+  expect(openPage).not.toHaveBeenCalled();
+});
+
+it.each(['file:///etc/passwd', 'mailto:a@example.com', 'offtab://ui', 'example.com', ''])(
+  'refuses the link "%s"',
+  (url) => {
+    const { notifications, popups, send } = setUp();
+    expect(() => {
+      send({ kind: 'link', url });
+    }).toThrow('must be http or https');
+    expect(notifications.add).not.toHaveBeenCalled();
+    expect(popups).toEqual([]);
+  },
+);
+
+it("refuses a route that doesn't start with /", () => {
+  const { send } = setUp();
+  expect(() => {
+    send({ kind: 'route', route: 'scores' });
+  }).toThrow('must start with /');
+});
+
+it("refuses an app that isn't on", () => {
+  const { notifications, send } = setUp(false);
+  expect(() => {
+    send(null);
+  }).toThrow("isn't on");
+  expect(notifications.add).not.toHaveBeenCalled();
+});

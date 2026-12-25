@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { appApprovalSchema } from './app-approval';
 import { appSummarySchema } from './app-summary';
+import { newNotificationSchema } from './notification';
 import { THEMES } from './theme';
 
 /** Every IPC channel the renderer can call, with its request and response schemas. */
@@ -68,6 +69,7 @@ export const ipcContract = {
     request: z.object({ path: z.string() }),
     response: z.undefined(),
   },
+  'notifications.send': { request: newNotificationSchema, response: z.undefined() },
   'ui.setTheme': { request: z.object({ theme: z.enum(THEMES) }), response: z.undefined() },
 } as const;
 

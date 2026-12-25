@@ -8,10 +8,12 @@ import type { AppsDirectory } from './apps-directory';
 import { handleAppsDirectory } from './apps-directory-handlers';
 import { IpcDispatcher } from './ipc-dispatcher';
 import type { Logger } from './logger';
+import type { Notifier } from './notifier';
 
 interface HandlerDeps {
   readonly apps: Apps;
   readonly appsDirectory: AppsDirectory;
+  readonly notifier: Notifier;
   readonly store: AppStateStore;
   readonly window: BrowserWindow;
   readonly logger: Logger;
@@ -35,6 +37,7 @@ const handleWindow = (dispatcher: IpcDispatcher, window: BrowserWindow): void =>
 export const createDispatcher = ({
   apps,
   appsDirectory,
+  notifier,
   store,
   window,
   logger,
@@ -54,6 +57,9 @@ export const createDispatcher = ({
   handleAppsDirectory(dispatcher, appsDirectory, window);
   handleWindow(dispatcher, window);
 
+  dispatcher.handle('notifications.send', (notification) => {
+    notifier.send(notification);
+  });
   dispatcher.handle('ui.getState', () => {
     const { sidebarCollapsed, theme } = store.get();
     return { sidebarCollapsed, theme };

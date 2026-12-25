@@ -113,3 +113,12 @@ export const revealWindow = (window: BrowserWindow): void => {
   window.show();
   window.focus();
 };
+
+/** Shows the window at one of Offtab's pages. Only the hash changes, so nothing reloads. */
+export const showPage = (window: BrowserWindow, path: string): void => {
+  const current = window.webContents.getURL();
+  const url = new URL(current);
+  url.hash = path;
+  if (url.href !== current) void window.loadURL(url.href);
+  revealWindow(window);
+};

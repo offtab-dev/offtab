@@ -1,6 +1,6 @@
 import { join } from 'node:path';
-import { app, dialog, session } from 'electron';
-import type { Tray } from 'electron';
+import { app, dialog, session, shell } from 'electron';
+import type { BrowserWindow, Tray } from 'electron';
 import { setAppMenu } from './app-menu';
 import { createAppCatalogue, keepRefreshing } from './app-catalogue';
 import { deleteAppData } from './app-data';
@@ -15,10 +15,15 @@ import { HookRunner } from './hook-runner';
 import { loadInstalledApps } from './installed-apps';
 import { registerIpc } from './ipc';
 import { createDispatcher } from './ipc-handlers';
-import { createMainWindow, revealWindow } from './main-window';
+import { createMainWindow, revealWindow, showPage } from './main-window';
 import { createLogger, LOG_DIR, setUpLogging } from './logger';
 import { guardNavigation } from './navigation';
 import { writeNodeShim } from './node-shim';
+import { loadNotifications } from './notification-store';
+import type { NotificationStore } from './notification-store';
+import { createNotifier } from './notifier';
+import type { Notifier } from './notifier';
+import { showPopup } from './popup';
 import { handleOfftabProtocol, registerSchemePrivileges } from './protocol';
 import { createTray } from './tray';
 import { canShowTrayIcon } from './tray-support';
@@ -79,6 +84,32 @@ const startApps = async (appsDirectory: AppsDirectory): Promise<Apps> => {
   return { catalogue, lifecycle, installedApps };
 };
 
+const startNotifier = (
+  { catalogue }: Apps,
+  notifications: NotificationStore,
+  window: BrowserWindow,
+): Notifier => {
+  const notificationsLogger = createLogger('notifications');
+  const openLink = async (url: string): Promise<void> => {
+    try {
+      await shell.openExternal(url);
+    } catch (error) {
+      notificationsLogger.warn("A link couldn't be opened", error);
+    }
+  };
+  return createNotifier({
+    catalogue,
+    notifications,
+    showPopup: (popup) => {
+      showPopup(popup, notificationsLogger);
+    },
+    openPage: (path) => {
+      showPage(window, path);
+    },
+    openLink: (url) => void openLink(url),
+  });
+};
+
 const showTray = (open: () => void): void => {
   tray = createTray({
     open,
@@ -88,26 +119,31 @@ const showTray = (open: () => void): void => {
   });
 };
 
+const serveFiles = ({ catalogue }: Apps): void => {
+  handleOfftabProtocol({
+    uiRoot: UI_ROOT,
+    pageOrigin: allowedSite,
+    findAppFolder: catalogue.findEnabledPath,
+    logger: createLogger('apps'),
+  });
+  if (devServerUrl) applyDevCsp(devServerUrl);
+};
+
 const start = async (): Promise<void> => {
   await ensureDataDir();
   setUpLogging();
   logger.info('Offtab started', { version: app.getVersion(), platform: process.platform });
-  const [state, appsDirectory, hasTray] = await Promise.all([
+  const [state, appsDirectory, notifications, hasTray] = await Promise.all([
     loadAppState(),
     loadAppsDirectory(),
+    loadNotifications(),
     canShowTrayIcon(),
   ]);
   const apps = await startApps(appsDirectory);
   const store = createAppStateStore(state);
 
   setAppMenu();
-  handleOfftabProtocol({
-    uiRoot: UI_ROOT,
-    pageOrigin: allowedSite,
-    findAppFolder: apps.catalogue.findEnabledPath,
-    logger: createLogger('apps'),
-  });
-  if (devServerUrl) applyDevCsp(devServerUrl);
+  serveFiles(apps);
   const window = createMainWindow(store, {
     entryUrl,
     preloadPath: PRELOAD_PATH,
@@ -117,7 +153,15 @@ const start = async (): Promise<void> => {
   });
   // Same tick as loadURL, so this runs before the page can make a call.
   const ipcLogger = createLogger('ipc');
-  const dispatcher = createDispatcher({ apps, appsDirectory, store, window, logger: ipcLogger });
+  const notifier = startNotifier(apps, notifications, window);
+  const dispatcher = createDispatcher({
+    apps,
+    appsDirectory,
+    notifier,
+    store,
+    window,
+    logger: ipcLogger,
+  });
   registerIpc(dispatcher, isOfftabUrl, ipcLogger);
   const open = (): void => {
     revealWindow(window);
@@ -134,6 +178,8 @@ const main = async (): Promise<void> => {
     return;
   }
 
+  // Windows needs an ID to show pop-ups. The installer sets it for the packaged app.
+  if (process.platform === 'win32' && !app.isPackaged) app.setAppUserModelId(process.execPath);
   registerSchemePrivileges();
   guardNavigation(isOfftabUrl);
   app.on('before-quit', () => {

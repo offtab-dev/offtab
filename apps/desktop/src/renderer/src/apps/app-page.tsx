@@ -1,5 +1,5 @@
 import { Navigate, useParams } from 'react-router';
-import { appPagePath } from './app-page-path';
+import { appPagePath } from '../../../shared/app-page-path';
 import { useAppsStore } from './apps-store';
 import { MountedPage } from './mounted-page';
 

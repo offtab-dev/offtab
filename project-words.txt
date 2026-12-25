@@ -12,6 +12,7 @@ menuitemcheckbox
 nosniff
 nvmrc
 offtab
+popups
 prefault
 taskkill
 timezone

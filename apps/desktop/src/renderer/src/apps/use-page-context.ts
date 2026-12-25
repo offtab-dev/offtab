@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { useNavigate } from 'react-router';
 import type { AppSummary } from '../../../shared/app-summary';
 import { useThemeStore } from '../theme/theme-store';
-import { appPagePath } from './app-page-path';
+import { appPagePath } from '../../../shared/app-page-path';
 import { useNavBadgeStore } from './nav-badge-store';
 
 /** What an app's page can use. It stays the same object, or the page would mount again. */

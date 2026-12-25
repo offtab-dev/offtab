@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { notificationSchema } from '../shared/notification';
-import type { Notification } from '../shared/notification';
+import type { NewNotification, Notification } from '../shared/notification';
 import { DATA_DIR } from './data-folder';
 import { readJsonFile, writeJsonFileSync } from './json-file';
 
@@ -10,8 +10,6 @@ const NOTIFICATIONS_FILE = join(DATA_DIR, 'notifications.json');
 const MS_PER_DAY = 86_400_000;
 const MAX_AGE_DAYS = 30;
 const MAX_COUNT = 1000;
-
-export type NewNotification = Pick<Notification, 'app' | 'title' | 'body' | 'target'>;
 
 export interface NotificationStore {
   /** Oldest first. */

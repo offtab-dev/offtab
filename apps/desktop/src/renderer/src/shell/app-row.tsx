@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMatch } from 'react-router';
 import { AppGlyph } from '../apps/app-glyph';
-import { appPagePath } from '../apps/app-page-path';
+import { appPagePath } from '../../../shared/app-page-path';
 import { useNavBadgeStore } from '../apps/nav-badge-store';
 import { AppRowMenu } from './app-row-menu';
 import type { SidebarApp } from './group-apps';
