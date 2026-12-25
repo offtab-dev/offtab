@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, quit, test } from './fixtures';
 
 const isMac = process.platform === 'darwin';
 
@@ -81,7 +81,7 @@ test('the sidebar collapses to icons and stays collapsed after a restart', async
   const settings = sidebar.getByRole('link', { name: 'Settings' });
   await expect(settings).toHaveAttribute('title', 'Settings');
   await expect.poll(async () => (await sidebar.boundingBox())?.width).toBe(60);
-  await first.close();
+  await quit(first);
 
   const second = await launchApp();
   const reopened = await second.firstWindow();
@@ -94,5 +94,5 @@ test('the sidebar collapses to icons and stays collapsed after a restart', async
       async () => (await reopened.getByRole('navigation', { name: 'Main' }).boundingBox())?.width,
     )
     .toBe(232);
-  await second.close();
+  await quit(second);
 });

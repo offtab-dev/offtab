@@ -1,6 +1,6 @@
 import { readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { expect, test } from './fixtures';
+import { expect, quit, test } from './fixtures';
 import type { TestHome } from './test-home';
 
 const appsFolderOf = (home: TestHome) => join(home.dir, 'offtab-apps');
@@ -27,7 +27,7 @@ test('first launch asks for the apps directory, creates it and remembers it', as
   await window.getByRole('button', { name: 'Continue' }).click();
   await expect(heading).toHaveText('Manage apps');
   expect((await stat(appsFolderOf(home))).isDirectory()).toBe(true);
-  await first.close();
+  await quit(first);
 
   const second = await launchApp();
   const reopened = await second.firstWindow();

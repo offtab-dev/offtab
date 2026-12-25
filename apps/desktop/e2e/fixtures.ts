@@ -1,5 +1,6 @@
+import { spawnSync } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
-import { _electron as electron, test as base } from '@playwright/test';
+import { _electron as electron, expect, test as base } from '@playwright/test';
 import type { ElectronApplication, Page } from '@playwright/test';
 import { APP_DIR, createTestHome } from './test-home';
 import type { TestHome } from './test-home';
@@ -8,23 +9,57 @@ import type { TestHome } from './test-home';
 export const launchOfftab = (home: TestHome): Promise<ElectronApplication> =>
   electron.launch({ args: [APP_DIR, home.userDataArg], env: home.env, chromiumSandbox: true });
 
-const CLOSE_TIMEOUT_MS = 10_000;
+const QUIT_TIMEOUT_MS = 20_000;
 
 interface Launched {
   readonly app: ElectronApplication;
   // Recorded at launch: Playwright can't return it after the app has closed.
-  readonly process: ChildProcess;
+  readonly child: ChildProcess;
 }
 
-/** Quits the app, and kills it if it hasn't quit in time, so a stuck app can't hang teardown. */
-const closeOrKill = async ({ app, process }: Launched): Promise<void> => {
-  if (process.exitCode !== null || process.signalCode !== null) return;
-  const timeout = new Promise<'timeout'>((resolve) => {
-    setTimeout(() => {
-      resolve('timeout');
-    }, CLOSE_TIMEOUT_MS);
+const waitForExit = (child: ChildProcess): Promise<boolean> =>
+  new Promise((resolve) => {
+    if (child.exitCode !== null || child.signalCode !== null) {
+      resolve(true);
+      return;
+    }
+    const timer = setTimeout(() => {
+      resolve(false);
+    }, QUIT_TIMEOUT_MS);
+    child.once('exit', () => {
+      clearTimeout(timer);
+      resolve(true);
+    });
   });
-  if ((await Promise.race([app.close(), timeout])) === 'timeout') process.kill('SIGKILL');
+
+/** Kills the app and its helpers. On Linux and macOS, Playwright gives each app its own group. */
+const killTree = ({ pid }: ChildProcess): void => {
+  if (pid === undefined) return;
+  if (process.platform === 'win32') {
+    spawnSync('taskkill', ['/pid', String(pid), '/T', '/F'], { windowsHide: true });
+    return;
+  }
+  try {
+    process.kill(-pid, 'SIGKILL');
+  } catch {
+    // The whole group has already exited.
+  }
+};
+
+/** Quits the app, and kills it if it hasn't quit in time. Says whether it quit by itself. */
+const quitOrKill = async ({ app, child }: Launched): Promise<boolean> => {
+  const closed = app.close();
+  const hasQuit = await waitForExit(child);
+  // Even after it has quit: Playwright also waits for any helper that's still running.
+  killTree(child);
+  await closed;
+  return hasQuit;
+};
+
+/** Use this, not `app.close()`, which waits for ever when something doesn't exit. */
+export const quit = async (app: ElectronApplication): Promise<void> => {
+  const hasQuit = await quitOrKill({ app, child: app.process() });
+  expect(hasQuit, 'Offtab quits by itself').toBe(true);
 };
 
 interface OfftabFixtures {
@@ -47,10 +82,10 @@ export const test = base.extend<OfftabFixtures>({
     const launched: Launched[] = [];
     await use(async () => {
       const app = await launchOfftab(home);
-      launched.push({ app, process: app.process() });
+      launched.push({ app, child: app.process() });
       return app;
     });
-    await Promise.all(launched.map(closeOrKill));
+    await Promise.all(launched.map(quitOrKill));
   },
   app: async ({ launchApp }, use) => {
     await use(await launchApp());
@@ -60,4 +95,4 @@ export const test = base.extend<OfftabFixtures>({
   },
 });
 
-export { expect } from '@playwright/test';
+export { expect };

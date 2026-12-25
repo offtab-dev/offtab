@@ -1,7 +1,7 @@
 import { copyFile, cp, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { expect, quit, test } from './fixtures';
 import { TEST_APPS_DIR } from './test-home';
 import type { TestHome } from './test-home';
 
@@ -59,7 +59,7 @@ test('dev mode shows saved files at once, and stays on after a restart', async (
   await expect(window.getByRole('alert')).toContainText('Draft stopped working', SOON);
   await copyFile(join(FIRST, 'text.js'), join(ui, 'text.js'));
   await expect(heading).toHaveText('First draft', SOON);
-  await app.close();
+  await quit(app);
 
   const reopened = await (await launchApp()).firstWindow();
   await reopened.getByRole('link', { name: 'Draft' }).click();

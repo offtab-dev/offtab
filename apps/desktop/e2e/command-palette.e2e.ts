@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { expect, quit, test } from './fixtures';
 
 // cspell:ignore sttngs qqqzzz
 
@@ -76,7 +76,7 @@ test('switching theme applies it and keeps it after a restart', async ({ launchA
   await window.keyboard.type('light theme');
   await window.keyboard.press('Enter');
   await expect(window.locator('html')).not.toHaveClass(/dark/);
-  await first.close();
+  await quit(first);
 
   const second = await launchApp();
   const reopened = await second.firstWindow();
@@ -85,5 +85,5 @@ test('switching theme applies it and keeps it after a restart', async ({ launchA
 
   await openPalette(reopened);
   await expect(reopened.getByRole('option', { name: 'Switch to dark theme' })).toBeVisible();
-  await second.close();
+  await quit(second);
 });
