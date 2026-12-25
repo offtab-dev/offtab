@@ -11,6 +11,9 @@ const isWindows = process.platform === 'win32';
 const TREE_START_MS = isWindows ? 8000 : 1500;
 const SLOW_TEST_MS = 30_000;
 
+// The first PowerShell to start on a CI runner can take more than Vitest's usual 5 seconds.
+vi.setConfig({ testTimeout: SLOW_TEST_MS });
+
 let folder: string;
 let runner: HookRunner;
 
@@ -73,36 +76,28 @@ it('reports a folder that has gone', async () => {
   expect(result.outcome).toBe('not-started');
 });
 
-it(
-  'stops everything the hook started when it runs out of time',
-  async () => {
-    await writeEndlessTree();
-    expect(await run('node tree.cjs', { timeoutMs: TREE_START_MS })).toEqual({
-      outcome: 'timeout',
-    });
-    const pids = await readPids();
-    expect(pids).toHaveLength(2);
-    await vi.waitFor(() => {
-      expect(pids.filter(isRunning)).toEqual([]);
-    });
-  },
-  SLOW_TEST_MS,
-);
+it('stops everything the hook started when it runs out of time', async () => {
+  await writeEndlessTree();
+  expect(await run('node tree.cjs', { timeoutMs: TREE_START_MS })).toEqual({
+    outcome: 'timeout',
+  });
+  const pids = await readPids();
+  expect(pids).toHaveLength(2);
+  await vi.waitFor(() => {
+    expect(pids.filter(isRunning)).toEqual([]);
+  });
+});
 
-it(
-  'stops running hooks when Offtab quits',
-  async () => {
-    await writeEndlessTree();
-    const result = run('node tree.cjs');
-    const pids = await vi.waitFor(readPids, { timeout: SLOW_TEST_MS });
-    runner.stopAll();
-    expect((await result).outcome).toBe('failed');
-    await vi.waitFor(() => {
-      expect(pids.filter(isRunning)).toEqual([]);
-    });
-  },
-  SLOW_TEST_MS,
-);
+it('stops running hooks when Offtab quits', async () => {
+  await writeEndlessTree();
+  const result = run('node tree.cjs');
+  const pids = await vi.waitFor(readPids, { timeout: SLOW_TEST_MS });
+  runner.stopAll();
+  expect((await result).outcome).toBe('failed');
+  await vi.waitFor(() => {
+    expect(pids.filter(isRunning)).toEqual([]);
+  });
+});
 
 it("puts Offtab's node first on the PATH", async () => {
   // Stands in for Electron: any program whose path needs quoting.
