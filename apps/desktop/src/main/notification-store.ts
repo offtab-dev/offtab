@@ -1,0 +1,57 @@
+import { randomUUID } from 'node:crypto';
+import { join } from 'node:path';
+import { z } from 'zod';
+import { notificationSchema } from '../shared/notification';
+import type { Notification } from '../shared/notification';
+import { DATA_DIR } from './data-folder';
+import { readJsonFile, writeJsonFileSync } from './json-file';
+
+const NOTIFICATIONS_FILE = join(DATA_DIR, 'notifications.json');
+const MS_PER_DAY = 86_400_000;
+const MAX_AGE_DAYS = 30;
+const MAX_COUNT = 1000;
+
+export type NewNotification = Pick<Notification, 'app' | 'title' | 'body' | 'target'>;
+
+export interface NotificationStore {
+  /** Oldest first. */
+  readonly getAll: () => readonly Notification[];
+  readonly add: (notification: NewNotification) => Notification;
+  readonly markRead: (ids: readonly string[]) => void;
+}
+
+/** Drops notifications that are too old, then the oldest ones over the limit. */
+export const pruneNotifications = (
+  notifications: readonly Notification[],
+  now: number,
+): readonly Notification[] => {
+  const oldest = now - MAX_AGE_DAYS * MS_PER_DAY;
+  return notifications.filter(({ createdAt }) => createdAt >= oldest).slice(-MAX_COUNT);
+};
+
+/** Every app's notifications, saved in `~/.offtab/notifications.json`. */
+export const loadNotifications = async (
+  file: string = NOTIFICATIONS_FILE,
+): Promise<NotificationStore> => {
+  const saved = await readJsonFile(file, z.array(notificationSchema), []);
+  let notifications = pruneNotifications(saved, Date.now());
+
+  const save = (updated: readonly Notification[]): void => {
+    writeJsonFileSync(file, updated);
+    notifications = updated;
+  };
+
+  return {
+    getAll: () => notifications,
+    add: (notification) => {
+      const createdAt = Date.now();
+      const added = { ...notification, id: randomUUID(), createdAt, isRead: false };
+      save(pruneNotifications([...notifications, added], createdAt));
+      return added;
+    },
+    markRead: (ids) => {
+      const read = new Set(ids);
+      save(notifications.map((each) => (read.has(each.id) ? { ...each, isRead: true } : each)));
+    },
+  };
+};

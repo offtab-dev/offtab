@@ -1,0 +1,72 @@
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import type { Notification } from '../shared/notification';
+import { loadNotifications, pruneNotifications } from './notification-store';
+
+const DAY_MS = 86_400_000;
+const NOW = Date.UTC(2026, 11, 25);
+const GOAL = { app: 'matchday', title: 'Goal', body: '1-0', target: null };
+
+let folder: string;
+let file: string;
+
+beforeEach(async () => {
+  vi.useFakeTimers({ now: NOW, toFake: ['Date'] });
+  folder = await mkdtemp(join(tmpdir(), 'offtab-notifications-'));
+  file = join(folder, 'notifications.json');
+});
+
+afterEach(async () => {
+  vi.useRealTimers();
+  await rm(folder, { recursive: true, force: true });
+});
+
+const sentAt = (createdAt: number): Notification => ({
+  ...GOAL,
+  id: String(createdAt),
+  createdAt,
+  isRead: false,
+});
+
+it('remembers notifications, and which are read, after a restart', async () => {
+  const store = await loadNotifications(file);
+  const first = store.add({ ...GOAL, target: { kind: 'route', route: '/scores' } });
+  const second = store.add({ ...GOAL, target: { kind: 'link', url: 'https://example.com' } });
+  store.markRead([first.id]);
+
+  expect((await loadNotifications(file)).getAll()).toEqual([
+    { ...first, isRead: true },
+    { ...second, isRead: false },
+  ]);
+});
+
+it('keeps notifications for 30 days', () => {
+  const kept = sentAt(NOW - 30 * DAY_MS);
+  expect(pruneNotifications([sentAt(kept.createdAt - 1), kept], NOW)).toEqual([kept]);
+});
+
+it('keeps the newest 1,000', () => {
+  const all = Array.from({ length: 1002 }, (_, index) => sentAt(NOW + index));
+  expect(pruneNotifications(all, NOW)).toEqual(all.slice(2));
+});
+
+it('prunes when it loads and when it adds', async () => {
+  (await loadNotifications(file)).add(GOAL);
+  vi.setSystemTime(NOW + 20 * DAY_MS);
+  const store = await loadNotifications(file);
+  const second = store.add(GOAL);
+  expect(store.getAll()).toHaveLength(2);
+
+  vi.setSystemTime(NOW + 31 * DAY_MS);
+  expect((await loadNotifications(file)).getAll()).toEqual([second]);
+  const third = store.add(GOAL);
+  expect(store.getAll()).toEqual([second, third]);
+});
+
+it('starts empty when the file is missing or corrupt', async () => {
+  expect((await loadNotifications(file)).getAll()).toEqual([]);
+  await writeFile(file, '[{ "id": ');
+  expect((await loadNotifications(file)).getAll()).toEqual([]);
+});
