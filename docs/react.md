@@ -13,6 +13,8 @@ const Counter = () => {
 export default Counter;
 ```
 
+The [Hello React example](../examples/hello-react) is a whole app to copy from.
+
 JSX needs a build step. Your `app.json` points at the file it makes, such as `ui/index.js`.
 
 ## Leave React out of your bundle

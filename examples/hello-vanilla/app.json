@@ -1,0 +1,11 @@
+{
+  "name": "hello-vanilla",
+  "version": "1.0.0",
+  "displayName": "Hello Vanilla",
+  "description": "A first page with no framework or build step.",
+  "license": "MIT",
+  "ui": {
+    "entry": "ui/index.js",
+    "pages": [{ "route": "/", "label": "Hello", "icon": "Hand" }]
+  }
+}

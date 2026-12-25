@@ -1,0 +1,52 @@
+/** Adds the page's stylesheet. Returns a function that removes it. */
+const addStyles = () => {
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = new URL('index.css', import.meta.url).href;
+  document.head.append(link);
+  return () => {
+    link.remove();
+  };
+};
+
+const createText = (tag, className) => {
+  const element = document.createElement(tag);
+  element.className = className;
+  return element;
+};
+
+/** Offtab calls this when the page opens, and calls what it returns when the page closes. */
+export const mount = (element, context) => {
+  const removeStyles = addStyles();
+  const title = createText('h1', 'hello-title');
+  const theme = createText('p', 'hello-muted');
+  const button = createText('button', 'hello-button');
+  const total = createText('p', 'hello-muted');
+  let count = 0;
+
+  const showTheme = () => {
+    theme.textContent = `Offtab is using its ${context.getTheme()} theme.`;
+  };
+  const showCount = () => {
+    total.textContent = `Hellos so far: ${count}`;
+    context.setNavBadge(count);
+  };
+
+  title.textContent = context.app.displayName;
+  button.type = 'button';
+  button.textContent = 'Say hello';
+  button.addEventListener('click', () => {
+    count += 1;
+    showCount();
+  });
+  showTheme();
+  showCount();
+  element.classList.add('hello-page');
+  element.append(title, theme, button, total);
+
+  const stopThemeUpdates = context.onThemeChange(showTheme);
+  return () => {
+    stopThemeUpdates();
+    removeStyles();
+  };
+};

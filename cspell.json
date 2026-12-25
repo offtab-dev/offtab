@@ -17,6 +17,7 @@
     "**/coverage/**",
     "**/test-results/**",
     "plans",
+    "examples/hello-react/ui",
     ".vale",
     "pnpm-lock.yaml",
     "project-words.txt",

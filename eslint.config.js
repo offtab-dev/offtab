@@ -17,6 +17,7 @@ export default defineConfig(
       '**/coverage/',
       '**/test-results/',
       'plans/',
+      'examples/hello-react/ui/',
     ],
   },
   js.configs.recommended,
@@ -87,12 +88,12 @@ export default defineConfig(
     },
   },
   {
-    // Untyped code: config files load untyped plugins, and test apps are plain JavaScript.
-    files: ['**/*.config.{js,ts}', '**/e2e/apps/**/*.{js,cjs}'],
+    // Untyped code: config files load untyped plugins, and some apps are plain JavaScript.
+    files: ['**/*.config.{js,ts}', '**/e2e/apps/**/*.{js,cjs}', 'examples/**/*.js'],
     ...tseslint.configs.disableTypeChecked,
   },
   {
-    files: ['**/e2e/apps/**/*.js'],
+    files: ['**/e2e/apps/**/*.js', 'examples/**/*.js'],
     languageOptions: { globals: { document: 'readonly' } },
   },
   prettier,

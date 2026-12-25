@@ -1,0 +1,11 @@
+{
+  "name": "hello-react",
+  "version": "1.0.0",
+  "displayName": "Hello React",
+  "description": "A first page made with React.",
+  "license": "MIT",
+  "ui": {
+    "entry": "ui/index.js",
+    "pages": [{ "route": "/", "label": "Hello", "icon": "Hand" }]
+  }
+}
