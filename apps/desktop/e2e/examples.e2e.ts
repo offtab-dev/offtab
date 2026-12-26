@@ -34,11 +34,14 @@ const useExample = async (
 
   await main.getByRole('button', { name: 'Notify me' }).click();
   await expect.poll(() => popupTitles(app)).toEqual([`${displayName}: Hello`]);
-  await window.getByRole('button', { name: 'Notifications' }).click();
+  const bell = window.getByRole('button', { name: 'Notifications' });
+  await bell.click();
   const panel = window.getByRole('dialog', { name: 'Notifications' });
   const group = panel.getByRole('region', { name: displayName });
   await expect(group.getByRole('listitem')).toContainText(['Hellos so far: 1']);
   await window.keyboard.press('Escape');
+  // Or the palette could open before the focus settles, and lose the first letter typed.
+  await expect(bell).toBeFocused();
 
   await window.keyboard.press('ControlOrMeta+k');
   await window.keyboard.type('theme');
