@@ -1,0 +1,154 @@
+import { cp, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { manifestSchema } from '@offtab/manifest/manifest-schema';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { isRunning, readStarted } from '../../e2e/backends/started';
+import { createAppLogs } from './app-log';
+import { retryDelaySeconds } from './backend';
+import { backendTypeOf } from './backend-command';
+import type { BackendConnection } from './backend-process';
+import { createBackends } from './backends';
+import type { Backends } from './backends';
+import { findPython } from './machine-python';
+
+const isWindows = process.platform === 'win32';
+const TEST_BACKENDS = join(import.meta.dirname, '../../e2e/backends');
+const WAIT = { timeout: 25_000, interval: 50 };
+
+// Starting Python and stopping process trees can be slow on a CI runner.
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 30_000 });
+
+let folder: string;
+let dataFolder: string;
+let backends: Backends;
+
+beforeEach(async () => {
+  folder = await realpath(await mkdtemp(join(tmpdir(), "offtab-backend's-")));
+  dataFolder = join(folder, 'data', 'hello');
+  await cp(TEST_BACKENDS, join(folder, 'app'), { recursive: true });
+  backends = createBackends({
+    findPython: async () => ({ path: (await findPython()).path, env: {} }),
+    openLog: createAppLogs(join(folder, 'logs')),
+    dataRoot: join(folder, 'data'),
+    binDir: join(folder, 'bin'),
+  });
+});
+
+afterEach(async () => {
+  await backends.stopAll();
+  await rm(folder, { recursive: true, force: true, maxRetries: 5 });
+});
+
+const configFor = (backend: object) => {
+  const details = { name: 'hello', version: '1.0.0', displayName: 'Hello', description: 'Hi.' };
+  const manifest = manifestSchema.parse({ ...details, backend });
+  if (!manifest.backend) throw new Error('No backend');
+  return manifest.backend;
+};
+
+const run = (backend: object, version = '1.0.0'): void => {
+  backends.run({ name: 'hello', path: join(folder, 'app'), config: configFor(backend) }, version);
+};
+
+const waitForConnection = (previous?: BackendConnection): Promise<BackendConnection> =>
+  vi.waitFor(() => {
+    const connection = backends.connectionTo('hello');
+    if (!connection || connection === previous) throw new Error("The backend isn't ready");
+    return connection;
+  }, WAIT);
+
+const readLog = () => readFile(join(folder, 'logs', 'hello.log'), 'utf8');
+
+it.each([
+  ['server.ts', 'node'],
+  ['server.py', 'python'],
+  ['serve.sh', 'exec'],
+])('starts %s, and stops everything it started', async (entryPoint, type) => {
+  if (isWindows && type === 'exec') return; // Windows can't run a shell script by itself.
+  expect(backendTypeOf(configFor({ entryPoint }))).toBe(type);
+  run({ entryPoint });
+  const { port, secret } = await waitForConnection();
+  const response = await fetch(`http://127.0.0.1:${String(port)}/anything`);
+  expect(await response.text()).toBe('ok');
+
+  const started = await readStarted(dataFolder);
+  expect(started).toMatchObject({ folder: join(folder, 'app'), secretLength: secret.length });
+  expect(await readLog()).toContain('hello is listening');
+  expect(started.pids.filter(isRunning)).toHaveLength(2);
+
+  await backends.stop('hello');
+  expect(backends.names()).toEqual([]);
+  await vi.waitFor(() => {
+    expect(started.pids.filter(isRunning)).toEqual([]);
+  }, WAIT);
+});
+
+it('starts a killed backend again, without leaving its helper behind', async () => {
+  run({ entryPoint: 'server.ts' });
+  const first = await waitForConnection();
+  const { pids } = await readStarted(dataFolder);
+  process.kill(pids[0], 'SIGKILL');
+
+  const second = await waitForConnection(first);
+  expect(second.secret).not.toBe(first.secret);
+  expect((await readStarted(dataFolder)).pids[0]).not.toBe(pids[0]);
+  expect(await readLog()).toContain('starting again in 1s');
+  // Windows forgets who started the helper once the backend has gone.
+  if (!isWindows) expect(pids.filter(isRunning)).toEqual([]);
+});
+
+it('starts again when the app changes, but not otherwise', async () => {
+  run({ entryPoint: 'server.ts' });
+  const first = await waitForConnection();
+  run({ entryPoint: 'server.ts' });
+  expect(backends.connectionTo('hello')).toBe(first);
+
+  const { pids } = await readStarted(dataFolder);
+  run({ entryPoint: 'server.ts' }, '1.1.0');
+  await waitForConnection(first);
+  expect(isRunning(pids[0])).toBe(false);
+});
+
+it('says why a backend fails, and keeps trying', async () => {
+  await writeFile(join(folder, 'app', 'broken.js'), 'throw new Error("Out of milk")');
+  run({ entryPoint: 'broken.js' });
+  await vi.waitFor(async () => {
+    expect(await readLog()).toMatch(/Out of milk[\s\S]*starting again in 1s[\s\S]*in 2s/);
+  }, WAIT);
+  expect(backends.connectionTo('hello')).toBeUndefined();
+
+  run({ entryPoint: 'gone.js' });
+  await vi.waitFor(async () => {
+    expect(await readLog()).toContain("There's no gone.js to run");
+  }, WAIT);
+});
+
+it("doesn't take another program on the same port for the backend", async () => {
+  const other = createServer((_request, response) => response.end('other'));
+  await new Promise<void>((resolve) => other.listen(0, '127.0.0.1', resolve));
+  const address = other.address();
+  const port = typeof address === 'object' && address ? address.port : 0;
+  run({ entryPoint: 'server.ts', port });
+  await vi.waitFor(async () => {
+    expect(await readLog()).toContain(`Port ${String(port)} can't be used`);
+  }, WAIT);
+  expect(backends.connectionTo('hello')).toBeUndefined();
+  other.close();
+});
+
+it('starts nothing after Offtab begins to quit', async () => {
+  await backends.stopAll();
+  run({ entryPoint: 'server.ts' });
+  expect(backends.names()).toEqual([]);
+});
+
+it.each([
+  [1, 1],
+  [2, 2],
+  [5, 16],
+  [50, 300],
+])('after %i failures, waits %i seconds', (failures, seconds) => {
+  expect(retryDelaySeconds(failures)).toBe(seconds);
+});

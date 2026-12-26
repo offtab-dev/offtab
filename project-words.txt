@@ -6,6 +6,7 @@ dialog
 dialogs
 fontsource
 gdbus
+getpid
 importmap
 lefthook
 matchday
@@ -17,6 +18,7 @@ popups
 prefault
 purelib
 pythonpath
+pythonunbuffered
 pyvenv
 taskkill
 timezone

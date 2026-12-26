@@ -1,7 +1,7 @@
 import { realpath } from 'node:fs/promises';
 import { join } from 'node:path';
+import { APP_DATA_DIR } from './app-data';
 import type { CommandRunner } from './command-runner';
-import { DATA_DIR } from './data-folder';
 import type { Logger } from './logger';
 import { createPythonFinder, isSupported } from './machine-python';
 import { ensurePackages, hasRequirements } from './python-packages';
@@ -46,13 +46,13 @@ export const createAppPythonResolver = ({
   commands,
   logger,
   findPython = createPythonFinder(),
-  dataRoot = join(DATA_DIR, 'data'),
+  dataRoot = APP_DATA_DIR,
 }: AppPythonDeps) => {
-  return async (appName: string, appFolder: string): Promise<AppPython> => {
+  return async (appName: string, appFolder: string, signal?: AbortSignal): Promise<AppPython> => {
     if (hasRequirements(appFolder)) {
       const python = await findPython();
       const dataFolder = join(dataRoot, appName);
-      const request = { appName, appFolder, dataFolder, python };
+      const request = { appName, appFolder, dataFolder, python, signal };
       const packages = await ensurePackages(request, { commands, logger });
       return { path: python.path, env: { PYTHONPATH: packages } };
     }

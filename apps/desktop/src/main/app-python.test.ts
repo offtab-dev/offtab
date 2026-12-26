@@ -7,6 +7,7 @@ import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import type { MockInstance } from 'vitest';
 import { createAppPythonResolver } from './app-python';
 import type { AppPython } from './app-python';
+import { createAppLogs } from './app-log';
 import { CommandRunner } from './command-runner';
 import { findPython } from './machine-python';
 import type { Python } from './python-probe';
@@ -38,7 +39,7 @@ beforeEach(async () => {
   appFolder = join(folder, 'app');
   dataFolder = join(folder, 'data', 'hello');
   await mkdir(appFolder);
-  commands = new CommandRunner(join(folder, 'logs'));
+  commands = new CommandRunner(createAppLogs(join(folder, 'logs')));
   runCommand = vi.spyOn(commands, 'run');
   // pip looks for packages in the app's folder, not on the internet.
   vi.stubEnv('PIP_NO_INDEX', '1');

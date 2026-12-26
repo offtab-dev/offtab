@@ -31,6 +31,7 @@ let app: UsableApp | undefined;
 let saved: Map<string, InstalledApp>;
 let listed: AppSummary[];
 let deleteData: ReturnType<typeof vi.fn<(name: string) => Promise<void>>>;
+let steps: string[];
 let runs: HookRun[];
 let results: Partial<Record<string, CommandResult>>;
 let lifecycle: AppLifecycle;
@@ -46,10 +47,18 @@ beforeEach(() => {
   saved = new Map();
   listed = [];
   deleteData = vi.fn(() => Promise.resolve());
+  steps = [];
   runs = [];
   results = {};
   setManifest(ALL_HOOKS);
   lifecycle = new AppLifecycle({
+    backends: {
+      hold: (name) => {
+        steps.push(`hold ${name}`);
+        return Promise.resolve();
+      },
+      release: (name) => steps.push(`release ${name}`),
+    },
     catalogue: { find: () => app, list: () => listed, refresh: () => Promise.resolve() },
     deleteData,
     installedApps: {
@@ -60,6 +69,7 @@ beforeEach(() => {
     hooks: {
       run: (run) => {
         runs.push(run);
+        steps.push(run.command);
         return Promise.resolve(results[run.hook] ?? { outcome: 'ok' });
       },
     },
@@ -150,6 +160,24 @@ it('disables the app even when onDisable fails', async () => {
   expect(logger.warn).toHaveBeenCalledOnce();
 });
 
+it('stops the backend while onDisable and onUpdate run', async () => {
+  await lifecycle.enable('hello', currentApproval());
+  setManifest(ALL_HOOKS, '1.1.0');
+  steps = [];
+  await lifecycle.updateChanged();
+  expect(steps).toEqual(['hold hello', 'update', 'release hello']);
+
+  steps = [];
+  await lifecycle.disable('hello');
+  expect(steps).toEqual(['hold hello', 'disable', 'release hello']);
+});
+
+it('asks about a backend even when the app forgot the permission', () => {
+  const manifest = manifestSchema.parse({ ...manifestWith({}), backend: { entryPoint: 'a.js' } });
+  expect(approvalFor(manifest).permissions.backend).toBe(true);
+  expect(approvalFor(manifestWith({})).permissions.backend).toBe(false);
+});
+
 it('disables with the approved command, not one added since', async () => {
   await lifecycle.enable('hello', currentApproval());
   setManifest({ ...ALL_HOOKS, onDisable: 'something else' });
@@ -234,6 +262,7 @@ describe('forget', () => {
     await lifecycle.forget('hello', shouldKeepData);
     expect(saved.size).toBe(0);
     expect(deleteData).toHaveBeenCalledTimes(shouldKeepData ? 0 : 1);
+    expect(steps.slice(-2)).toEqual(['hold hello', 'release hello']);
   });
 
   it('keeps the app and its data when the folder is back', async () => {

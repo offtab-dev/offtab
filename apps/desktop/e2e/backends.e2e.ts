@@ -1,0 +1,60 @@
+import { existsSync } from 'node:fs';
+import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { isRunning, readStarted } from './backends/started';
+import { expect, quit, test } from './fixtures';
+
+const MANIFEST = {
+  name: 'hello',
+  version: '1.0.0',
+  displayName: 'Hello',
+  description: 'Says hello.',
+  backend: { entryPoint: 'server.ts' },
+};
+
+test("an app's backend starts, comes back after a crash, and stops with the app or Offtab", async ({
+  home,
+  launchApp,
+}) => {
+  const folder = join(home.dir, 'offtab-apps', 'hello');
+  const dataFolder = join(home.dir, '.offtab', 'data', 'hello');
+  await mkdir(folder);
+  await cp(join(import.meta.dirname, 'backends'), folder, { recursive: true });
+  await writeFile(join(folder, 'app.json'), JSON.stringify(MANIFEST));
+  /** Waits for a backend that isn't `oldPid`, and gives its processes. */
+  const waitForStart = async (oldPid?: number) => {
+    const readPid = async () => {
+      if (!existsSync(join(dataFolder, 'started.json'))) return oldPid;
+      return (await readStarted(dataFolder)).pids[0];
+    };
+    await expect.poll(readPid, { timeout: 15_000 }).not.toBe(oldPid);
+    return (await readStarted(dataFolder)).pids;
+  };
+
+  const app = await launchApp();
+  const window = await app.firstWindow();
+  const toggle = window.getByRole('switch', { name: 'Enable Hello' });
+  await toggle.click();
+  await expect(window.getByRole('dialog')).toContainText('Run a program in the background');
+  await window.getByRole('button', { name: 'Turn on' }).click();
+  const first = await waitForStart();
+
+  process.kill(first[0], 'SIGKILL');
+  const second = await waitForStart(first[0]);
+  await toggle.click();
+  await expect(toggle).not.toBeChecked();
+  await expect.poll(() => second.filter(isRunning)).toEqual([]);
+
+  await toggle.click();
+  const third = await waitForStart(second[0]);
+  await rm(join(dataFolder, 'stopped.json'), { force: true });
+  await quit(app);
+  await expect.poll(() => third.filter(isRunning)).toEqual([]);
+  // Windows has no way to ask a program to stop.
+  if (process.platform !== 'win32') expect(existsSync(join(dataFolder, 'stopped.json'))).toBe(true);
+
+  const reopened = await launchApp();
+  const fourth = await waitForStart(third[0]);
+  await quit(reopened);
+  await expect.poll(() => fourth.filter(isRunning)).toEqual([]);
+});

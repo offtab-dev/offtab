@@ -1,15 +1,20 @@
 import { join } from 'node:path';
 import { app, dialog, session, shell } from 'electron';
 import type { BrowserWindow, Tray } from 'electron';
+import { createAppBackends } from './app-backends';
+import { createAppLogs } from './app-log';
 import { setAppMenu } from './app-menu';
 import { createAppCatalogue, keepRefreshing } from './app-catalogue';
-import { deleteAppData } from './app-data';
+import { APP_DATA_DIR, deleteAppData } from './app-data';
 import type { Apps } from './app-handlers';
 import { AppLifecycle } from './app-lifecycle';
+import { createAppPythonResolver } from './app-python';
 import { createAppStateStore, loadAppState } from './app-state';
 import type { AppStateStore } from './app-state';
 import { loadAppsDirectory } from './apps-directory';
 import type { AppsDirectory } from './apps-directory';
+import { createBackends } from './backends';
+import type { Backends } from './backends';
 import { CommandRunner } from './command-runner';
 import { devCsp } from './content-security-policy';
 import { ensureDataDir } from './data-folder';
@@ -63,19 +68,46 @@ const applyDevCsp = (serverUrl: string): void => {
   );
 };
 
+/** Stops everything apps are running, giving their backends time to finish. */
+const stopAppsOnQuit = (commands: CommandRunner, backends: Backends): void => {
+  const stopBackends = async (): Promise<void> => {
+    await backends.stopAll();
+    app.exit();
+  };
+  app.on('will-quit', (event) => {
+    commands.stopAll();
+    if (backends.names().length === 0) return;
+    event.preventDefault();
+    void stopBackends();
+  });
+};
+
 const startApps = async (appsDirectory: AppsDirectory): Promise<Apps> => {
   const appsLogger = createLogger('apps');
   const installedApps = await loadInstalledApps(appsLogger);
   const catalogue = createAppCatalogue({ appsDirectory, installedApps, logger: appsLogger });
-  const commands = new CommandRunner(join(LOG_DIR, 'apps'));
-  const hooks = new HookRunner(commands, await writeNodeShim());
-  app.on('will-quit', () => {
-    commands.stopAll();
+  const openLog = createAppLogs(join(LOG_DIR, 'apps'));
+  const commands = new CommandRunner(openLog);
+  const binDir = await writeNodeShim();
+  const resolvePython = createAppPythonResolver({ commands, logger: appsLogger });
+  const backends = createBackends({
+    findPython: ({ name, path }, signal) => resolvePython(name, path, signal),
+    openLog,
+    dataRoot: APP_DATA_DIR,
+    binDir,
   });
-  const lifecycle = new AppLifecycle({
+  stopAppsOnQuit(commands, backends);
+  const appBackends = createAppBackends({
+    backends,
     catalogue,
     installedApps,
-    hooks,
+    logger: appsLogger,
+  });
+  const lifecycle = new AppLifecycle({
+    backends: appBackends,
+    catalogue,
+    installedApps,
+    hooks: new HookRunner(commands, binDir),
     deleteData: deleteAppData,
     logger: appsLogger,
   });
@@ -83,6 +115,7 @@ const startApps = async (appsDirectory: AppsDirectory): Promise<Apps> => {
     await catalogue.refresh();
     // Not awaited: a slow onUpdate mustn't stop Offtab noticing other changes.
     void lifecycle.updateChanged();
+    appBackends.sync();
   };
   await keepRefreshing(lookForApps, appsLogger);
   return { catalogue, lifecycle, installedApps };

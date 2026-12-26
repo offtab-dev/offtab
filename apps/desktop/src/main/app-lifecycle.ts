@@ -4,6 +4,7 @@ import type { AppApproval } from '../shared/app-approval';
 import { OfftabError } from '../shared/errors';
 import { HOOK_NAMES } from '../shared/hook-names';
 import type { HookName } from '../shared/hook-names';
+import type { AppBackends } from './app-backends';
 import type { AppCatalogue, UsableApp } from './app-catalogue';
 import type { CommandResult } from './command-runner';
 import type { HookRunner } from './hook-runner';
@@ -16,6 +17,7 @@ const UNINSTALL_TIMEOUT_SECONDS = 120;
 const DEFAULT_TIMEOUT_SECONDS = 30;
 
 interface LifecycleDeps {
+  readonly backends: Pick<AppBackends, 'hold' | 'release'>;
   readonly catalogue: Pick<AppCatalogue, 'find' | 'list' | 'refresh'>;
   readonly installedApps: Pick<InstalledApps, 'getAll' | 'set' | 'remove'>;
   readonly deleteData: (name: string) => Promise<void>;
@@ -31,13 +33,14 @@ const timeoutSecondsOf = (hook: HookName, { setup }: Manifest): number => {
 };
 
 /** Everything the user must agree to before the app runs. */
-export const approvalFor = ({ permissions, setup }: Manifest): AppApproval => {
+export const approvalFor = ({ permissions, backend, setup }: Manifest): AppApproval => {
   const hooks: AppApproval['hooks'] = {};
   for (const hook of HOOK_NAMES) {
     const command = setup?.[hook];
     if (command !== undefined) hooks[hook] = command;
   }
-  return { permissions, hooks };
+  // Asked for even if the app forgot to, because a backend can do anything a program can.
+  return { permissions: backend ? { ...permissions, backend: true } : permissions, hooks };
 };
 
 const failureMessage = (
@@ -123,6 +126,7 @@ export class AppLifecycle {
       if (app?.state !== 'missing') {
         throw new OfftabError('APP_NOT_MISSING', "This app's folder is back, so Offtab kept it.");
       }
+      await this.deps.backends.hold(name);
       if (!shouldKeepData) await this.deps.deleteData(name);
       this.deps.installedApps.remove(name);
     });
@@ -140,6 +144,7 @@ export class AppLifecycle {
   private async update(name: string): Promise<void> {
     await this.exclusively(name, async () => {
       const version = this.deps.catalogue.find(name)?.manifest.version;
+      await this.deps.backends.hold(name);
       await this.runOrWarn(name, 'onUpdate');
       const saved = this.deps.installedApps.getAll().get(name);
       if (!saved || version === undefined) return;
@@ -171,6 +176,7 @@ export class AppLifecycle {
   private async disableNow(name: string): Promise<void> {
     const saved = this.deps.installedApps.getAll().get(name);
     if (!saved?.isEnabled) return;
+    await this.deps.backends.hold(name);
     await this.runOrWarn(name, 'onDisable');
     this.deps.installedApps.set(name, { ...saved, isEnabled: false });
   }
@@ -195,6 +201,7 @@ export class AppLifecycle {
       await action();
     } finally {
       this.busy.delete(name);
+      this.deps.backends.release(name);
     }
   }
 

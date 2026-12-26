@@ -28,6 +28,8 @@ export interface PackagesRequest {
   /** Offtab's folder for the app's data. The packages go in `deps`. */
   readonly dataFolder: string;
   readonly python: Python;
+  /** Stops an install that's running. */
+  readonly signal?: AbortSignal | undefined;
 }
 
 interface PackagesDeps {
@@ -66,7 +68,7 @@ const swapIn = async (folders: Folders): Promise<void> => {
 
 /** Installs into a new folder first, so a failure leaves the last working packages alone. */
 const install = async (
-  { appName, appFolder, python }: PackagesRequest,
+  { appName, appFolder, python, signal }: PackagesRequest,
   folders: Folders,
   stamp: Stamp,
   commands: PackagesDeps['commands'],
@@ -86,6 +88,7 @@ const install = async (
       cwd: appFolder,
       timeoutMs: INSTALL_TIMEOUT_MS,
       env: PIP_ENV,
+      signal,
     });
     if (result.outcome !== 'ok') {
       const message = `Python packages couldn't be installed. See ~/.offtab/logs/apps/${appName}.log.`;

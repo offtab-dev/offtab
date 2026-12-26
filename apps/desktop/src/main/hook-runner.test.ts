@@ -2,6 +2,7 @@ import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { createAppLogs } from './app-log';
 import { CommandRunner } from './command-runner';
 import { HookRunner } from './hook-runner';
 import type { HookRun } from './hook-runner';
@@ -21,7 +22,7 @@ let runner: HookRunner;
 
 beforeEach(async () => {
   folder = await mkdtemp(join(tmpdir(), "offtab-hook's-"));
-  commands = new CommandRunner(join(folder, 'logs'));
+  commands = new CommandRunner(createAppLogs(join(folder, 'logs')));
   runner = new HookRunner(commands, join(folder, 'bin'));
 });
 

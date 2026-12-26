@@ -1,11 +1,7 @@
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
-import { closeSync, mkdirSync, openSync, writeSync } from 'node:fs';
-import { join } from 'node:path';
-import { rotateLogIfFull } from './log-rotation';
-
-const isWindows = process.platform === 'win32';
-const OWNER_ONLY = 0o600;
+import type { OpenAppLog } from './app-log';
+import { killTree, TREE_OPTIONS } from './process-tree';
 
 export interface CommandRun {
   readonly appName: string;
@@ -19,6 +15,8 @@ export interface CommandRun {
   readonly cwd: string;
   readonly timeoutMs: number;
   readonly env?: Readonly<Record<string, string>>;
+  /** Stops the command early. */
+  readonly signal?: AbortSignal | undefined;
 }
 
 export type CommandResult =
@@ -27,44 +25,28 @@ export type CommandResult =
   | { readonly outcome: 'timeout' }
   | { readonly outcome: 'not-started'; readonly cause: Error };
 
-/** Stops a process and everything it started. On Linux and macOS each command leads its own group. */
-const killTree = ({ pid }: ChildProcess): void => {
-  if (pid === undefined) return;
-  if (isWindows) {
-    spawnSync('taskkill', ['/pid', String(pid), '/T', '/F'], { windowsHide: true });
-    return;
-  }
-  try {
-    process.kill(-pid, 'SIGKILL');
-  } catch {
-    // The whole group has already exited.
-  }
-};
-
 const describeResult = (result: CommandResult): string => {
   if (result.outcome === 'failed') return `failed (exit code ${String(result.exitCode)})`;
   if (result.outcome === 'not-started') return `couldn't start (${result.cause.message})`;
   return result.outcome;
 };
 
-/** Runs commands for apps, with their output in `{logDir}/{app name}.log`. */
+/** Runs commands for apps, with their output in each app's log. */
 export class CommandRunner {
   private readonly running = new Set<ChildProcess>();
 
-  constructor(private readonly logDir: string) {}
+  constructor(private readonly openLog: OpenAppLog) {}
 
   async run(command: CommandRun): Promise<CommandResult> {
+    command.signal?.throwIfAborted();
     const log = this.openLog(command.appName);
-    const note = (text: string): void => {
-      writeSync(log, `[${new Date().toISOString()}] ${command.label}: ${text}\n`);
-    };
     try {
-      note(command.description);
-      const result = await this.waitFor(this.start(command, log), command.timeoutMs);
-      note(describeResult(result));
+      log.note(command.label, command.description);
+      const result = await this.waitFor(this.start(command, log.getFile()), command);
+      log.note(command.label, describeResult(result));
       return result;
     } finally {
-      closeSync(log);
+      log.close();
     }
   }
 
@@ -73,32 +55,31 @@ export class CommandRunner {
     for (const child of this.running) killTree(child);
   }
 
-  private openLog(appName: string): number {
-    mkdirSync(this.logDir, { recursive: true, mode: 0o700 });
-    const file = join(this.logDir, `${appName}.log`);
-    rotateLogIfFull(file);
-    return openSync(file, 'a', OWNER_ONLY);
-  }
-
   private start({ program, args, cwd, env }: CommandRun, log: number): ChildProcess {
     // The output goes straight to the file. With a pipe, a command that leaves a process running in
     // the background would never look finished.
     return spawn(program, args, {
+      ...TREE_OPTIONS,
       cwd,
       env: { ...process.env, ...env },
       stdio: ['ignore', log, log],
-      detached: !isWindows,
-      windowsHide: true,
     });
   }
 
-  private async waitFor(child: ChildProcess, timeoutMs: number): Promise<CommandResult> {
+  private async waitFor(
+    child: ChildProcess,
+    { timeoutMs, signal }: CommandRun,
+  ): Promise<CommandResult> {
     this.running.add(child);
     let hasTimedOut = false;
+    const stop = (): void => {
+      killTree(child);
+    };
     const timer = setTimeout(() => {
       hasTimedOut = true;
-      killTree(child);
+      stop();
     }, timeoutMs);
+    signal?.addEventListener('abort', stop);
 
     const result = await new Promise<CommandResult>((resolve) => {
       child.once('error', (cause) => {
@@ -110,6 +91,7 @@ export class CommandRunner {
       });
     });
     clearTimeout(timer);
+    signal?.removeEventListener('abort', stop);
     this.running.delete(child);
     return result;
   }

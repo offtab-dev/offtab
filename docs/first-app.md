@@ -98,4 +98,5 @@ Without dev mode, open another page and come back to see your edits.
 - [Use React](react.md) for bigger pages.
 - Use the theme, open other pages and show a badge with the [SDK](app-sdk.md).
 - [Style your app](styling.md) to match Offtab.
+- [Add a backend](backends.md) to run code while the page is closed.
 - Keep your code somewhere else and put a symlink to it in the apps folder.

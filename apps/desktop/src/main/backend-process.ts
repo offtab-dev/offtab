@@ -1,0 +1,103 @@
+import { spawn } from 'node:child_process';
+import { mkdir } from 'node:fs/promises';
+import { delimiter, join } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
+import type { AppLog, OpenAppLog } from './app-log';
+import type { AppPython } from './app-python';
+import { backendCommand } from './backend-command';
+import type { BackendConfig } from './backend-command';
+import { stopTree, TREE_OPTIONS } from './process-tree';
+
+const STOP_GRACE_MS = 5000;
+const LAST_OUTPUT_MS = 1000;
+export const LOG_LABEL = 'backend';
+
+export interface BackendApp {
+  readonly name: string;
+  /** The app's folder. */
+  readonly path: string;
+  readonly config: BackendConfig;
+}
+
+/** What Offtab needs to send a backend a request. */
+export interface BackendConnection {
+  readonly port: number;
+  /** Signs requests, so the backend can tell they're from Offtab. New each time it starts. */
+  readonly secret: string;
+}
+
+export interface BackendDeps {
+  readonly findPython: (app: BackendApp, signal: AbortSignal) => Promise<AppPython>;
+  readonly openLog: OpenAppLog;
+  /** Holds a folder for each app's data. */
+  readonly dataRoot: string;
+  /** Put first on the PATH, so backends find Offtab's `node`. */
+  readonly binDir: string;
+}
+
+export interface BackendProcess {
+  /** Aborted when the process has ended, or couldn't start. */
+  readonly ended: AbortSignal;
+  /** Resolves once the process and everything it started have gone. */
+  readonly stop: () => Promise<void>;
+}
+
+/** What every backend is told. Makes the app's data folder. */
+const environmentFor = async (
+  { name }: BackendApp,
+  { port, secret }: BackendConnection,
+  { dataRoot, binDir }: BackendDeps,
+): Promise<Readonly<Record<string, string>>> => {
+  const dataFolder = join(dataRoot, name);
+  await mkdir(dataFolder, { recursive: true, mode: 0o700 });
+  return {
+    PATH: [binDir, process.env.PATH ?? ''].join(delimiter),
+    PORT: String(port),
+    OFFTAB_APP_NAME: name,
+    OFFTAB_DATA_DIR: dataFolder,
+    OFFTAB_SECRET: secret,
+  };
+};
+
+/** Starts a backend's process. `stopping` gives up while it's still being prepared. */
+export const startBackendProcess = async (
+  app: BackendApp,
+  connection: BackendConnection,
+  log: AppLog,
+  deps: BackendDeps,
+  stopping: AbortSignal,
+): Promise<BackendProcess> => {
+  const command = await backendCommand(app.config, app.path, () => deps.findPython(app, stopping));
+  const env = await environmentFor(app, connection, deps);
+  stopping.throwIfAborted();
+
+  const child = spawn(command.program, command.args, {
+    ...TREE_OPTIONS,
+    cwd: app.path,
+    env: { ...process.env, ...env, ...command.env },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  const outputs = [child.stdout, child.stderr];
+  for (const output of outputs) output.on('data', log.write);
+
+  const ended = new AbortController();
+  const closed = new Promise((resolve) => child.once('close', resolve));
+  child.once('error', (error) => {
+    log.note(LOG_LABEL, `couldn't start (${error.message})`);
+    ended.abort();
+  });
+  child.once('exit', (code, signal) => {
+    log.note(LOG_LABEL, `stopped (${signal ?? `exit code ${String(code)}`})`);
+    ended.abort();
+  });
+
+  return {
+    ended: ended.signal,
+    stop: async () => {
+      await stopTree(child, STOP_GRACE_MS);
+      // The last output, such as why it crashed, can arrive after it has exited.
+      await Promise.race([closed, sleep(LAST_OUTPUT_MS, undefined, { ref: false })]);
+      for (const output of outputs) output.destroy();
+    },
+  };
+};
