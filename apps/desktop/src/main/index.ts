@@ -2,6 +2,8 @@ import { join } from 'node:path';
 import { app, dialog, session, shell } from 'electron';
 import type { BrowserWindow, Tray } from 'electron';
 import { AppBackends } from './app-backends';
+import { startAppCallServer } from './app-call-server';
+import type { AppCallServer } from './app-call-server';
 import { appLogFile, createAppLogs } from './app-log';
 import { setAppMenu } from './app-menu';
 import { createAppCatalogue, keepRefreshing } from './app-catalogue';
@@ -85,7 +87,10 @@ const stopAppsOnQuit = (commands: CommandRunner, backends: Backends): void => {
   });
 };
 
-const startApps = async (appsDirectory: AppsDirectory): Promise<Apps> => {
+const startApps = async (
+  appsDirectory: AppsDirectory,
+  callServer: AppCallServer,
+): Promise<Apps> => {
   const appsLogger = createLogger('apps');
   const installedApps = await loadInstalledApps(appsLogger);
   const catalogue = createAppCatalogue({ appsDirectory, installedApps, logger: appsLogger });
@@ -101,6 +106,7 @@ const startApps = async (appsDirectory: AppsDirectory): Promise<Apps> => {
     binDir,
     clients,
     keeper: await createBackendKeeper(appsLogger),
+    callServer,
   });
   stopAppsOnQuit(commands, backends);
   const appBackends = new AppBackends({ backends, catalogue, installedApps, logger: appsLogger });
@@ -164,6 +170,20 @@ const showTray = (open: () => void, notifications: NotificationStore): void => {
   });
 };
 
+/** The window hides when it's closed. These bring it back. */
+const letUserReopen = (
+  window: BrowserWindow,
+  notifications: NotificationStore,
+  hasTray: boolean,
+): void => {
+  const open = (): void => {
+    revealWindow(window);
+  };
+  if (hasTray) showTray(open, notifications);
+  app.on('second-instance', open);
+  app.on('activate', open);
+};
+
 const serveFiles = ({ catalogue, backends }: Apps): void => {
   handleOfftabProtocol({
     uiRoot: UI_ROOT,
@@ -185,7 +205,9 @@ const start = async (): Promise<void> => {
     loadNotifications(),
     canShowTrayIcon(),
   ]);
-  const apps = await startApps(appsDirectory);
+  const callServer = await startAppCallServer(createLogger('app-calls'));
+  app.on('quit', callServer.close);
+  const apps = await startApps(appsDirectory, callServer);
   const store = createAppStateStore(state);
 
   setAppMenu();
@@ -210,13 +232,8 @@ const start = async (): Promise<void> => {
     logger: ipcLogger,
   });
   registerIpc(dispatcher, isOfftabUrl, ipcLogger);
-  const open = (): void => {
-    revealWindow(window);
-  };
-
-  if (hasTray) showTray(open, notifications);
-  app.on('second-instance', open);
-  app.on('activate', open);
+  callServer.serve(dispatcher);
+  letUserReopen(window, notifications, hasTray);
 };
 
 const main = async (): Promise<void> => {

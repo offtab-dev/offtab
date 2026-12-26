@@ -114,6 +114,12 @@ export const ipcContract = {
 
 export type IpcContract = typeof ipcContract;
 export type IpcChannel = keyof IpcContract;
+
+/**
+ * The channels that apps' own processes can call too, such as their backends. The rest control
+ * Offtab, or trust the caller to say which app it is.
+ */
+export const APP_CHANNELS: ReadonlySet<IpcChannel> = new Set<IpcChannel>(['app.getInfo']);
 export type IpcRequest<C extends IpcChannel> = z.input<IpcContract[C]['request']>;
 export type IpcResponse<C extends IpcChannel> = z.output<IpcContract[C]['response']>;
 

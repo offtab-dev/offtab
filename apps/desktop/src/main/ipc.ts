@@ -27,7 +27,7 @@ export const registerIpc = (
         logger.warn("Rejected a call from a page that isn't Offtab's", { site: safeSiteOf(url) });
         return { ok: false, error: { code: 'FORBIDDEN_CALLER', message: 'Caller not allowed.' } };
       }
-      return dispatcher.dispatch({ site: siteOf(new URL(url)) }, channel, request);
+      return dispatcher.dispatch({ kind: 'page', site: siteOf(new URL(url)) }, channel, request);
     },
   );
 };

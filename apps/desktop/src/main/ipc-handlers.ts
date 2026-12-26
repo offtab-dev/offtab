@@ -48,7 +48,7 @@ export const createDispatcher = ({
   logger,
 }: HandlerDeps): IpcDispatcher => {
   const dispatcher = new IpcDispatcher(({ channel, code, caller, cause }) => {
-    const details = { channel, code, site: caller.site, cause };
+    const details = { channel, code, caller, cause };
     if (code === 'INTERNAL_ERROR') logger.error('IPC call failed', details);
     else logger.warn('IPC call rejected', details);
   });

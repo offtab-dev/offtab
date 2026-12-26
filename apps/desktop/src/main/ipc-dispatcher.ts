@@ -1,14 +1,15 @@
 import type { z } from 'zod';
 import { OfftabError } from '../shared/errors';
-import { ipcContract } from '../shared/ipc-contract';
+import { APP_CHANNELS, ipcContract } from '../shared/ipc-contract';
 import type { IpcChannel, IpcResponse } from '../shared/ipc-contract';
 import type { IpcResult } from '../shared/ipc-protocol';
 
 /** Who made a call. Feature 09 checks permissions against this. */
-export interface IpcCaller {
-  /** Scheme and host of the calling page, for example `offtab://ui`. */
-  readonly site: string;
-}
+export type IpcCaller =
+  /** One of Offtab's own pages. `site` is its scheme and host, for example `offtab://ui`. */
+  | { readonly kind: 'page'; readonly site: string }
+  /** An app's own process, such as its backend. */
+  | { readonly kind: 'app'; readonly name: string };
 
 /** Handlers for channels that return nothing may return `void`. */
 type HandlerResult<T> = T extends undefined ? void | Promise<void> : T | Promise<T>;
@@ -69,6 +70,10 @@ export class IpcDispatcher {
 
     if (!isChannel(channel))
       return reject('UNKNOWN_CHANNEL', `Unknown channel: ${String(channel)}`);
+
+    if (caller.kind === 'app' && !APP_CHANNELS.has(channel)) {
+      return reject('FORBIDDEN_CHANNEL', `Apps can't call ${channel}.`);
+    }
 
     const handler = this.handlers.get(channel);
     if (!handler) return reject('NO_HANDLER', `No handler for ${channel}.`);

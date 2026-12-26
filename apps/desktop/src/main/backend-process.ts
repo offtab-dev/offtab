@@ -1,7 +1,9 @@
 import { spawn } from 'node:child_process';
+import type { ChildProcess } from 'node:child_process';
 import { mkdir } from 'node:fs/promises';
 import { delimiter, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import type { AppCallServer } from './app-call-server';
 import type { AppLog, OpenAppLog } from './app-log';
 import type { AppPython } from './app-python';
 import { backendCommand } from './backend-command';
@@ -37,6 +39,8 @@ export interface BackendDeps {
   readonly binDir: string;
   readonly clients: ClientFiles;
   readonly keeper: BackendKeeper;
+  /** Lets a backend call Offtab. */
+  readonly callServer: Pick<AppCallServer, 'admit'>;
 }
 
 export interface BackendProcess {
@@ -63,6 +67,20 @@ const environmentFor = async (
   };
 };
 
+/** Aborted when the process ends or can't start, which the log says. */
+const watchForEnd = (child: ChildProcess, log: AppLog): AbortSignal => {
+  const ended = new AbortController();
+  child.once('error', (error) => {
+    log.note(LOG_LABEL, `couldn't start (${error.message})`);
+    ended.abort();
+  });
+  child.once('exit', (code, signal) => {
+    log.note(LOG_LABEL, `stopped (${signal ?? `exit code ${String(code)}`})`);
+    ended.abort();
+  });
+  return ended.signal;
+};
+
 /** Starts a backend's process. `stopping` gives up while it's still being prepared. */
 export const startBackendProcess = async (
   app: BackendApp,
@@ -73,35 +91,29 @@ export const startBackendProcess = async (
 ): Promise<BackendProcess> => {
   const findPython = () => deps.findPython(app, stopping);
   const command = await backendCommand(app.config, app.path, findPython, deps.clients);
-  const env = await environmentFor(app, connection, deps);
+  const appEnv = await environmentFor(app, connection, deps);
   stopping.throwIfAborted();
 
+  const access = deps.callServer.admit(app.name);
   const child = spawn(command.program, command.args, {
     ...TREE_OPTIONS,
     cwd: app.path,
-    env: { ...process.env, ...env, ...command.env },
+    env: { ...process.env, ...appEnv, ...access.env, ...command.env },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   const unwatch = child.pid === undefined ? undefined : deps.keeper.watch(child.pid);
   const outputs = [child.stdout, child.stderr];
   for (const output of outputs) output.on('data', log.write);
 
-  const ended = new AbortController();
+  const ended = watchForEnd(child, log);
   const closed = new Promise((resolve) => child.once('close', resolve));
-  child.once('error', (error) => {
-    log.note(LOG_LABEL, `couldn't start (${error.message})`);
-    ended.abort();
-  });
-  child.once('exit', (code, signal) => {
-    log.note(LOG_LABEL, `stopped (${signal ?? `exit code ${String(code)}`})`);
-    ended.abort();
-  });
 
   return {
-    ended: ended.signal,
+    ended,
     stop: async () => {
       await stopTree(child, STOP_GRACE_MS);
       unwatch?.();
+      access.revoke();
       // The last output, such as why it crashed, can arrive after it has exited.
       await Promise.race([closed, sleep(LAST_OUTPUT_MS, undefined, { ref: false })]);
       for (const output of outputs) output.destroy();

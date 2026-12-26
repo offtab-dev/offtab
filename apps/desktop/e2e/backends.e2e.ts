@@ -155,3 +155,26 @@ test("an app's page can call its backend", async ({ home, launchApp }) => {
   expect(crash.text).toContain('BACKEND_UNAVAILABLE');
   await waitUntilReady();
 });
+
+test("an app's backend can call Offtab, but not control it", async ({ home, window }) => {
+  const folder = join(home.dir, 'offtab-apps', 'hello');
+  await mkdir(folder);
+  await cp(join(import.meta.dirname, 'backends', 'calls-offtab.ts'), join(folder, 'server.ts'));
+  await writeFile(join(folder, 'app.json'), JSON.stringify(MANIFEST));
+  await window.getByRole('switch', { name: 'Enable Hello' }).click();
+  await window.getByRole('button', { name: 'Turn on' }).click();
+  await expect(window.getByRole('listitem').getByTitle('Backend running')).toBeVisible({
+    timeout: 15_000,
+  });
+
+  const callThroughBackend = (method: string): Promise<unknown> =>
+    window.evaluate(async (url) => (await fetch(url)).json(), `offtab://apps/hello/api/${method}`);
+  expect(await callThroughBackend('app.getInfo')).toMatchObject({
+    id: 1,
+    result: { platform: process.platform },
+  });
+  expect(await callThroughBackend('apps.list')).toMatchObject({
+    id: 1,
+    error: { code: 'FORBIDDEN_CHANNEL' },
+  });
+});

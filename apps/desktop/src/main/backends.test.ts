@@ -39,6 +39,7 @@ beforeEach(async () => {
     binDir: join(folder, 'bin'),
     clients: await writeClientFiles(join(folder, 'lib')),
     keeper: await createBackendKeeper(logger, join(folder, 'lib')),
+    callServer: { admit: () => ({ env: {}, revoke: () => undefined }) },
   });
 });
 

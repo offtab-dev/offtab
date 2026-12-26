@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { OfftabError } from '../shared/errors';
 import { IpcDispatcher } from './ipc-dispatcher';
-import type { IpcHandler } from './ipc-dispatcher';
+import type { IpcCaller, IpcHandler } from './ipc-dispatcher';
 
-const CALLER = { site: 'offtab://ui' };
+const CALLER: IpcCaller = { kind: 'page', site: 'offtab://ui' };
 const INFO = { name: 'Offtab', version: '1.0.0', platform: 'linux' };
 
 const dispatcherWithInfo = (handler: IpcHandler<'app.getInfo'> = () => INFO): IpcDispatcher => {
@@ -37,15 +37,29 @@ describe('IpcDispatcher', () => {
   });
 
   it('returns the response and passes the caller to the handler', async () => {
-    let seenSite = '';
-    const dispatcher = dispatcherWithInfo((_request, caller) => {
-      seenSite = caller.site;
-      return INFO;
-    });
+    const handler = vi.fn(() => INFO);
+    const dispatcher = dispatcherWithInfo(handler);
 
     const result = await dispatcher.dispatch(CALLER, 'app.getInfo', undefined);
     expect(result).toEqual({ ok: true, value: INFO });
-    expect(seenSite).toBe('offtab://ui');
+    expect(handler).toHaveBeenCalledWith(undefined, CALLER);
+  });
+
+  it('lets an app call only the channels meant for apps', async () => {
+    const app: IpcCaller = { kind: 'app', name: 'hello' };
+    const handler = vi.fn(() => INFO);
+    const dispatcher = dispatcherWithInfo(handler);
+    const enable = vi.fn();
+    dispatcher.handle('apps.enable', enable);
+
+    expect(await dispatcher.dispatch(app, 'app.getInfo', undefined)).toEqual({
+      ok: true,
+      value: INFO,
+    });
+    expect(handler).toHaveBeenCalledWith(undefined, app);
+    const refused = await dispatcher.dispatch(app, 'apps.enable', { name: 'hello' });
+    expect(refused).toMatchObject({ ok: false, error: { code: 'FORBIDDEN_CHANNEL' } });
+    expect(enable).not.toHaveBeenCalled();
   });
 
   it('passes on the code of an OfftabError', async () => {
