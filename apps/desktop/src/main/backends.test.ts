@@ -5,12 +5,14 @@ import { join } from 'node:path';
 import { manifestSchema } from '@offtab/manifest/manifest-schema';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { isRunning, readStarted } from '../../e2e/backends/started';
+import { answerApiRequest } from './app-api';
 import { createAppLogs } from './app-log';
 import { retryDelaySeconds } from './backend';
 import { backendTypeOf } from './backend-command';
 import type { BackendConnection } from './backend-process';
 import { createBackends } from './backends';
 import type { Backends } from './backends';
+import { writeClientFiles } from './client-files';
 import { findPython } from './machine-python';
 
 const isWindows = process.platform === 'win32';
@@ -33,6 +35,7 @@ beforeEach(async () => {
     openLog: createAppLogs(join(folder, 'logs')),
     dataRoot: join(folder, 'data'),
     binDir: join(folder, 'bin'),
+    clients: await writeClientFiles(join(folder, 'lib')),
   });
 });
 
@@ -84,6 +87,22 @@ it.each([
     expect(started.pids.filter(isRunning)).toEqual([]);
   }, WAIT);
 });
+
+it.each(['api.ts', 'api.py'])(
+  '%s takes requests from Offtab, not straight to its port',
+  async (entryPoint) => {
+    run({ entryPoint });
+    const { port } = await waitForConnection();
+    const options = { method: 'POST', body: 'Goal' };
+    const direct = await fetch(`http://127.0.0.1:${String(port)}/api/goals?team=8`, options);
+    expect(direct.status).toBe(401);
+
+    const request = new Request('offtab://apps/hello/api/goals?team=8', options);
+    const deps = { findAppFolder: () => folder, connectionTo: backends.connectionTo };
+    const answer = await answerApiRequest(request, deps);
+    expect(await answer?.text()).toBe('POST /api/goals?team=8 Goal');
+  },
+);
 
 it('starts a killed backend again, without leaving its helper behind', async () => {
   run({ entryPoint: 'server.ts' });

@@ -6,6 +6,7 @@ import type { AppLog, OpenAppLog } from './app-log';
 import type { AppPython } from './app-python';
 import { backendCommand } from './backend-command';
 import type { BackendConfig } from './backend-command';
+import type { ClientFiles } from './client-files';
 import { stopTree, TREE_OPTIONS } from './process-tree';
 
 const STOP_GRACE_MS = 5000;
@@ -33,6 +34,7 @@ export interface BackendDeps {
   readonly dataRoot: string;
   /** Put first on the PATH, so backends find Offtab's `node`. */
   readonly binDir: string;
+  readonly clients: ClientFiles;
 }
 
 export interface BackendProcess {
@@ -67,7 +69,8 @@ export const startBackendProcess = async (
   deps: BackendDeps,
   stopping: AbortSignal,
 ): Promise<BackendProcess> => {
-  const command = await backendCommand(app.config, app.path, () => deps.findPython(app, stopping));
+  const findPython = () => deps.findPython(app, stopping);
+  const command = await backendCommand(app.config, app.path, findPython, deps.clients);
   const env = await environmentFor(app, connection, deps);
   stopping.throwIfAborted();
 

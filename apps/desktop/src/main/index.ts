@@ -15,6 +15,7 @@ import { loadAppsDirectory } from './apps-directory';
 import type { AppsDirectory } from './apps-directory';
 import { createBackends } from './backends';
 import type { Backends } from './backends';
+import { writeClientFiles } from './client-files';
 import { CommandRunner } from './command-runner';
 import { devCsp } from './content-security-policy';
 import { ensureDataDir } from './data-folder';
@@ -89,12 +90,14 @@ const startApps = async (appsDirectory: AppsDirectory): Promise<Apps> => {
   const openLog = createAppLogs(join(LOG_DIR, 'apps'));
   const commands = new CommandRunner(openLog);
   const binDir = await writeNodeShim();
+  const clients = await writeClientFiles();
   const resolvePython = createAppPythonResolver({ commands, logger: appsLogger });
   const backends = createBackends({
     findPython: ({ name, path }, signal) => resolvePython(name, path, signal),
     openLog,
     dataRoot: APP_DATA_DIR,
     binDir,
+    clients,
   });
   stopAppsOnQuit(commands, backends);
   const appBackends = createAppBackends({

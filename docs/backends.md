@@ -70,15 +70,58 @@ If your backend isn't running, or drops the request, the status is 503. The body
 Other programs on the computer can reach your port too. Offtab signs each request from your page, so
 your backend can refuse the rest. The health check isn't signed.
 
+`offtab` is there when Offtab starts your backend, with nothing to install. In Node:
+
+```js
+import { createServer } from 'node:http';
+import { buffer } from 'node:stream/consumers';
+import { isFromOfftab } from 'offtab';
+
+const server = createServer(async (request, response) => {
+  const body = await buffer(request);
+  if (request.url === '/health') return response.end('ok');
+  if (!isFromOfftab(request, body)) return response.writeHead(401).end();
+  response.end('Hello');
+});
+server.listen(Number(process.env.PORT), '127.0.0.1');
+```
+
+In Python:
+
+```python
+import os
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+import offtab
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        is_health_check = self.path == "/health"
+        if not is_health_check and not offtab.is_from_offtab(self.command, self.path, self.headers):
+            self.send_error(401)
+            return
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"Hello")
+
+
+HTTPServer(("127.0.0.1", int(os.environ["PORT"])), Handler).serve_forever()
+```
+
+For a request with a body, pass it as the last argument, as bytes. Both need the path and the body
+exactly as they arrived, before a framework decodes or parses them. In Express, for example, use
+`request.originalUrl`.
+
+### In another language
+
 The `X-Offtab-Proxy` header is `{timestamp}:{signature}`. To check it:
 
 1. Refuse it if `timestamp`, in seconds since 1970, is more than 60 seconds from now.
-2. Hash the body, as it arrived, with SHA-256. With no body, hash an empty one.
-3. Join these with colons: `{timestamp}:{method}:{path and query}:{body hash}`. Use the path as it
-   arrived, without decoding it.
+2. Hash the body with SHA-256. With no body, hash an empty one.
+3. Join these with colons: `{timestamp}:{method}:{path and query}:{body hash}`.
 4. Make an HMAC-SHA256 of that text, with `OFFTAB_SECRET` as the key.
-5. Compare it to `signature` with a constant-time function, such as Node's `timingSafeEqual` or
-   Python's `hmac.compare_digest`.
+5. Compare it to `signature` in constant time.
 
 Both hashes are lowercase hex.
 

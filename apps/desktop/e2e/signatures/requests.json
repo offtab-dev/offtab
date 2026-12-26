@@ -1,0 +1,189 @@
+{
+  "secret": "5f2b9c5f2b9c5f2b9c5f2b9c5f2b9c5f2b9c5f2b9c5f2b9c",
+  "now": 1790000000,
+  "cases": [
+    {
+      "name": "a POST with a body and an encoded path",
+      "isValid": true,
+      "method": "POST",
+      "path": "/api/goals%20for/8?name=a%2Fb&x",
+      "body": "{\"by\":\"Zo\u00eb\"}",
+      "header": "1790000000:a0eb0eafcfb533714f28bed9f525cb6ee30919f9af473e51cf01ab44c445bba5"
+    },
+    {
+      "name": "a GET with no body",
+      "isValid": true,
+      "method": "GET",
+      "path": "/api/scores",
+      "body": "",
+      "header": "1790000000:077b72374ff3e1c773e22ccf4387c9d10d3a91869901b05957317329d73b9223"
+    },
+    {
+      "name": "60 seconds old",
+      "isValid": true,
+      "method": "POST",
+      "path": "/api/goals%20for/8?name=a%2Fb&x",
+      "body": "{\"by\":\"Zo\u00eb\"}",
+      "header": "1789999940:939873d2a1a8e2e7b901307697f59e0f4cbb4c009c87c188cb9c97ab82aee7ff"
+    },
+    {
+      "name": "60 seconds ahead",
+      "isValid": true,
+      "method": "POST",
+      "path": "/api/goals%20for/8?name=a%2Fb&x",
+      "body": "{\"by\":\"Zo\u00eb\"}",
+      "header": "1790000060:3fd49a8faa975202e00b2c0cb5c83dcd3867209120c0e084c2b1041f572a281c"
+    },
+    {
+      "name": "61 seconds old",
+      "isValid": false,
+      "method": "POST",
+      "path": "/api/goals%20for/8?name=a%2Fb&x",
+      "body": "{\"by\":\"Zo\u00eb\"}",
+      "header": "1789999939:bf3207987021e27e64ec205548e67f400aede4dc7946470f8fbdce6106f12852"
+    },
+    {
+      "name": "61 seconds ahead",
+      "isValid": false,
+      "method": "POST",
+      "path": "/api/goals%20for/8?name=a%2Fb&x",
+      "body": "{\"by\":\"Zo\u00eb\"}",
+      "header": "1790000061:07198fdb543cb75bf29b8a90d30c6c434cb09ad7f7a21c825d4a0c100818891b"
+    },
+    {
+      "name": "another method",
+      "isValid": false,
+      "method": "PUT",
+      "path": "/api/goals%20for/8?name=a%2Fb&x",
+      "body": "{\"by\":\"Zo\u00eb\"}",
+      "header": "1790000000:a0eb0eafcfb533714f28bed9f525cb6ee30919f9af473e51cf01ab44c445bba5"
+    },
+    {
+      "name": "another path",
+      "isValid": false,
+      "method": "POST",
+      "path": "/api/goals%20for/9?name=a%2Fb&x",
+      "body": "{\"by\":\"Zo\u00eb\"}",
+      "header": "1790000000:a0eb0eafcfb533714f28bed9f525cb6ee30919f9af473e51cf01ab44c445bba5"
+    },
+    {
+      "name": "a decoded path",
+      "isValid": false,
+      "method": "POST",
+      "path": "/api/goals for/8?name=a/b&x",
+      "body": "{\"by\":\"Zo\u00eb\"}",
+      "header": "1790000000:a0eb0eafcfb533714f28bed9f525cb6ee30919f9af473e51cf01ab44c445bba5"
+    },
+    {
+      "name": "no query",
+      "isValid": false,
+      "method": "POST",
+      "path": "/api/goals%20for/8",
+      "body": "{\"by\":\"Zo\u00eb\"}",
+      "header": "1790000000:a0eb0eafcfb533714f28bed9f525cb6ee30919f9af473e51cf01ab44c445bba5"
+    },
+    {
+      "name": "another body",
+      "isValid": false,
+      "method": "POST",
+      "path": "/api/goals%20for/8?name=a%2Fb&x",
+      "body": "{\"by\":\"Zoe\"}",
+      "header": "1790000000:a0eb0eafcfb533714f28bed9f525cb6ee30919f9af473e51cf01ab44c445bba5"
+    },
+    {
+      "name": "no body",
+      "isValid": false,
+      "method": "POST",
+      "path": "/api/goals%20for/8?name=a%2Fb&x",
+      "body": "",
+      "header": "1790000000:a0eb0eafcfb533714f28bed9f525cb6ee30919f9af473e51cf01ab44c445bba5"
+    },
+    {
+      "name": "a newer time with the old signature",
+      "isValid": false,
+      "method": "POST",
+      "path": "/api/goals%20for/8?name=a%2Fb&x",
+      "body": "{\"by\":\"Zo\u00eb\"}",
+      "header": "1790000001:a0eb0eafcfb533714f28bed9f525cb6ee30919f9af473e51cf01ab44c445bba5"
+    },
+    {
+      "name": "another secret",
+      "isValid": false,
+      "method": "POST",
+      "path": "/api/goals%20for/8?name=a%2Fb&x",
+      "body": "{\"by\":\"Zo\u00eb\"}",
+      "header": "1790000000:55078ff6e87974f35776e46821f75e82eb16412cc67d943ebe7e5b870bf2c56f"
+    },
+    {
+      "name": "no header",
+      "isValid": false,
+      "method": "POST",
+      "path": "/api/goals%20for/8?name=a%2Fb&x",
+      "body": "{\"by\":\"Zo\u00eb\"}"
+    },
+    {
+      "name": "an empty header",
+      "isValid": false,
+      "method": "POST",
+      "path": "/api/goals%20for/8?name=a%2Fb&x",
+      "body": "{\"by\":\"Zo\u00eb\"}",
+      "header": ""
+    },
+    {
+      "name": "no signature",
+      "isValid": false,
+      "method": "POST",
+      "path": "/api/goals%20for/8?name=a%2Fb&x",
+      "body": "{\"by\":\"Zo\u00eb\"}",
+      "header": "1790000000:"
+    },
+    {
+      "name": "a signature cut short",
+      "isValid": false,
+      "method": "POST",
+      "path": "/api/goals%20for/8?name=a%2Fb&x",
+      "body": "{\"by\":\"Zo\u00eb\"}",
+      "header": "1790000000:a0eb0eafcfb533714f28bed9f525cb6ee30919f9af473e51cf01ab44c445bb"
+    },
+    {
+      "name": "something after the signature",
+      "isValid": false,
+      "method": "POST",
+      "path": "/api/goals%20for/8?name=a%2Fb&x",
+      "body": "{\"by\":\"Zo\u00eb\"}",
+      "header": "1790000000:a0eb0eafcfb533714f28bed9f525cb6ee30919f9af473e51cf01ab44c445bba5\n"
+    },
+    {
+      "name": "a time that is not a number",
+      "isValid": false,
+      "method": "POST",
+      "path": "/api/goals%20for/8?name=a%2Fb&x",
+      "body": "{\"by\":\"Zo\u00eb\"}",
+      "header": "soon:a0eb0eafcfb533714f28bed9f525cb6ee30919f9af473e51cf01ab44c445bba5"
+    },
+    {
+      "name": "digits that are not ASCII",
+      "isValid": false,
+      "method": "POST",
+      "path": "/api/goals%20for/8?name=a%2Fb&x",
+      "body": "{\"by\":\"Zo\u00eb\"}",
+      "header": "\u0661\u0667\u0669\u0660\u0660\u0660\u0660\u0660\u0660\u0660:a0eb0eafcfb533714f28bed9f525cb6ee30919f9af473e51cf01ab44c445bba5"
+    },
+    {
+      "name": "a signature that is not hex",
+      "isValid": false,
+      "method": "POST",
+      "path": "/api/goals%20for/8?name=a%2Fb&x",
+      "body": "{\"by\":\"Zo\u00eb\"}",
+      "header": "1790000000:\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9"
+    },
+    {
+      "name": "a path that is not valid text",
+      "isValid": false,
+      "method": "POST",
+      "path": "/api/\udcff",
+      "body": "{\"by\":\"Zo\u00eb\"}",
+      "header": "1790000000:a0eb0eafcfb533714f28bed9f525cb6ee30919f9af473e51cf01ab44c445bba5"
+    }
+  ]
+}

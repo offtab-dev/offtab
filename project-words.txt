@@ -21,10 +21,13 @@ purelib
 pythonpath
 pythonunbuffered
 pyvenv
+surrogatepass
 taskkill
 timezone
+udcff
 unmaximize
 userns
 venv
 virtualenv
+wfile
 wght

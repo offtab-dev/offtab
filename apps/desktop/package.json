@@ -18,6 +18,7 @@
   },
   "devDependencies": {
     "@offtab/app-sdk": "workspace:*",
+    "@offtab/client-py": "workspace:*",
     "@offtab/manifest": "workspace:*",
     "@playwright/test": "1.66.1",
     "@tailwindcss/vite": "4.3.5",
@@ -26,6 +27,7 @@
     "@vitejs/plugin-react": "6.4.0",
     "electron": "45.8.2",
     "electron-vite": "6.0.0",
+    "offtab": "workspace:@offtab/client-node@*",
     "tailwindcss": "4.3.5",
     "vite": "8.4.5",
     "vitest": "5.1.2"
