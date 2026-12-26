@@ -3,7 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { UsableApp } from './app-catalogue';
 import type { AppSummary } from '../shared/app-summary';
 import { AppLifecycle, approvalFor } from './app-lifecycle';
-import type { HookResult, HookRun } from './hook-runner';
+import type { CommandResult } from './command-runner';
+import type { HookRun } from './hook-runner';
 import type { InstalledApp } from './installed-apps';
 
 const logger = { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() };
@@ -31,7 +32,7 @@ let saved: Map<string, InstalledApp>;
 let listed: AppSummary[];
 let deleteData: ReturnType<typeof vi.fn<(name: string) => Promise<void>>>;
 let runs: HookRun[];
-let results: Partial<Record<string, HookResult>>;
+let results: Partial<Record<string, CommandResult>>;
 let lifecycle: AppLifecycle;
 
 const setManifest = (setup: object, version?: string): void => {

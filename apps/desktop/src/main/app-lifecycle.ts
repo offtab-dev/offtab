@@ -5,7 +5,8 @@ import { OfftabError } from '../shared/errors';
 import { HOOK_NAMES } from '../shared/hook-names';
 import type { HookName } from '../shared/hook-names';
 import type { AppCatalogue, UsableApp } from './app-catalogue';
-import type { HookResult, HookRunner } from './hook-runner';
+import type { CommandResult } from './command-runner';
+import type { HookRunner } from './hook-runner';
 import type { InstalledApp, InstalledApps } from './installed-apps';
 import type { Logger } from './logger';
 
@@ -43,7 +44,7 @@ const failureMessage = (
   name: string,
   hook: HookName,
   seconds: number,
-  result: HookResult,
+  result: CommandResult,
 ): string => {
   const log = `See ~/.offtab/logs/apps/${name}.log.`;
   if (result.outcome === 'timeout') {

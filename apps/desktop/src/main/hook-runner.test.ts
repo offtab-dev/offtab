@@ -2,6 +2,7 @@ import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { CommandRunner } from './command-runner';
 import { HookRunner } from './hook-runner';
 import type { HookRun } from './hook-runner';
 import { writeNodeShim } from './node-shim';
@@ -15,15 +16,17 @@ const SLOW_TEST_MS = 30_000;
 vi.setConfig({ testTimeout: SLOW_TEST_MS });
 
 let folder: string;
+let commands: CommandRunner;
 let runner: HookRunner;
 
 beforeEach(async () => {
   folder = await mkdtemp(join(tmpdir(), "offtab-hook's-"));
-  runner = new HookRunner({ logDir: join(folder, 'logs'), binDir: join(folder, 'bin') });
+  commands = new CommandRunner(join(folder, 'logs'));
+  runner = new HookRunner(commands, join(folder, 'bin'));
 });
 
 afterEach(async () => {
-  runner.stopAll();
+  commands.stopAll();
   await rm(folder, { recursive: true, force: true, maxRetries: 5 });
 });
 
@@ -92,7 +95,7 @@ it('stops running hooks when Offtab quits', async () => {
   await writeEndlessTree();
   const result = run('node tree.cjs');
   const pids = await vi.waitFor(readPids, { timeout: SLOW_TEST_MS });
-  runner.stopAll();
+  commands.stopAll();
   expect((await result).outcome).toBe('failed');
   await vi.waitFor(() => {
     expect(pids.filter(isRunning)).toEqual([]);

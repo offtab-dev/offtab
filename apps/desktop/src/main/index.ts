@@ -10,6 +10,7 @@ import { createAppStateStore, loadAppState } from './app-state';
 import type { AppStateStore } from './app-state';
 import { loadAppsDirectory } from './apps-directory';
 import type { AppsDirectory } from './apps-directory';
+import { CommandRunner } from './command-runner';
 import { devCsp } from './content-security-policy';
 import { ensureDataDir } from './data-folder';
 import { HookRunner } from './hook-runner';
@@ -66,9 +67,10 @@ const startApps = async (appsDirectory: AppsDirectory): Promise<Apps> => {
   const appsLogger = createLogger('apps');
   const installedApps = await loadInstalledApps(appsLogger);
   const catalogue = createAppCatalogue({ appsDirectory, installedApps, logger: appsLogger });
-  const hooks = new HookRunner({ logDir: join(LOG_DIR, 'apps'), binDir: await writeNodeShim() });
+  const commands = new CommandRunner(join(LOG_DIR, 'apps'));
+  const hooks = new HookRunner(commands, await writeNodeShim());
   app.on('will-quit', () => {
-    hooks.stopAll();
+    commands.stopAll();
   });
   const lifecycle = new AppLifecycle({
     catalogue,

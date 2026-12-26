@@ -1,0 +1,62 @@
+import { realpath } from 'node:fs/promises';
+import { join } from 'node:path';
+import type { CommandRunner } from './command-runner';
+import { DATA_DIR } from './data-folder';
+import type { Logger } from './logger';
+import { createPythonFinder, isSupported } from './machine-python';
+import { ensurePackages, hasRequirements } from './python-packages';
+import { probePython } from './python-probe';
+import type { Python } from './python-probe';
+
+/** How to run an app's Python files. */
+export interface AppPython {
+  /** The interpreter's full path. */
+  readonly path: string;
+  /** Extra environment variables it needs. */
+  readonly env: Readonly<Record<string, string>>;
+}
+
+interface AppPythonDeps {
+  readonly commands: Pick<CommandRunner, 'run'>;
+  readonly logger: Logger;
+  readonly findPython?: () => Promise<Python>;
+  /** Holds a folder for each app's data. */
+  readonly dataRoot?: string;
+}
+
+/** The Python in the app's `.venv`, if it works. A half-made venv may run the computer's instead. */
+const findVenvPython = async (appFolder: string): Promise<string | undefined> => {
+  const venv = join(appFolder, '.venv');
+  const file = process.platform === 'win32' ? ['Scripts', 'python.exe'] : ['bin', 'python3'];
+  const path = join(venv, ...file);
+  const python = await probePython([path]);
+  if (!python || !isSupported(python)) return undefined;
+  try {
+    return (await realpath(python.prefix)) === (await realpath(venv)) ? path : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+/**
+ * Chooses the Python for an app: the computer's with the app's `requirements.txt` installed, or the
+ * app's own `.venv`, or the computer's as it is.
+ */
+export const createAppPythonResolver = ({
+  commands,
+  logger,
+  findPython = createPythonFinder(),
+  dataRoot = join(DATA_DIR, 'data'),
+}: AppPythonDeps) => {
+  return async (appName: string, appFolder: string): Promise<AppPython> => {
+    if (hasRequirements(appFolder)) {
+      const python = await findPython();
+      const dataFolder = join(dataRoot, appName);
+      const request = { appName, appFolder, dataFolder, python };
+      const packages = await ensurePackages(request, { commands, logger });
+      return { path: python.path, env: { PYTHONPATH: packages } };
+    }
+    const venvPython = await findVenvPython(appFolder);
+    return { path: venvPython ?? (await findPython()).path, env: {} };
+  };
+};

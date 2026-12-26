@@ -1,6 +1,7 @@
 cmdk
 commitlint
 corkboard
+cpython
 dialog
 dialogs
 fontsource
@@ -14,8 +15,13 @@ nvmrc
 offtab
 popups
 prefault
+purelib
+pythonpath
+pyvenv
 taskkill
 timezone
 unmaximize
 userns
+venv
+virtualenv
 wght
