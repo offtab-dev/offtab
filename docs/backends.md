@@ -91,6 +91,7 @@ In Python:
 ```python
 import os
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from socketserver import TCPServer
 
 import offtab
 
@@ -106,8 +107,18 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(b"Hello")
 
 
-HTTPServer(("127.0.0.1", int(os.environ["PORT"])), Handler).serve_forever()
+class Server(HTTPServer):
+    # HTTPServer looks up the computer's name here, which can stall on macOS.
+    def server_bind(self):
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address
+
+
+Server(("127.0.0.1", int(os.environ["PORT"])), Handler).serve_forever()
 ```
+
+The `Server` class skips a name lookup that `HTTPServer` makes before it listens. The lookup can
+stall on macOS, and Offtab gives a backend 30 seconds to start.
 
 For a request with a body, pass it as the last argument, as bytes. Both need the path and the body
 exactly as they arrived, before a framework decodes or parses them. In Express, for example, use

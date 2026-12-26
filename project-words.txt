@@ -21,6 +21,7 @@ purelib
 pythonpath
 pythonunbuffered
 pyvenv
+socketserver
 surrogatepass
 taskkill
 timezone

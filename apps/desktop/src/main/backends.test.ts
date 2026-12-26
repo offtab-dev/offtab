@@ -56,10 +56,10 @@ const run = (backend: object, version = '1.0.0'): void => {
 };
 
 const waitForConnection = (previous?: BackendConnection): Promise<BackendConnection> =>
-  vi.waitFor(() => {
+  vi.waitFor(async () => {
     const connection = backends.connectionTo('hello');
-    if (!connection || connection === previous) throw new Error("The backend isn't ready");
-    return connection;
+    if (connection && connection !== previous) return connection;
+    throw new Error(`The backend isn't ready. Its log:\n${await readLog()}`);
   }, WAIT);
 
 const readLog = () => readFile(join(folder, 'logs', 'hello.log'), 'utf8');

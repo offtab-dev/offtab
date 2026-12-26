@@ -2,6 +2,7 @@
 
 import os
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from socketserver import TCPServer
 
 import offtab
 
@@ -23,4 +24,11 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
 
-HTTPServer(("127.0.0.1", int(os.environ["PORT"])), Handler).serve_forever()
+class Server(HTTPServer):
+    # HTTPServer looks up the computer's name here, which can stall on macOS.
+    def server_bind(self) -> None:
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address
+
+
+Server(("127.0.0.1", int(os.environ["PORT"])), Handler).serve_forever()
