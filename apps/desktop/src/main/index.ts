@@ -1,8 +1,8 @@
 import { join } from 'node:path';
 import { app, dialog, session, shell } from 'electron';
 import type { BrowserWindow, Tray } from 'electron';
-import { createAppBackends } from './app-backends';
-import { createAppLogs } from './app-log';
+import { AppBackends } from './app-backends';
+import { appLogFile, createAppLogs } from './app-log';
 import { setAppMenu } from './app-menu';
 import { createAppCatalogue, keepRefreshing } from './app-catalogue';
 import { APP_DATA_DIR, deleteAppData } from './app-data';
@@ -41,6 +41,7 @@ import { BACKGROUND_COLORS } from '../shared/theme';
 
 const PRELOAD_PATH = join(import.meta.dirname, '../preload/index.cjs');
 const UI_ROOT = join(import.meta.dirname, '../renderer');
+const APP_LOG_DIR = join(LOG_DIR, 'apps');
 
 /** electron-vite's dev server, only set by `pnpm dev`. */
 const devServerUrl = app.isPackaged ? undefined : process.env.ELECTRON_RENDERER_URL;
@@ -87,7 +88,7 @@ const startApps = async (appsDirectory: AppsDirectory): Promise<Apps> => {
   const appsLogger = createLogger('apps');
   const installedApps = await loadInstalledApps(appsLogger);
   const catalogue = createAppCatalogue({ appsDirectory, installedApps, logger: appsLogger });
-  const openLog = createAppLogs(join(LOG_DIR, 'apps'));
+  const openLog = createAppLogs(APP_LOG_DIR);
   const commands = new CommandRunner(openLog);
   const binDir = await writeNodeShim();
   const clients = await writeClientFiles();
@@ -100,7 +101,7 @@ const startApps = async (appsDirectory: AppsDirectory): Promise<Apps> => {
     clients,
   });
   stopAppsOnQuit(commands, backends);
-  const appBackends = createAppBackends({
+  const appBackends = new AppBackends({
     backends,
     catalogue,
     installedApps,
@@ -121,7 +122,8 @@ const startApps = async (appsDirectory: AppsDirectory): Promise<Apps> => {
     appBackends.sync();
   };
   await keepRefreshing(lookForApps, appsLogger);
-  return { catalogue, lifecycle, installedApps, backends };
+  const logFileOf = (name: string): string => appLogFile(APP_LOG_DIR, name);
+  return { catalogue, lifecycle, installedApps, backends, appBackends, logFileOf };
 };
 
 const startNotifier = (

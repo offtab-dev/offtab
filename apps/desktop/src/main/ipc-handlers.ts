@@ -2,6 +2,7 @@ import { app } from 'electron';
 import type { BrowserWindow } from 'electron';
 import { BACKGROUND_COLORS } from '../shared/theme';
 import { handleApps } from './app-handlers';
+import { handleBackends } from './backend-handlers';
 import type { Apps } from './app-handlers';
 import type { AppStateStore } from './app-state';
 import type { AppsDirectory } from './apps-directory';
@@ -58,6 +59,7 @@ export const createDispatcher = ({
   }));
 
   handleApps(dispatcher, apps);
+  handleBackends(dispatcher, apps);
   handleAppsDirectory(dispatcher, appsDirectory, window);
   handleWindow(dispatcher, window);
   handleNotifications(dispatcher, notifications, notifier);

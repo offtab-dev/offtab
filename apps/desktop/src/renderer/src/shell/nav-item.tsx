@@ -24,7 +24,7 @@ const NavItemContent = ({ label, icon, isCollapsed, badge }: NavItemContentProps
     ) : (
       <span className="shrink-0">{icon}</span>
     )}
-    <span className={isCollapsed ? 'sr-only' : 'truncate'}>{label}</span>
+    <span className={isCollapsed ? 'sr-only' : 'grow truncate text-left'}>{label}</span>
     {badge}
   </>
 );

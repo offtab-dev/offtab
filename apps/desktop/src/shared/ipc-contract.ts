@@ -1,9 +1,11 @@
 import { z } from 'zod';
 import { appApprovalSchema } from './app-approval';
 import { appSummarySchema } from './app-summary';
+import { BACKEND_STATUSES } from './backend-status';
 import { newNotificationSchema, notificationSchema } from './notification';
 import { THEMES } from './theme';
 
+const nameSchema = z.object({ name: z.string() });
 const idsSchema = z.object({ ids: z.array(z.string()) });
 
 /** Every IPC channel the renderer can call, with its request and response schemas. */
@@ -60,6 +62,22 @@ export const ipcContract = {
     request: z.object({ name: z.string() }),
     response: z.object({ stamp: z.string() }),
   },
+  /** The last lines of an app's log. */
+  'apps.getLog': {
+    /** `knownStamp` is the last one the caller saw. */
+    request: z.object({ name: z.string(), knownStamp: z.string().nullable() }),
+    /** `text` is `null` when the log hasn't changed. */
+    response: z.object({ stamp: z.string(), text: z.string().nullable() }),
+  },
+  /** By app name. Only has apps that are on and have a backend. */
+  'backends.getStatuses': {
+    request: z.undefined(),
+    response: z.object({ statuses: z.record(z.string(), z.enum(BACKEND_STATUSES)) }),
+  },
+  'backends.start': { request: nameSchema, response: z.undefined() },
+  /** Stops it until it's started, its app is turned off and on, or Offtab restarts. */
+  'backends.stop': { request: nameSchema, response: z.undefined() },
+  'backends.restart': { request: nameSchema, response: z.undefined() },
   'appsDirectory.getStatus': {
     request: z.undefined(),
     /** `path` is the saved directory, or the suggested one when none has been chosen. */

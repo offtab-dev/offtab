@@ -16,11 +16,14 @@ export interface AppLog {
 
 export type OpenAppLog = (appName: string) => AppLog;
 
-/** Opens `{logDir}/{app name}.log`. A full log is set aside first, and a new one started. */
+export const appLogFile = (logDir: string, appName: string): string =>
+  join(logDir, `${appName}.log`);
+
+/** Opens an app's log. A full log is set aside first, and a new one started. */
 export const createAppLogs =
   (logDir: string): OpenAppLog =>
   (appName) => {
-    const file = join(logDir, `${appName}.log`);
+    const file = appLogFile(logDir, appName);
     const open = (): number => {
       mkdirSync(logDir, { recursive: true, mode: 0o700 });
       rotateLogIfFull(file);

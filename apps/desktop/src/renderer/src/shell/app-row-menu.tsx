@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import type { AppSummary } from '../../../shared/app-summary';
 import { useAppSwitchStore } from '../apps/app-switch-store';
 import { useAppsStore } from '../apps/apps-store';
+import { BackendMenuItems } from '../backends/backend-menu-items';
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -61,6 +62,10 @@ export const AppRowMenu = ({ app, isCollapsed, isOpen, onOpenChange }: AppRowMen
         >
           Show in folder
         </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => void navigate(`/logs/${app.name ?? ''}`)}>
+          Logs
+        </DropdownMenuItem>
+        <BackendMenuItems app={app} />
         <MarkReadItem appName={app.name ?? ''} />
         <DropdownMenuCheckboxItem
           checked={app.isDevMode}

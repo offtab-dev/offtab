@@ -3,6 +3,7 @@ import { useMatch } from 'react-router';
 import { AppGlyph } from '../apps/app-glyph';
 import { appPagePath } from '../../../shared/app-page-path';
 import { useNavBadgeStore } from '../apps/nav-badge-store';
+import { BackendDot } from '../backends/backend-dot';
 import { useNotificationsStore } from '../notifications/notifications-store';
 import { unreadIds } from '../notifications/unread-ids';
 import { AppRowMenu } from './app-row-menu';
@@ -54,7 +55,12 @@ export const AppRow = ({ app, isCollapsed }: AppRowProps) => {
           label={displayName}
           icon={<AppGlyph name={icon} size={ICON_SIZE} />}
           isCollapsed={isCollapsed}
-          badge={count > 0 && <NavBadge count={count} isCollapsed={isCollapsed} />}
+          badge={
+            <>
+              {count > 0 && <NavBadge count={count} isCollapsed={isCollapsed} />}
+              <BackendDot appName={app.name} isCollapsed={isCollapsed} />
+            </>
+          }
         />
         <AppRowMenu
           app={app.summary}

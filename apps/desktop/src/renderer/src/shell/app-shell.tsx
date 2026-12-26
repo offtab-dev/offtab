@@ -1,6 +1,8 @@
 import { Outlet, redirect, useLoaderData } from 'react-router';
 import { AppDialogs } from '../apps/app-dialogs';
 import { useAppsStore } from '../apps/apps-store';
+import { useBackendsStore } from '../backends/backends-store';
+import { useLogCommands } from '../logs/use-log-commands';
 import { initDoNotDisturb } from '../notifications/do-not-disturb-store';
 import { useNotificationsStore } from '../notifications/notifications-store';
 import { CommandPalette } from '../palette/command-palette';
@@ -19,6 +21,7 @@ export const appShellLoader = async () => {
     window.offtab.invoke('ui.getState'),
     useAppsStore.getState().refresh(),
     useNotificationsStore.getState().refresh(),
+    useBackendsStore.getState().refresh(),
   ]);
   if (useAppsStore.getState().directory?.state !== 'ready') return redirect('/welcome');
 
@@ -32,8 +35,10 @@ export const AppShell = () => {
   const { platform } = useLoaderData<typeof appShellLoader>();
   usePaletteShortcut(platform);
   useCoreCommands();
+  useLogCommands();
   usePolling(useAppsStore((state) => state.refresh));
   usePolling(useNotificationsStore((state) => state.refresh));
+  usePolling(useBackendsStore((state) => state.refresh));
 
   return (
     <div className="flex h-full">

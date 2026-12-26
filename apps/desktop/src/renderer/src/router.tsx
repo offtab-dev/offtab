@@ -1,6 +1,7 @@
 import { createHashRouter, Navigate } from 'react-router';
 import { AppPage } from './apps/app-page';
 import { ManageAppsPage } from './apps/manage-apps-page';
+import { LogsPage } from './logs/logs-page';
 import { SettingsPage } from './pages/settings-page';
 import { WelcomePage, welcomeLoader } from './pages/welcome-page';
 import { AppShell, appShellLoader } from './shell/app-shell';
@@ -29,6 +30,11 @@ export const router = createHashRouter([
         element: <ManageAppsPage />,
       },
       { path: 'apps/:name/*', handle: crumbs('Apps'), element: <AppPage /> },
+      {
+        path: 'logs/:name',
+        handle: { ...crumbs('Apps'), appCrumb: 'Logs' } satisfies RouteHandle,
+        element: <LogsPage />,
+      },
       { path: 'settings', handle: crumbs('Settings'), element: <SettingsPage /> },
     ],
   },

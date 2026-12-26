@@ -1,8 +1,8 @@
 import { manifestSchema } from '@offtab/manifest/manifest-schema';
 import { beforeEach, expect, it, vi } from 'vitest';
 import type { AppSummary } from '../shared/app-summary';
-import { createAppBackends } from './app-backends';
-import type { AppBackends } from './app-backends';
+import type { BackendStatus } from '../shared/backend-status';
+import { AppBackends } from './app-backends';
 import type { UsableApp } from './app-catalogue';
 import type { Backends } from './backends';
 import type { InstalledApp } from './installed-apps';
@@ -14,6 +14,7 @@ let isEnabled: boolean;
 let isReviewed: boolean;
 let app: UsableApp | undefined;
 let running: string[];
+let status: BackendStatus | undefined;
 let run: ReturnType<typeof vi.fn<Backends['run']>>;
 let stop: ReturnType<typeof vi.fn<Backends['stop']>>;
 let appBackends: AppBackends;
@@ -30,11 +31,12 @@ beforeEach(() => {
   isEnabled = true;
   isReviewed = true;
   running = [];
+  status = undefined;
   run = vi.fn();
   stop = vi.fn(() => Promise.resolve());
   setBackend({ entryPoint: 'server.js' });
-  appBackends = createAppBackends({
-    backends: { names: () => running, run, stop },
+  appBackends = new AppBackends({
+    backends: { names: () => running, run, stop, statusOf: () => status },
     catalogue: {
       find: () => app,
       list: () => (isListed ? [{ name: 'hello', isEnabled } as AppSummary] : []),
@@ -94,4 +96,51 @@ it('keeps it stopped while held', async () => {
   expect(run).not.toHaveBeenCalled();
   appBackends.release('hello');
   expect(run).toHaveBeenCalledOnce();
+});
+
+const shownStatus = () => appBackends.statuses().get('hello');
+
+it('keeps a backend stopped until the user starts it', async () => {
+  await appBackends.stop('hello');
+  appBackends.sync();
+  expect(run).not.toHaveBeenCalled();
+  expect(shownStatus()).toBe('stopped');
+
+  appBackends.start('hello');
+  expect(run).toHaveBeenCalledOnce();
+  expect(shownStatus()).toBe('starting');
+});
+
+it('forgets that the user stopped it once its app is off', async () => {
+  await appBackends.stop('hello');
+  isEnabled = false;
+  appBackends.sync();
+  isEnabled = true;
+  appBackends.sync();
+  expect(run).toHaveBeenCalledOnce();
+});
+
+it('restarts a backend, but not while app.json is broken', () => {
+  appBackends.restart('hello');
+  expect(stop).toHaveBeenCalledOnce();
+  expect(run).toHaveBeenCalledOnce();
+
+  app = undefined;
+  expect(() => {
+    appBackends.restart('hello');
+  }).toThrow('Check its app.json');
+  expect(stop).toHaveBeenCalledOnce();
+});
+
+it('has a status only for an app that is on and has a backend', () => {
+  status = 'running';
+  expect(shownStatus()).toBe('running');
+  status = undefined;
+  isReviewed = false;
+  expect(shownStatus()).toBe('needs-review');
+  setBackend();
+  expect(shownStatus()).toBeUndefined();
+  setBackend({ entryPoint: 'server.js' });
+  isEnabled = false;
+  expect(shownStatus()).toBeUndefined();
 });

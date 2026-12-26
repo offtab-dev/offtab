@@ -148,7 +148,13 @@ Python 3.10 or newer must be installed. Offtab uses the first of these that fits
 If `requirements.txt` points to other files, folders or URLs, Offtab installs it each time the
 backend starts.
 
-## If it doesn't work
+## See how it's doing
 
-Look in `~/.offtab/logs/apps/{name}.log`. It has everything your backend prints, and why Offtab
-couldn't start it.
+A dot beside your app in the sidebar shows whether its backend is running, starting, failing or
+stopped. Right-click the app to start, stop or restart the backend, or to open its logs. If your app
+has no pages, find its logs in the command palette.
+
+**Logs** shows everything your backend prints, and why Offtab couldn't start it. It has the last
+1,000 lines. The files are in `~/.offtab/logs/apps`.
+
+A backend you stop stays stopped until you start it, turn its app off and on, or restart Offtab.

@@ -1,4 +1,5 @@
 import { shell } from 'electron';
+import type { AppBackends } from './app-backends';
 import type { AppCatalogue } from './app-catalogue';
 import type { AppLifecycle } from './app-lifecycle';
 import type { Backends } from './backends';
@@ -13,6 +14,8 @@ export interface Apps {
   readonly lifecycle: AppLifecycle;
   readonly installedApps: InstalledApps;
   readonly backends: Pick<Backends, 'connectionTo'>;
+  readonly appBackends: AppBackends;
+  readonly logFileOf: (appName: string) => string;
 }
 
 export const handleApps = (

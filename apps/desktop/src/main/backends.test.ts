@@ -108,9 +108,14 @@ it('starts a killed backend again, without leaving its helper behind', async () 
   run({ entryPoint: 'server.ts' });
   const first = await waitForConnection();
   const { pids } = await readStarted(dataFolder);
+  expect(backends.statusOf('hello')).toBe('running');
   process.kill(pids[0], 'SIGKILL');
+  await vi.waitFor(() => {
+    expect(backends.statusOf('hello')).toBe('failing');
+  }, WAIT);
 
   const second = await waitForConnection(first);
+  expect(backends.statusOf('hello')).toBe('running');
   expect(second.secret).not.toBe(first.secret);
   expect((await readStarted(dataFolder)).pids[0]).not.toBe(pids[0]);
   expect(await readLog()).toContain('starting again in 1s');

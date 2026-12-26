@@ -1,3 +1,4 @@
+import type { BackendStatus } from '../shared/backend-status';
 import { runBackend } from './backend';
 import type { Backend } from './backend';
 import type { BackendApp, BackendConnection, BackendDeps } from './backend-process';
@@ -20,6 +21,8 @@ export interface Backends {
   readonly stopAll: () => Promise<void>;
   /** `undefined` unless the app's backend is ready for requests. */
   readonly connectionTo: (name: string) => BackendConnection | undefined;
+  /** `undefined` when the app has no backend running, or trying to. */
+  readonly statusOf: (name: string) => BackendStatus | undefined;
 }
 
 export const createBackends = (deps: BackendDeps): Backends => {
@@ -50,5 +53,6 @@ export const createBackends = (deps: BackendDeps): Backends => {
       await Promise.all([...entries.keys()].map(stop));
     },
     connectionTo: (name) => entries.get(name)?.backend.getConnection(),
+    statusOf: (name) => entries.get(name)?.backend.getStatus(),
   };
 };

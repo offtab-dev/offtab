@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import { setTimeout as sleep } from 'node:timers/promises';
+import type { BackendStatus } from '../shared/backend-status';
 import type { AppLog } from './app-log';
 import { waitUntilHealthy } from './backend-health';
 import { findPort } from './backend-port';
@@ -18,6 +19,7 @@ const STABLE_MS = 60_000;
 export interface Backend {
   /** `undefined` while it isn't ready for requests. */
   readonly getConnection: () => BackendConnection | undefined;
+  readonly getStatus: () => BackendStatus;
   /** Stops it for good. Resolves once every process has gone. */
   readonly stop: () => Promise<void>;
 }
@@ -35,7 +37,7 @@ interface RunOptions {
   readonly deps: BackendDeps;
   readonly log: AppLog;
   readonly stopping: AbortSignal;
-  /** Called with `undefined` when it can't take requests any more. */
+  /** Called with `undefined` when it can't take requests any more, or didn't start. */
   readonly onConnection: (connection: BackendConnection | undefined) => void;
 }
 
@@ -67,6 +69,7 @@ const tryOnce = async (options: RunOptions): Promise<number> => {
   try {
     return await runOnce(options);
   } catch (error) {
+    options.onConnection(undefined);
     if (!options.stopping.aborted) options.log.note(LOG_LABEL, String(error));
     return 0;
   }
@@ -103,8 +106,15 @@ export const runBackend = (
   const controller = new AbortController();
   const stopping = controller.signal;
   let connection: BackendConnection | undefined;
+  let hasFailed = false;
   const onConnection: RunOptions['onConnection'] = (current) => {
     connection = current;
+    hasFailed ||= current === undefined;
+  };
+  const getStatus = (): BackendStatus => {
+    if (stopping.aborted) return 'stopping';
+    if (connection) return 'running';
+    return hasFailed ? 'failing' : 'starting';
   };
 
   const run = async (): Promise<void> => {
@@ -120,6 +130,7 @@ export const runBackend = (
 
   return {
     getConnection: () => connection,
+    getStatus,
     stop: async () => {
       controller.abort();
       await finished;
