@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { DEFAULT_THEME, THEMES } from '../shared/theme';
 import { DATA_DIR } from './data-folder';
 import { readJsonFile, writeJsonFileSync } from './json-file';
+import type { Logger } from './logger';
 
 const STATE_FILE = join(DATA_DIR, 'state.json');
 const SAVE_DELAY_MS = 400;
@@ -33,18 +34,27 @@ export interface AppStateStore {
   readonly get: () => AppState;
   /** Changes the state and saves it shortly after, so bursts of changes write once. */
   readonly update: (changes: Partial<AppState>) => void;
-  /** Writes any pending change now. Call before the app exits. */
+  /** Writes any pending change now. Call before the app exits. Never throws. */
   readonly saveNow: () => void;
 }
 
 /** The one owner of `state.json`, so separate parts of Offtab never overwrite each other. */
-export const createAppStateStore = (initial: AppState): AppStateStore => {
+export const createAppStateStore = (
+  initial: AppState,
+  logger: Logger,
+  file: string = STATE_FILE,
+): AppStateStore => {
   let state = initial;
   let saveTimer: NodeJS.Timeout | undefined;
 
   const saveNow = (): void => {
     clearTimeout(saveTimer);
-    writeJsonFileSync(STATE_FILE, state);
+    try {
+      writeJsonFileSync(file, state);
+    } catch (error) {
+      // Such as a full disk. The next change tries again.
+      logger.warn("Offtab's state couldn't be saved", error);
+    }
   };
 
   return {

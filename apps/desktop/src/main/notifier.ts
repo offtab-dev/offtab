@@ -3,6 +3,7 @@ import { appPagePath } from '../shared/app-page-path';
 import { OfftabError } from '../shared/errors';
 import type { NewNotification, Notification, NotificationTarget } from '../shared/notification';
 import type { AppCatalogue, UsableApp } from './app-catalogue';
+import type { Logger } from './logger';
 import type { NotificationStore } from './notification-store';
 import type { Popup } from './popup';
 import { shorten } from './shorten';
@@ -20,6 +21,7 @@ interface NotifierDeps {
   /** Opens one of Offtab's pages, such as `/apps/hello`. */
   readonly openPage: (path: string) => void;
   readonly openLink: (url: string) => void;
+  readonly logger: Pick<Logger, 'warn'>;
 }
 
 export interface Notifier {
@@ -43,6 +45,19 @@ const iconPathOf = (app: UsableApp | undefined): string | undefined => {
   return app && iconPath !== undefined ? join(app.path, iconPath) : undefined;
 };
 
+const markReadIfPossible = (
+  id: string,
+  notifications: NotifierDeps['notifications'],
+  logger: NotifierDeps['logger'],
+): void => {
+  try {
+    notifications.markRead([id]);
+  } catch (error) {
+    // Such as a full disk. It can still be opened.
+    logger.warn("A notification couldn't be marked read", error);
+  }
+};
+
 export const createNotifier = ({
   catalogue,
   notifications,
@@ -50,9 +65,10 @@ export const createNotifier = ({
   showPopup,
   openPage,
   openLink,
+  logger,
 }: NotifierDeps): Notifier => {
   const open = ({ id, app, target }: Notification): void => {
-    notifications.markRead([id]);
+    markReadIfPossible(id, notifications, logger);
     if (target?.kind === 'link') openLink(target.url);
     else openPage(appPagePath(app, target?.route));
   };

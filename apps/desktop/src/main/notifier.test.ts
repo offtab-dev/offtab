@@ -29,6 +29,7 @@ const setUp = ({ isEnabled = true, isDoNotDisturb = false } = {}) => {
     },
     openPage: vi.fn(),
     openLink: vi.fn(),
+    logger: { warn: vi.fn() },
   };
   const notifier = createNotifier(deps);
   const send = (target: NotificationTarget | null): void => {
@@ -114,4 +115,15 @@ it("refuses an app that isn't on", () => {
     send(null);
   }).toThrow("isn't on");
   expect(notifications.add).not.toHaveBeenCalled();
+});
+
+it("opens a notification even if it can't be marked read", () => {
+  const { notifications, popups, send, openPage, logger } = setUp();
+  send(null);
+  notifications.markRead.mockImplementation(() => {
+    throw new Error('The disk is full');
+  });
+  popups[0]?.onClick();
+  expect(openPage).toHaveBeenCalledWith('/apps/matchday');
+  expect(logger.warn).toHaveBeenCalled();
 });

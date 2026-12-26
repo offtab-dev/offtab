@@ -154,6 +154,7 @@ const startNotifier = (
       showPage(window, path);
     },
     openLink: (url) => void openLink(url),
+    logger: notificationsLogger,
   });
 };
 
@@ -208,7 +209,7 @@ const start = async (): Promise<void> => {
   const callServer = await startAppCallServer(createLogger('app-calls'));
   app.on('quit', callServer.close);
   const apps = await startApps(appsDirectory, callServer);
-  const store = createAppStateStore(state);
+  const store = createAppStateStore(state, logger);
 
   setAppMenu();
   serveFiles(apps);
