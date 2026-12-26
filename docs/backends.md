@@ -3,6 +3,9 @@
 A backend is a program that runs while your app is on, even when its page is closed. Write it in
 JavaScript, TypeScript or Python, or use any program that runs on the computer.
 
+To start from a whole app, copy [Hello Node](../examples/hello-node) or
+[Hello Python](../examples/hello-python).
+
 ## Say what to run
 
 Add `backend` to `app.json`:
@@ -78,7 +81,8 @@ import { buffer } from 'node:stream/consumers';
 import { isFromOfftab } from 'offtab';
 
 const server = createServer(async (request, response) => {
-  const body = await buffer(request);
+  const body = await buffer(request).catch(() => null);
+  if (!body) return; // The request was dropped halfway.
   if (request.url === '/health') return response.end('ok');
   if (!isFromOfftab(request, body)) return response.writeHead(401).end();
   response.end('Hello');

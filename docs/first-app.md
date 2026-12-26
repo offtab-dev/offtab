@@ -93,8 +93,9 @@ Without dev mode, open another page and come back to see your edits.
 
 ## Next
 
-- Look at the examples: [plain JavaScript](../examples/hello-vanilla) and
-  [React](../examples/hello-react).
+- Look at the examples: [plain JavaScript](../examples/hello-vanilla),
+  [React](../examples/hello-react), and backends in [Node](../examples/hello-node) and
+  [Python](../examples/hello-python).
 - [Use React](react.md) for bigger pages.
 - Use the theme, open other pages and show a badge with the [SDK](app-sdk.md).
 - [Style your app](styling.md) to match Offtab.

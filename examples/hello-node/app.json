@@ -1,0 +1,23 @@
+{
+  "name": "hello-node",
+  "version": "1.0.0",
+  "displayName": "Hello Node",
+  "description": "A page with a Node backend.",
+  "license": "MIT",
+  "permissions": {
+    "backend": true
+  },
+  "ui": {
+    "entry": "ui/index.js",
+    "pages": [
+      {
+        "route": "/",
+        "label": "Hello",
+        "icon": "Hand"
+      }
+    ]
+  },
+  "backend": {
+    "entryPoint": "server.js"
+  }
+}

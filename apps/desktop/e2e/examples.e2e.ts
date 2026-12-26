@@ -1,9 +1,9 @@
-import { copyFile, cp, mkdir } from 'node:fs/promises';
+import { copyFile, cp, mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { ElectronApplication, Page } from '@playwright/test';
 import { build } from 'vite';
 import { expect, test } from './fixtures';
-import { sidebarLink } from './links';
+import { openDetails, sidebarLink } from './links';
 import { popupTitles, recordPopups } from './matchday';
 import { APP_DIR } from './test-home';
 import type { TestHome } from './test-home';
@@ -12,7 +12,7 @@ const EXAMPLES_DIR = join(APP_DIR, '../../examples');
 
 const folderFor = (home: TestHome, name: string): string => join(home.dir, 'offtab-apps', name);
 
-/** Both examples do the same, so they can be compared. */
+/** The examples without a backend do the same, so they can be compared. */
 const useExample = async (
   app: ElectronApplication,
   window: Page,
@@ -70,3 +70,42 @@ test('hello-vanilla works, and takes its styles with it', async ({ app, home, wi
   await useExample(app, window, 'Hello Vanilla');
   await expect(window.locator('link[href*="/hello-vanilla/"]')).toHaveCount(0);
 });
+
+/** The port each time the backend was ready, oldest first. */
+const readPorts = async (home: TestHome, name: string): Promise<string[]> => {
+  const log = await readFile(join(home.dir, '.offtab', 'logs', 'apps', `${name}.log`), 'utf8');
+  return [...log.matchAll(/ready on port (\d+)/g)].map(([, port = '']) => port);
+};
+
+for (const [name, displayName] of [
+  ['hello-node', 'Hello Node'],
+  ['hello-python', 'Hello Python'],
+] as const) {
+  test(`${name} works, and only answers Offtab`, async ({ home, window }) => {
+    await cp(join(EXAMPLES_DIR, name), folderFor(home, name), { recursive: true });
+    await window.getByRole('switch', { name: `Enable ${displayName}` }).click();
+    await window.getByRole('button', { name: 'Turn on' }).click();
+    const running = window.getByRole('listitem').getByTitle('Backend running');
+    await expect(running).toBeVisible({ timeout: 15_000 });
+
+    const main = window.getByRole('main');
+    await sidebarLink(window, displayName).click();
+    await expect(main).toContainText('Hellos so far: 0');
+    await main.getByRole('button', { name: 'Say hello' }).click();
+    await expect(main).toContainText('Hellos so far: 1');
+
+    const [port = ''] = await readPorts(home, name);
+    const url = `http://127.0.0.1:${port}`;
+    expect((await fetch(`${url}/health`)).status).toBe(200);
+    expect((await fetch(`${url}/api/hellos`)).status).toBe(401);
+    expect((await fetch(`${url}/api/hellos`, { method: 'POST' })).status).toBe(401);
+
+    // The count is still there after a restart, and the refused request didn't add to it.
+    await openDetails(window, displayName);
+    await main.getByRole('button', { name: 'Restart' }).click();
+    const starts = async () => (await readPorts(home, name)).length;
+    await expect.poll(starts, { timeout: 15_000 }).toBe(2);
+    await sidebarLink(window, displayName).click();
+    await expect(main).toContainText('Hellos so far: 1');
+  });
+}
