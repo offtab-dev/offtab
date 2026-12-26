@@ -1,3 +1,5 @@
+import type { AppNotifications } from './app-notifications.ts';
+
 export interface AppInfo {
   /** The `name` in `app.json`. */
   readonly name: string;
@@ -8,7 +10,7 @@ export interface AppInfo {
 export type Theme = 'dark' | 'light';
 
 /** What Offtab gives each page. The React hooks read the same object. */
-export interface AppContext {
+export interface AppContext extends AppNotifications {
   readonly app: AppInfo;
   readonly getTheme: () => Theme;
   /** Calls `listener` when the theme changes. Returns a function that stops it. */

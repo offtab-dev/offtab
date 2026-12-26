@@ -4,6 +4,7 @@
   "displayName": "Hello React",
   "description": "A first page made with React.",
   "license": "MIT",
+  "permissions": { "notifications": true },
   "ui": {
     "entry": "ui/index.js",
     "pages": [{ "route": "/", "label": "Hello", "icon": "Hand" }]

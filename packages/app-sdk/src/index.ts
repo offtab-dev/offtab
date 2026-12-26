@@ -1,4 +1,5 @@
 export type { AppContext, AppInfo, Mount, Theme } from './app-context.ts';
+export type { AppNotification, AppNotifications, NotifyOptions } from './app-notifications.ts';
 export { Badge } from './components/badge.tsx';
 export type { BadgeProps } from './components/badge.tsx';
 export { Button } from './components/button.tsx';
@@ -13,7 +14,14 @@ export { PageHeader } from './components/page-header.tsx';
 export type { PageHeaderProps } from './components/page-header.tsx';
 export { Toggle } from './components/toggle.tsx';
 export type { ToggleProps } from './components/toggle.tsx';
-export { useAppInfo, useNavBadge, useNavigate, usePortalContainer, useTheme } from './hooks.ts';
+export {
+  useAppInfo,
+  useNavBadge,
+  useNavigate,
+  useNotifications,
+  usePortalContainer,
+  useTheme,
+} from './hooks.ts';
 export { loadFonts } from './load-fonts.ts';
 export type { AppFont } from './load-fonts.ts';
 export { OfftabProvider } from './offtab-provider.ts';

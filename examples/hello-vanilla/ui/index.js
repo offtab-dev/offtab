@@ -21,6 +21,7 @@ export const mount = (element, context) => {
   const title = createText('h1', 'hello-title');
   const theme = createText('p', 'hello-muted');
   const button = createText('button', 'hello-button');
+  const notifyButton = createText('button', 'hello-button');
   const total = createText('p', 'hello-muted');
   let count = 0;
 
@@ -39,10 +40,15 @@ export const mount = (element, context) => {
     count += 1;
     showCount();
   });
+  notifyButton.type = 'button';
+  notifyButton.textContent = 'Notify me';
+  notifyButton.addEventListener('click', () => {
+    void context.notify({ title: 'Hello', body: `Hellos so far: ${count}` });
+  });
   showTheme();
   showCount();
   element.classList.add('hello-page');
-  element.append(title, theme, button, total);
+  element.append(title, theme, button, notifyButton, total);
 
   const stopThemeUpdates = context.onThemeChange(showTheme);
   return () => {

@@ -1,4 +1,12 @@
-import { Button, Card, PageHeader, useAppInfo, useNavBadge, useTheme } from '@offtab/app-sdk';
+import {
+  Button,
+  Card,
+  PageHeader,
+  useAppInfo,
+  useNavBadge,
+  useNotifications,
+  useTheme,
+} from '@offtab/app-sdk';
 import { useState } from 'react';
 import './index.css';
 
@@ -7,6 +15,7 @@ const STYLES = new URL(/* @vite-ignore */ 'index.css', import.meta.url).href;
 const HelloPage = () => {
   const { displayName } = useAppInfo();
   const theme = useTheme();
+  const { notify } = useNotifications();
   const [count, setCount] = useState(0);
   useNavBadge(count);
 
@@ -22,6 +31,11 @@ const HelloPage = () => {
           }}
         >
           Say hello
+        </Button>
+        <Button
+          onClick={() => void notify({ title: 'Hello', body: `Hellos so far: ${String(count)}` })}
+        >
+          Notify me
         </Button>
         <p className="text-muted">Hellos so far: {count}</p>
       </Card>

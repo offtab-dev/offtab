@@ -1,7 +1,7 @@
 # Hello Vanilla
 
-A page in plain JavaScript and CSS, with nothing to build. The button counts, and shows the count
-beside the app in the sidebar.
+A page in plain JavaScript and CSS, with nothing to build. One button counts, and shows the
+count beside the app in the sidebar. The other sends a notification.
 
 ## Try it
 

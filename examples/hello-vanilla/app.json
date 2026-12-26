@@ -4,6 +4,7 @@
   "displayName": "Hello Vanilla",
   "description": "A first page with no framework or build step.",
   "license": "MIT",
+  "permissions": { "notifications": true },
   "ui": {
     "entry": "ui/index.js",
     "pages": [{ "route": "/", "label": "Hello", "icon": "Hand" }]

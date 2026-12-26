@@ -21,6 +21,7 @@ npm install --save-dev ../offtab/packages/app-sdk
 |                        | `context.onThemeChange(listener)` | Calls `listener(theme)`; returns a function that stops it                                  |
 | `useNavigate()`        | `context.navigate(route)`         | Opens another of your pages, such as `/settings`                                           |
 | `useNavBadge(count)`   | `context.setNavBadge(count)`      | Shows a number beside your app in the sidebar; 0 clears it                                 |
+| `useNotifications()`   | `context`                         | [Sends and reads notifications](#notifications)                                            |
 | `usePortalContainer()` | `context.portalContainer`         | Where to put menus and dialogs in an [isolated app](styling.md#give-your-app-its-own-look) |
 | `loadFonts(fonts)`     | `loadFonts(fonts)`                | Loads [fonts](styling.md#fonts) from your app's files                                      |
 
@@ -79,6 +80,43 @@ export const mount = (element, context) => {
 };
 ```
 
+## Notifications
+
+A notification pops up on the desktop and stays in Offtab's notifications panel. In React, get these
+functions from `useNotifications()`. In `mount(element, context)`, they're on `context`.
+
+| Function                               | What it does                                                                      |
+| -------------------------------------- | --------------------------------------------------------------------------------- |
+| `notify({ title, body, link, route })` | Sends a notification                                                              |
+| `listNotifications()`                  | Gets your app's notifications, oldest first                                       |
+| `ackNotifications(ids)`                | Marks these notifications read, or all of your app's without `ids`                |
+| `onNotification(listener)`             | Calls `listener(notification)` for each new one; returns a function that stops it |
+
+```jsx
+import { Button, useNotifications } from '@offtab/app-sdk';
+
+const Scores = () => {
+  const { notify } = useNotifications();
+  const sendGoal = () => notify({ title: 'Goal', body: 'Everton 1-0', route: '/scores' });
+
+  return <Button onClick={sendGoal}>Test the goal alert</Button>;
+};
+
+export default Scores;
+```
+
+- `title` and `body` are required. Offtab cuts a title at 100 characters and a body at 1,000.
+- Clicking a notification opens its `link` in the browser, or its `route` in Offtab. Give one or the
+  other. With neither, it opens your app's first page.
+- A `link` must be http or https. A `route` starts with `/`.
+- Each notification in the list has an `id`, `title`, `body`, `createdAt` (milliseconds since 1970)
+  and `isRead`, and its `link` or `route`.
+- `onNotification` also hears about the ones your page sends. Stop it when your page closes.
+- The first three return promises, which fail if something is wrong, such as a `link` that isn't
+  allowed.
+- Offtab keeps notifications for 30 days, up to 1,000 across all apps.
+- Add `"notifications": true` to your [permissions](app-json.md#permissions).
+
 ## Components
 
 These React components look like Offtab and follow its theme:
@@ -123,7 +161,7 @@ export default Reminders;
 
 ## SDK level
 
-`SDK_LEVEL` is a number that goes up when Offtab adds something. It's 3 now. Check it before you use
+`SDK_LEVEL` is a number that goes up when Offtab adds something. It's 4 now. Check it before you use
 something newer.
 
 | Level | What it added                                               |
@@ -131,3 +169,4 @@ something newer.
 | 1     | The hooks and `OfftabProvider`                              |
 | 2     | The components                                              |
 | 3     | `portalContainer`, `usePortalContainer()` and `loadFonts()` |
+| 4     | `useNotifications()` and the notification functions         |

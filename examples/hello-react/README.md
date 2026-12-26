@@ -1,7 +1,7 @@
 # Hello React
 
-A page made with React, Offtab's components and Tailwind. The button counts, and shows the count
-beside the app in the sidebar.
+A page made with React, Offtab's components and Tailwind. One button counts, and shows the
+count beside the app in the sidebar. The other sends a notification.
 
 ## Try it
 

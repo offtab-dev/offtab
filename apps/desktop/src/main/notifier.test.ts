@@ -34,7 +34,7 @@ const setUp = ({ isEnabled = true, isDoNotDisturb = false } = {}) => {
   const send = (target: NotificationTarget | null): void => {
     notifier.send({ ...GOAL, target });
   };
-  return { ...deps, popups, send, open: notifier.open };
+  return { ...deps, notifier, popups, send, open: notifier.open };
 };
 
 it("saves the notification and shows the app's name and icon", () => {
@@ -45,6 +45,15 @@ it("saves the notification and shows the app's name and icon", () => {
   expect(popups).toEqual([
     expect.objectContaining({ title: 'Matchday: Goal', body: '1-0', iconPath }),
   ]);
+});
+
+it('cuts long text short', () => {
+  const { notifications, notifier, popups } = setUp();
+  notifier.send({ app: 'matchday', title: 'a'.repeat(101), body: 'b'.repeat(1001), target: null });
+  const title = `${'a'.repeat(99)}…`;
+  const body = `${'b'.repeat(999)}…`;
+  expect(notifications.add).toHaveBeenCalledWith({ app: 'matchday', title, body, target: null });
+  expect(popups).toEqual([expect.objectContaining({ title: `Matchday: ${title}`, body })]);
 });
 
 it.each([

@@ -5,7 +5,10 @@ import type { NewNotification, Notification, NotificationTarget } from '../share
 import type { AppCatalogue, UsableApp } from './app-catalogue';
 import type { NotificationStore } from './notification-store';
 import type { Popup } from './popup';
+import { shorten } from './shorten';
 
+const MAX_TITLE_LENGTH = 100;
+const MAX_BODY_LENGTH = 1000;
 const LINK_PROTOCOLS = new Set(['http:', 'https:']);
 
 interface NotifierDeps {
@@ -20,7 +23,7 @@ interface NotifierDeps {
 }
 
 export interface Notifier {
-  /** Saves a notification from an app that's on, and shows it on the desktop. */
+  /** Saves a notification from an app that's on, and shows it. Long text is cut short. */
   readonly send: (notification: NewNotification) => void;
   /** Marks a notification read, then opens its link or page. */
   readonly open: (id: string) => void;
@@ -55,13 +58,14 @@ export const createNotifier = ({
   };
 
   return {
-    send: (notification) => {
-      const { app: name, title, body, target } = notification;
+    send: ({ app: name, target, ...text }) => {
       const app = catalogue.list().find((each) => each.name === name && each.isEnabled);
       if (!app) throw new OfftabError('APP_UNAVAILABLE', "That app isn't on.");
       checkTarget(target);
 
-      const added = notifications.add(notification);
+      const title = shorten(text.title, MAX_TITLE_LENGTH);
+      const body = shorten(text.body, MAX_BODY_LENGTH);
+      const added = notifications.add({ app: name, title, body, target });
       if (isDoNotDisturb()) return;
       showPopup({
         title: `${app.displayName}: ${title}`,
