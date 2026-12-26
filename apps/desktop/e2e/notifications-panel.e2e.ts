@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures';
+import { openDetails, sidebarLink } from './links';
 import { openedLinks, popupTitles, readSaved, recordPopups, send, turnOnApp } from './matchday';
 
 test('the bell counts unread notifications, and its panel opens, reads and clears them', async ({
@@ -76,29 +77,28 @@ test('do not disturb keeps notifications in the panel without pop-ups, even afte
   expect(await popupTitles(app)).toEqual(['Matchday: Another goal']);
 });
 
-test("an app's row counts its unread notifications, and its menu marks them read", async ({
+test("an app's row counts its unread notifications, and its details mark them read", async ({
   app,
   home,
   window,
 }) => {
   await turnOnApp(home, window);
   await recordPopups(app);
-  const sidebar = window.getByRole('navigation', { name: 'Main' });
-  const row = sidebar.getByRole('link', { name: 'Matchday' });
-  const bell = sidebar.getByRole('button', { name: 'Notifications' });
-  const markRead = window.getByRole('menuitem', { name: 'Mark notifications as read' });
-  await row.click({ button: 'right' });
-  await expect(markRead).toBeDisabled();
-  await window.keyboard.press('Escape');
+  const row = sidebarLink(window, 'Matchday');
+  const bell = window.getByRole('button', { name: 'Notifications' });
+  await openDetails(window, 'Matchday');
+  const markRead = window.getByRole('main').getByRole('button', { name: 'Mark as read' });
+  await expect(window.getByRole('button', { name: 'Show in folder' })).toBeVisible();
+  await expect(markRead).toBeHidden();
 
   await send(window, 'Kick-off', null);
   await send(window, 'Goal', null);
   await expect(row).toHaveText('Matchday2');
   await expect(bell).toHaveText('Notifications2');
 
-  await row.click({ button: 'right' });
   await markRead.click();
   await expect(row).toHaveText('Matchday');
   await expect(bell).toHaveText('Notifications');
+  await expect(markRead).toBeHidden();
   expect((await readSaved(home)).map(({ isRead }) => isRead)).toEqual([true, true]);
 });

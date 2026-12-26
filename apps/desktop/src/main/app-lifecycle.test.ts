@@ -275,3 +275,22 @@ describe('forget', () => {
     expect(saved.size).toBe(1);
   });
 });
+
+describe('getApproval', () => {
+  it("gives what was agreed to while the app is on, and what it asks for when it's off", async () => {
+    const agreed = currentApproval();
+    expect(lifecycle.getApproval('hello')).toEqual(agreed);
+    await lifecycle.enable('hello', agreed);
+
+    setManifest({ onEnable: 'changed' });
+    expect(lifecycle.getApproval('hello')).toEqual(agreed);
+    app = undefined;
+    expect(lifecycle.getApproval('hello')).toEqual(agreed);
+
+    setManifest({ onEnable: 'changed' });
+    await lifecycle.disable('hello');
+    expect(lifecycle.getApproval('hello').hooks).toEqual({ onEnable: 'changed' });
+    app = undefined;
+    expect(() => lifecycle.getApproval('hello')).toThrow("can't use this app");
+  });
+});

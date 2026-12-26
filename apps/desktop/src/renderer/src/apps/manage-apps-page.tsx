@@ -32,7 +32,7 @@ const MissingApps = ({ apps }: { readonly apps: readonly AppSummary[] }) => {
 };
 
 const AppGrid = ({ apps }: { readonly apps: readonly AppSummary[] }) => {
-  const { setDialog, busyFolders, switchApp } = useAppSwitchStore();
+  const { busyFolders, switchApp } = useAppSwitchStore();
 
   return (
     <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-3 p-0">
@@ -42,9 +42,6 @@ const AppGrid = ({ apps }: { readonly apps: readonly AppSummary[] }) => {
           app={app}
           isBusy={busyFolders.has(app.folder)}
           onSwitch={(isOn) => void switchApp(app, isOn)}
-          onShowProblems={() => {
-            setDialog({ kind: 'problem', app, problems: app.problems });
-          }}
         />
       ))}
     </ul>
@@ -61,7 +58,7 @@ export const ManageAppsPage = () => {
 
   return (
     <div className="flex max-w-270 flex-col gap-5 px-7 py-6">
-      <ManageAppsHeader path={path} />
+      <ManageAppsHeader path={path} hasApps={present.length > 0} />
       {wasReset && <LostListNotice />}
       {directory.state !== 'ready' && <AppsDirectoryGone path={path} />}
       {directory.state === 'ready' && present.length === 0 && <NoApps path={path} />}

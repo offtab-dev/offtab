@@ -10,11 +10,11 @@ const TONE_CLASSES = {
 
 interface BackendDotProps {
   readonly appName: string;
-  readonly isCollapsed: boolean;
+  readonly className?: string;
 }
 
 /** Shows how an app's backend is doing. Nothing for an app without one. */
-export const BackendDot = ({ appName, isCollapsed }: BackendDotProps) => {
+export const BackendDot = ({ appName, className = '' }: BackendDotProps) => {
   const status = useBackendsStore((state) => state.statuses[appName]);
   if (!status) return null;
 
@@ -23,9 +23,7 @@ export const BackendDot = ({ appName, isCollapsed }: BackendDotProps) => {
   return (
     <span
       title={text}
-      className={`size-2 shrink-0 rounded-full ${TONE_CLASSES[tone]} ${
-        isCollapsed ? 'absolute right-1 bottom-1' : 'group-hover:invisible'
-      }`}
+      className={`size-2 shrink-0 rounded-full ${TONE_CLASSES[tone]} ${className}`}
     >
       <span className="sr-only">{text}</span>
     </span>

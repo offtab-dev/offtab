@@ -2,6 +2,7 @@ import { copyFile, cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
+import { openDetails } from './links';
 import { TEST_APPS_DIR } from './test-home';
 import type { TestHome } from './test-home';
 
@@ -38,11 +39,9 @@ test("shows a backend's status and log, and controls it", async ({ home, window 
   const sidebar = window.getByRole('navigation', { name: 'Main' });
   await expect(sidebar.getByTitle('Backend running')).toBeVisible(READY);
 
-  await sidebar.getByRole('link', { name: 'Hello' }).click({ button: 'right' });
-  await expect(window.getByRole('menuitem', { name: 'Restart backend' })).toBeVisible();
-  await window.getByRole('menuitem', { name: 'Logs' }).click();
+  await openDetails(window, 'Hello');
   await expect(window.getByRole('navigation', { name: 'Breadcrumb' })).toHaveText(
-    'Apps/Hello/Logs',
+    'Apps/Manage apps/Hello',
   );
   const page = window.getByRole('main');
   const log = page.locator('pre');
@@ -84,7 +83,7 @@ test("shows a backend's status and log, and controls it", async ({ home, window 
   await expect(page.getByText('Running', { exact: true })).toBeVisible(READY);
 });
 
-test('an app with no pages has its logs in the palette, and says when to review', async ({
+test('an app with no pages has its backend on its tile, and its logs in the palette', async ({
   home,
   window,
 }) => {
@@ -93,10 +92,19 @@ test('an app with no pages has its logs in the palette, and says when to review'
   await window.getByRole('button', { name: 'Search' }).click();
   await window.getByRole('combobox').fill('hello logs');
   await window.keyboard.press('Enter');
-  await expect(window.getByRole('heading', { name: 'Hello logs' })).toBeVisible();
+  await expect(window.getByRole('heading', { level: 1 })).toHaveText('Hello');
   await expect(window.getByRole('main')).toContainText('Nothing logged yet.');
 
   await addApp(home, WITH_BACKEND);
   await expect(window.getByText('Needs review', { exact: true })).toBeVisible();
   await expect(window.getByRole('main')).toContainText('Turn the app off and on');
+
+  const toggle = window.getByRole('switch', { name: 'Enable Hello' });
+  await toggle.click();
+  await expect(toggle).not.toBeChecked();
+  await toggle.click();
+  await window.getByRole('dialog').getByRole('button', { name: 'Turn on' }).click();
+  await expect(window.getByText('Running', { exact: true })).toBeVisible(READY);
+  await window.getByRole('main').getByRole('link', { name: 'Manage apps' }).click();
+  await expect(window.getByRole('listitem').getByTitle('Backend running')).toBeVisible();
 });

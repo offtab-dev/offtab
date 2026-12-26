@@ -21,13 +21,13 @@ export const LogView = ({ name }: { readonly name: string }) => {
   if (text === undefined) return null;
   if (text === '') return <p className="m-0 text-muted">Nothing logged yet.</p>;
   return (
-    <div className="relative min-h-0 flex-1 overflow-hidden rounded-lg border border-line bg-panel">
+    <div className="relative overflow-hidden rounded-lg border border-line bg-panel">
       <pre
         ref={scroller}
         onScroll={({ currentTarget }) => {
           setIsFollowing(isAtEnd(currentTarget));
         }}
-        className="m-0 h-full overflow-y-auto p-3.5 font-mono text-xs wrap-anywhere whitespace-pre-wrap"
+        className="m-0 max-h-100 overflow-y-auto p-3.5 font-mono text-xs wrap-anywhere whitespace-pre-wrap"
       >
         {text}
       </pre>

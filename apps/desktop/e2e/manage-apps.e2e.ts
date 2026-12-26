@@ -1,6 +1,7 @@
 import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test } from './fixtures';
+import { openDetails, sidebarLink } from './links';
 import type { TestHome } from './test-home';
 
 const MANIFEST = {
@@ -24,7 +25,10 @@ const savedAppsIn = async (home: TestHome): Promise<unknown> =>
 
 test('a new app is reviewed before it runs, then turns on and off', async ({ home, window }) => {
   await expect(window.getByRole('heading', { name: 'No apps yet' })).toBeVisible();
+  const hint = window.getByText('Click an app to see its settings.');
+  await expect(hint).toBeHidden();
   await addApp(home, 'hello', MANIFEST);
+  await expect(hint).toBeVisible();
 
   const tile = window.getByRole('listitem').filter({ hasText: 'Hello' });
   await expect(tile).toContainText('1.2.0');
@@ -82,10 +86,43 @@ test('a changed command is reviewed again', async ({ home, window }) => {
 test('an app with a problem says what is wrong', async ({ home, window }) => {
   await addApp(home, 'broken', { name: 'broken' });
   await expect(window.getByRole('switch', { name: 'Enable broken' })).toBeDisabled();
-  await window.getByRole('button', { name: 'broken' }).click();
-  const problem = window.getByRole('dialog', { name: 'broken has a problem' });
-  await expect(problem).toContainText('version: is required');
-  await expect(problem.getByRole('button', { name: 'Show in folder' })).toBeVisible();
+  await openDetails(window, 'broken');
+  await expect(window.getByRole('alert')).toContainText('version: is required');
+  await expect(window.getByRole('switch', { name: 'Enable broken' })).toBeDisabled();
+});
+
+test("an app's details show what it may do, and follow app.json", async ({ app, home, window }) => {
+  await app.evaluate(({ shell }) => {
+    shell.showItemInFolder = (path) => {
+      Object.assign(globalThis, { shownPath: path });
+    };
+  });
+  const folder = await addApp(home, 'hello 100%', MANIFEST);
+  await openDetails(window, 'Hello');
+  const main = window.getByRole('main');
+  await expect(main).toContainText('1.2.0 · Says hello.');
+  await expect(main).toContainText('Send you notifications');
+  await expect(main).toContainText('echo ready');
+  await window.getByRole('button', { name: 'Show in folder' }).click();
+  await expect
+    .poll(() => app.evaluate(() => (globalThis as { shownPath?: string }).shownPath))
+    .toBe(folder);
+
+  // For an app that's off, what it asks for now. For one that's on, what the user agreed to.
+  await addApp(home, 'hello 100%', { ...MANIFEST, setup: { onEnable: 'echo second' } });
+  await expect(main).toContainText('echo second');
+  await window.getByRole('switch', { name: 'Enable Hello' }).click();
+  await window.getByRole('button', { name: 'Turn on' }).click();
+  await expect(window.getByRole('switch', { name: 'Enable Hello' })).toBeChecked();
+  await expect(main.locator('pre')).toContainText('second');
+  const later = { ...MANIFEST, displayName: 'Hello again', setup: { onEnable: 'echo third' } };
+  await addApp(home, 'hello 100%', later);
+  await expect(window.getByRole('heading', { level: 1 })).toHaveText('Hello again');
+  await expect(main).toContainText('echo second');
+  await expect(main).not.toContainText('echo third');
+
+  await rm(folder, { recursive: true });
+  await expect(window.getByRole('dialog', { name: 'Keep the data from hello?' })).toBeVisible();
 });
 
 test('deleting a folder asks about its data', async ({ home, window }) => {
@@ -99,8 +136,8 @@ test('deleting a folder asks about its data', async ({ home, window }) => {
   await rm(folder, { recursive: true });
   const question = window.getByRole('dialog', { name: 'Keep the data from hello?' });
   await question.getByRole('button', { name: 'Ask me later' }).click();
-  await window.getByRole('link', { name: 'Settings' }).click();
-  await window.getByRole('link', { name: 'Manage apps' }).click();
+  await sidebarLink(window, 'Settings').click();
+  await sidebarLink(window, 'Manage apps').click();
   await expect(window.getByRole('heading', { name: 'No apps yet' })).toBeVisible();
   await expect(question).toBeHidden();
   expect((await stat(data)).isDirectory()).toBe(true);

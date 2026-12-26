@@ -2,6 +2,7 @@ import { copyFile, mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
+import { sidebarLink } from './links';
 import { TEST_APPS_DIR } from './test-home';
 import type { TestHome } from './test-home';
 
@@ -25,7 +26,7 @@ const addApp = async (home: TestHome, script: string, pages: object[]): Promise<
 const open = async (window: Page): Promise<void> => {
   await window.getByRole('switch', { name: 'Enable Hello' }).click();
   await window.getByRole('button', { name: 'Turn on' }).click();
-  await window.getByRole('link', { name: 'Hello' }).click();
+  await sidebarLink(window, 'Hello').click();
 };
 
 test('a plain app moves between its pages and unmounts cleanly', async ({ home, window }) => {
@@ -45,13 +46,13 @@ test('a plain app moves between its pages and unmounts cleanly', async ({ home, 
   );
   expect(await mounted()).toBe(1);
 
-  await window.getByRole('link', { name: 'Start' }).click();
+  await sidebarLink(window, 'Start').click();
   await expect(main.getByRole('button')).toHaveText('Home from Hello 1.0.0');
   expect(await mounted()).toBe(1);
 
-  await window.getByRole('link', { name: 'Settings' }).click();
+  await sidebarLink(window, 'Settings').click();
   await expect.poll(mounted).toBe(0);
-  await expect(window.getByRole('link', { name: 'Details' })).toBeHidden();
+  await expect(sidebarLink(window, 'Details')).toBeHidden();
 });
 
 test('an app that throws shows an error card, and works once fixed', async ({ home, window }) => {
@@ -61,9 +62,9 @@ test('an app that throws shows an error card, and works once fixed', async ({ ho
   await expect(card).toContainText('Hello stopped working');
   await expect(card).toContainText('Out of milk');
 
-  await window.getByRole('link', { name: 'Settings' }).click();
+  await sidebarLink(window, 'Settings').click();
   await expect(window.getByRole('heading', { level: 1 })).toHaveText('Settings');
-  await window.getByRole('link', { name: 'Hello' }).click();
+  await sidebarLink(window, 'Hello').click();
 
   await writeFile(entry, 'this is not JavaScript');
   await card.getByRole('button', { name: 'Try again' }).click();

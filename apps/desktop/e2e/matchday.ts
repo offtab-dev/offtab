@@ -5,6 +5,7 @@ import { z } from 'zod';
 import type { OfftabApi } from '../src/preload';
 import type { NotificationTarget } from '../src/shared/notification';
 import { expect } from './fixtures';
+import { sidebarLink } from './links';
 import { APP_DIR, TEST_APPS_DIR } from './test-home';
 import type { TestHome } from './test-home';
 
@@ -38,7 +39,7 @@ export const turnOnApp = async (home: TestHome, window: Page): Promise<void> => 
   await writeFile(join(folder, 'app.json'), JSON.stringify(MANIFEST));
   await window.getByRole('switch', { name: 'Enable Matchday' }).click();
   await window.getByRole('button', { name: 'Turn on' }).click();
-  await expect(window.getByRole('link', { name: 'Matchday' })).toBeVisible();
+  await expect(sidebarLink(window, 'Matchday')).toBeVisible();
 };
 
 /** Records pop-ups and links instead of showing them on the computer running the tests. */

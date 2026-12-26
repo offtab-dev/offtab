@@ -9,7 +9,7 @@ interface AppDialogFrameProps {
   readonly actions: ReactNode;
 }
 
-/** The layout every dialog on Manage apps shares. */
+/** The layout every dialog about an app shares. */
 export const AppDialogFrame = ({ title, onClose, children, actions }: AppDialogFrameProps) => (
   <Dialog
     open

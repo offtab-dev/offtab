@@ -11,7 +11,12 @@ export const OpenAppsFolderButton = () => (
   </Button>
 );
 
-export const ManageAppsHeader = ({ path }: { readonly path: string }) => {
+interface ManageAppsHeaderProps {
+  readonly path: string;
+  readonly hasApps: boolean;
+}
+
+export const ManageAppsHeader = ({ path, hasApps }: ManageAppsHeaderProps) => {
   const refresh = useAppsStore((state) => state.refresh);
 
   const rescan = async (): Promise<void> => {
@@ -32,7 +37,8 @@ export const ManageAppsHeader = ({ path }: { readonly path: string }) => {
         </>
       }
     >
-      Your apps are in <span className="font-mono text-text">{path}</span>
+      Your apps are in <span className="font-mono text-text">{path}</span>.
+      {hasApps && ' Click an app to see its settings.'}
     </PageHeader>
   );
 };

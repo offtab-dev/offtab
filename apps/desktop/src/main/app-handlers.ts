@@ -28,6 +28,7 @@ export const handleApps = (
   }));
   dispatcher.handle('apps.rescan', () => catalogue.refresh());
   dispatcher.handle('apps.getReview', ({ name }) => lifecycle.getReview(name));
+  dispatcher.handle('apps.getApproval', ({ name }) => lifecycle.getApproval(name));
   dispatcher.handle('apps.enable', ({ name, approval }) => lifecycle.enable(name, approval));
   dispatcher.handle('apps.disable', ({ name }) => lifecycle.disable(name));
   dispatcher.handle('apps.forget', ({ name, shouldKeepData }) =>

@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test } from './fixtures';
+import { sidebarLink } from './links';
 import { APP_DIR } from './test-home';
 
 /** The first code block in a language. */
@@ -16,7 +17,7 @@ test('"Make your first app" gives an app that works', async ({ home, window }) =
 
   await window.getByRole('switch', { name: 'Enable Counter' }).click();
   await window.getByRole('button', { name: 'Turn on' }).click();
-  await window.getByRole('link', { name: 'Counter' }).click();
+  await sidebarLink(window, 'Counter').click();
   await window.getByRole('button', { name: 'Counter: 0' }).click();
   await expect(window.getByRole('button', { name: 'Counter: 1' })).toBeVisible();
 });

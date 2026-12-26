@@ -1,8 +1,8 @@
 import { Outlet, redirect, useLoaderData } from 'react-router';
 import { AppDialogs } from '../apps/app-dialogs';
 import { useAppsStore } from '../apps/apps-store';
+import { useManageCommands } from '../apps/use-manage-commands';
 import { useBackendsStore } from '../backends/backends-store';
-import { useLogCommands } from '../logs/use-log-commands';
 import { initDoNotDisturb } from '../notifications/do-not-disturb-store';
 import { useNotificationsStore } from '../notifications/notifications-store';
 import { CommandPalette } from '../palette/command-palette';
@@ -35,7 +35,7 @@ export const AppShell = () => {
   const { platform } = useLoaderData<typeof appShellLoader>();
   usePaletteShortcut(platform);
   useCoreCommands();
-  useLogCommands();
+  useManageCommands();
   usePolling(useAppsStore((state) => state.refresh));
   usePolling(useNotificationsStore((state) => state.refresh));
   usePolling(useBackendsStore((state) => state.refresh));

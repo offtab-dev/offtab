@@ -1,4 +1,5 @@
 import { LayoutGrid, Settings } from 'lucide-react';
+import { useMatch } from 'react-router';
 import { NotificationsButton } from '../notifications/notifications-button';
 import { NavItem } from './nav-item';
 import { SearchButton } from './search-button';
@@ -15,6 +16,7 @@ interface SidebarProps {
 export const Sidebar = ({ platform }: SidebarProps) => {
   const isMac = platform === 'darwin';
   const isCollapsed = useSidebarStore((state) => state.isCollapsed);
+  const isManagingApp = useMatch('/manage/:folder') !== null;
 
   return (
     <nav
@@ -30,6 +32,7 @@ export const Sidebar = ({ platform }: SidebarProps) => {
       <NavItem
         to="/apps"
         label="Manage apps"
+        isHighlighted={isManagingApp}
         icon={<LayoutGrid size={ICON_SIZE} aria-hidden="true" />}
         isCollapsed={isCollapsed}
       />

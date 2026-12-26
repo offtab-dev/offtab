@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import type { ElectronApplication, Page } from '@playwright/test';
 import { build } from 'vite';
 import { expect, test } from './fixtures';
+import { sidebarLink } from './links';
 import { popupTitles, recordPopups } from './matchday';
 import { APP_DIR } from './test-home';
 import type { TestHome } from './test-home';
@@ -20,7 +21,7 @@ const useExample = async (
   await recordPopups(app);
   await window.getByRole('switch', { name: `Enable ${displayName}` }).click();
   await window.getByRole('button', { name: 'Turn on' }).click();
-  const row = window.getByRole('link', { name: displayName });
+  const row = sidebarLink(window, displayName);
   await row.click();
 
   const main = window.getByRole('main');
@@ -49,7 +50,7 @@ const useExample = async (
   await expect(main).toContainText('Offtab is using its light theme.');
   await expect(main).toContainText('Hellos so far: 1');
 
-  await window.getByRole('link', { name: 'Manage apps' }).click();
+  await sidebarLink(window, 'Manage apps').click();
   await expect(main.getByRole('heading', { level: 1 })).toHaveText('Manage apps');
 };
 

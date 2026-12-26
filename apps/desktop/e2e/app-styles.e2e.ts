@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import type { Page } from '@playwright/test';
 import { build } from 'vite';
 import { expect, test } from './fixtures';
+import { sidebarLink } from './links';
 import { TEST_APPS_DIR } from './test-home';
 import type { TestHome } from './test-home';
 
@@ -52,7 +53,7 @@ test("the SDK's components and Tailwind preset match Offtab, and leave its frame
   await buildApp(home);
   await window.getByRole('switch', { name: 'Enable Books' }).click();
   await window.getByRole('button', { name: 'Turn on' }).click();
-  const row = window.getByRole('link', { name: 'Books' });
+  const row = sidebarLink(window, 'Books');
   await row.click();
   const main = window.getByRole('main');
   await expect(main.getByRole('heading', { level: 1 })).toHaveText('Reading list');

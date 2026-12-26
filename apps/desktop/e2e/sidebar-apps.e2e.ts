@@ -50,42 +50,29 @@ test('enabled apps appear in their sections, in order', async ({ home, window })
   await expect(window.getByRole('navigation', { name: 'Breadcrumb' })).toHaveText('Apps/alpha');
 });
 
-test('Disable removes the row at once, and leaves its page', async ({ home, window }) => {
+test('turning an app off removes its row at once', async ({ home, window }) => {
   const wait = `node -e "setTimeout(() => {}, ${String(SLOW_HOOK_SECONDS * 1000)})"`;
   await addApp(home, 'hello', { setup: { onDisable: wait } });
   await turnOn(window, 'hello');
   const row = sidebarOf(window).getByRole('link', { name: 'hello' });
-  await row.click();
-  await row.hover();
-  await window.getByRole('button', { name: 'hello menu' }).click();
-  await window.getByRole('menuitem', { name: 'Disable' }).click();
+  await expect(row).toBeVisible();
+  const toggle = window.getByRole('switch', { name: 'Enable hello' });
+  await toggle.click();
   // Sooner than the hook ends.
   await expect(row).toBeHidden({ timeout: 2000 });
-
-  await expect(window.getByRole('heading', { level: 1 })).toHaveText('Manage apps', {
-    timeout: 15_000,
-  });
-  await expect(window.getByRole('switch', { name: 'Enable hello' })).not.toBeChecked();
+  await expect(toggle).not.toBeChecked({ timeout: 15_000 });
 });
 
-test('a right-click opens the menu, even when collapsed', async ({ app, home, window }) => {
-  const folder = await addApp(home, 'hello');
+test('a row only opens its app, even when collapsed', async ({ home, window }) => {
+  await addApp(home, 'hello');
   await turnOn(window, 'hello');
-  await app.evaluate(({ shell }) => {
-    shell.showItemInFolder = (path) => {
-      Object.assign(globalThis, { shownPath: path });
-    };
-  });
-  await window.getByRole('button', { name: 'Collapse sidebar' }).click();
   const row = sidebarOf(window).getByRole('link', { name: 'hello' });
   await row.click({ button: 'right' });
-  await window.getByRole('menuitem', { name: 'Show in folder' }).click();
-  await expect
-    .poll(() => app.evaluate(() => (globalThis as { shownPath?: string }).shownPath))
-    .toBe(folder);
-
-  await row.click();
-  await row.click({ button: 'right' });
-  await window.getByRole('menuitem', { name: 'Open in Manage apps' }).click();
+  await expect(window.getByRole('menu')).toBeHidden();
+  await expect(sidebarOf(window).getByRole('button', { name: 'hello menu' })).toBeHidden();
   await expect(window.getByRole('heading', { level: 1 })).toHaveText('Manage apps');
+
+  await window.getByRole('button', { name: 'Collapse sidebar' }).click();
+  await row.click();
+  await expect(window.getByRole('heading', { level: 1 })).toHaveText('hello');
 });

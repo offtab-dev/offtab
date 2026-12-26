@@ -16,7 +16,7 @@ export const NavBadge = ({ count, isCollapsed }: NavBadgeProps) => {
     );
   }
   return (
-    <span className="ml-auto inline-flex h-4.5 min-w-4.5 shrink-0 items-center justify-center rounded-full bg-accent px-1.5 text-[11px] font-semibold text-on-accent group-hover:invisible">
+    <span className="ml-auto inline-flex h-4.5 min-w-4.5 shrink-0 items-center justify-center rounded-full bg-accent px-1.5 text-[11px] font-semibold text-on-accent">
       {text}
     </span>
   );

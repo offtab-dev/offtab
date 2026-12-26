@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { build } from 'vite';
 import { expect, test } from './fixtures';
+import { sidebarLink } from './links';
 import { TEST_APPS_DIR } from './test-home';
 import type { TestHome } from './test-home';
 
@@ -34,7 +35,7 @@ const buildApp = async (home: TestHome, name: string, external: RegExp[]): Promi
 const open = async (window: Page, name: string): Promise<void> => {
   await window.getByRole('switch', { name: `Enable ${name}` }).click();
   await window.getByRole('button', { name: 'Turn on' }).click();
-  await window.getByRole('link', { name }).click();
+  await sidebarLink(window, name).click();
 };
 
 const count = async (window: Page): Promise<void> => {
@@ -49,7 +50,7 @@ test("an app that leaves React external uses Offtab's copy", async ({ home, wind
   await buildApp(home, 'shared', [REACT]);
   await open(window, 'shared');
   await count(window);
-  await window.getByRole('link', { name: 'Mount' }).click();
+  await sidebarLink(window, 'Mount').click();
   await count(window);
   expect(await logOf(home)).not.toContain('bundles its own React');
 });
@@ -61,7 +62,7 @@ test('an app with its own React works with mount(), and says why its component f
   await buildApp(home, 'own', []);
   await open(window, 'own');
   await expect(window.getByRole('alert')).toContainText('Leave react and react-dom out');
-  await window.getByRole('link', { name: 'Mount' }).click();
+  await sidebarLink(window, 'Mount').click();
   await count(window);
   expect(await logOf(home)).toContain('bundles its own React');
 });

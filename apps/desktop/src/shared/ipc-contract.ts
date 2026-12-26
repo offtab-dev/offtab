@@ -47,6 +47,8 @@ export const ipcContract = {
   },
   /** What the user has to agree to before the app can be enabled. */
   'apps.getReview': { request: z.object({ name: z.string() }), response: appApprovalSchema },
+  /** What the user agreed to, for an app that's on. For any other app, what it asks for now. */
+  'apps.getApproval': { request: nameSchema, response: appApprovalSchema },
   'apps.enable': {
     /** `approval` is the review the user just agreed to. */
     request: z.object({ name: z.string(), approval: appApprovalSchema.optional() }),

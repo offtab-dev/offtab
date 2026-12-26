@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test } from './fixtures';
+import { openDetails } from './links';
 
 const MANIFEST = {
   name: 'hello',
@@ -30,16 +31,15 @@ test('edits to app.json show up, and a new version runs onUpdate once', async ({
   await expect(row).toBeVisible();
 
   await save('{ broken');
-  await window.getByRole('main').getByRole('button', { name: 'Greetings' }).click();
-  const problem = window.getByRole('dialog', { name: 'Greetings has a problem' });
-  await expect(problem).toBeVisible();
-  await problem.getByRole('button', { name: 'Close' }).click();
+  await openDetails(window, 'Greetings');
+  await expect(window.getByRole('alert')).toContainText('Problems');
   await expect(row).toBeVisible();
 
   await save(JSON.stringify({ ...renamed, version: '1.1.0' }));
   const log = join(home.dir, '.offtab', 'logs', 'apps', 'hello.log');
   await expect.poll(() => readFile(log, 'utf8').catch(() => '')).toContain('onUpdate: ok');
   await expect(window.getByRole('switch', { name: 'Enable Greetings' })).toBeEnabled();
+  await expect(window.getByRole('alert')).toBeHidden();
   await save(JSON.stringify({ ...renamed, version: '1.1.0', description: 'Later.' }));
   await expect(window.getByRole('main')).toContainText('Later.');
   expect((await readFile(log, 'utf8')).match(/onUpdate: ok/g)).toHaveLength(1);

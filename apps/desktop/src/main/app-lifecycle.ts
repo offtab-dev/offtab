@@ -67,6 +67,15 @@ export class AppLifecycle {
     return approvalFor((await this.findApp(name)).manifest);
   }
 
+  /** What the user agreed to, for an app that's on. For any other app, what it asks for now. */
+  getApproval(name: string): AppApproval {
+    const saved = this.deps.installedApps.getAll().get(name);
+    if (saved?.isEnabled && saved.approved) return saved.approved;
+    const app = this.deps.catalogue.find(name);
+    if (!app) throw new OfftabError('APP_UNAVAILABLE', "Offtab can't use this app.");
+    return approvalFor(app.manifest);
+  }
+
   /**
    * Enables an app. `approval` is what the user just agreed to. It's needed for a new app, and
    * when the permissions or hooks have changed since. If a hook fails, the app stays disabled.

@@ -2,6 +2,7 @@ import { copyFile, cp, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { expect, quit, test } from './fixtures';
+import { openDetails, sidebarLink } from './links';
 import { TEST_APPS_DIR } from './test-home';
 import type { TestHome } from './test-home';
 
@@ -24,13 +25,13 @@ const openApp = async (home: TestHome, window: Page): Promise<string> => {
   await writeFile(join(folder, 'app.json'), JSON.stringify(MANIFEST));
   await window.getByRole('switch', { name: 'Enable Draft' }).click();
   await window.getByRole('button', { name: 'Turn on' }).click();
-  await window.getByRole('link', { name: 'Draft' }).click();
+  await sidebarLink(window, 'Draft').click();
   return join(folder, 'ui');
 };
 
-const openMenu = async (window: Page) => {
-  await window.getByRole('link', { name: 'Draft' }).click({ button: 'right' });
-  return window.getByRole('menuitemcheckbox', { name: 'Dev mode' });
+const devModeSwitch = async (window: Page) => {
+  await openDetails(window, 'Draft');
+  return window.getByRole('switch', { name: 'Dev mode' });
 };
 
 const headingOf = (window: Page) => window.getByRole('main').getByRole('heading', { level: 1 });
@@ -46,9 +47,12 @@ test('dev mode shows saved files at once, and stays on after a restart', async (
   await expect(heading).toHaveText('First draft');
   await expect(heading).toHaveCSS('text-indent', '5px');
 
-  const item = await openMenu(window);
-  await expect(item).not.toBeChecked();
-  await item.click();
+  const toggle = await devModeSwitch(window);
+  await expect(toggle).not.toBeChecked();
+  await toggle.click();
+  await expect(toggle).toBeChecked();
+  await sidebarLink(window, 'Draft').click();
+  await expect(heading).toHaveText('First draft');
   await copyFile(join(LATER, 'text.js'), join(ui, 'text.js'));
   await expect(heading).toHaveText('Second draft', SOON);
   await copyFile(join(LATER, 'style.css'), join(ui, 'style.css'));
@@ -62,10 +66,9 @@ test('dev mode shows saved files at once, and stays on after a restart', async (
   await quit(app);
 
   const reopened = await (await launchApp()).firstWindow();
-  await reopened.getByRole('link', { name: 'Draft' }).click();
+  await expect(await devModeSwitch(reopened)).toBeChecked();
+  await sidebarLink(reopened, 'Draft').click();
   await expect(headingOf(reopened)).toHaveText('First draft');
-  await expect(await openMenu(reopened)).toBeChecked();
-  await reopened.keyboard.press('Escape');
   await copyFile(join(LATER, 'text.js'), join(ui, 'text.js'));
   await expect(headingOf(reopened)).toHaveText('Second draft', SOON);
 });
@@ -74,8 +77,8 @@ test('without dev mode, opening the page again shows saved files', async ({ home
   const ui = await openApp(home, window);
   await expect(headingOf(window)).toHaveText('First draft');
   await copyFile(join(LATER, 'text.js'), join(ui, 'text.js'));
-  await window.getByRole('link', { name: 'Manage apps' }).click();
+  await sidebarLink(window, 'Manage apps').click();
   await expect(headingOf(window)).toHaveText('Manage apps');
-  await window.getByRole('link', { name: 'Draft' }).click();
+  await sidebarLink(window, 'Draft').click();
   await expect(headingOf(window)).toHaveText('Second draft');
 });

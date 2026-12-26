@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import type { Page } from '@playwright/test';
 import { build } from 'vite';
 import { expect, test } from './fixtures';
+import { sidebarLink } from './links';
 import { APP_DIR, TEST_APPS_DIR } from './test-home';
 import type { TestHome } from './test-home';
 
@@ -38,7 +39,7 @@ const buildPaper = async (home: TestHome): Promise<void> => {
 const open = async (window: Page, name: string): Promise<void> => {
   await window.getByRole('switch', { name: `Enable ${name}` }).click();
   await window.getByRole('button', { name: 'Turn on' }).click();
-  await window.getByRole('link', { name }).click();
+  await sidebarLink(window, name).click();
 };
 
 test("an isolated app's CSS and Offtab's don't affect each other", async ({ home, window }) => {
@@ -54,7 +55,7 @@ test("an isolated app's CSS and Offtab's don't affect each other", async ({ home
   await expect(heading).not.toHaveCSS('margin-top', '0px');
   await expect(heading).not.toHaveCSS('font-family', /Inter/);
 
-  const manageApps = window.getByRole('link', { name: 'Manage apps' });
+  const manageApps = sidebarLink(window, 'Manage apps');
   await expect(manageApps).not.toHaveCSS('color', RED);
   await expect(manageApps).toHaveCSS('letter-spacing', 'normal');
   await manageApps.click();

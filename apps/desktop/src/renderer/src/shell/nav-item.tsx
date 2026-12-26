@@ -8,9 +8,11 @@ interface NavItemProps {
   readonly icon?: ReactNode;
   readonly isCollapsed: boolean;
   readonly badge?: ReactNode;
+  /** Also highlights it on another page, such as one opened from its own. */
+  readonly isHighlighted?: boolean;
 }
 
-type NavItemContentProps = Omit<NavItemProps, 'to'>;
+type NavItemContentProps = Omit<NavItemProps, 'to' | 'isHighlighted'>;
 
 const navItemClass = (isActive: boolean, isCollapsed: boolean): string =>
   `relative flex h-row shrink-0 items-center gap-2.5 rounded-md transition-colors hover:bg-hover hover:text-text ${
@@ -29,12 +31,12 @@ const NavItemContent = ({ label, icon, isCollapsed, badge }: NavItemContentProps
   </>
 );
 
-export const NavItem = ({ to, ...content }: NavItemProps) => (
+export const NavItem = ({ to, isHighlighted = false, ...content }: NavItemProps) => (
   <NavLink
     to={to}
     end
     title={content.isCollapsed ? content.label : undefined}
-    className={({ isActive }) => navItemClass(isActive, content.isCollapsed)}
+    className={({ isActive }) => navItemClass(isActive || isHighlighted, content.isCollapsed)}
   >
     <NavItemContent {...content} />
   </NavLink>

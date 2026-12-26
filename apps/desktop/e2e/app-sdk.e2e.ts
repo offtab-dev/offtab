@@ -2,6 +2,7 @@ import { copyFile, mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
+import { sidebarLink } from './links';
 import { TEST_APPS_DIR } from './test-home';
 
 const MANIFEST = {
@@ -36,7 +37,7 @@ test('hooks and plain functions give an app its details, theme, pages and badge'
   const toggle = window.getByRole('switch', { name: 'Enable Hello' });
   await toggle.click();
   await window.getByRole('button', { name: 'Turn on' }).click();
-  const row = window.getByRole('link', { name: 'Hello' });
+  const row = sidebarLink(window, 'Hello');
   await row.click();
 
   const main = window.getByRole('main');
@@ -52,11 +53,11 @@ test('hooks and plain functions give an app its details, theme, pages and badge'
   await switchTheme(window);
   await expect(main).toHaveText('Hello 1.0.0 is dark');
 
-  await window.getByRole('link', { name: 'Own root' }).click();
+  await sidebarLink(window, 'Own root').click();
   await expect(main.getByRole('button')).toHaveText('Hello 1.0.0 is dark');
   await expect(row).toHaveText('Hello99+');
 
-  await window.getByRole('link', { name: 'Manage apps' }).click();
+  await sidebarLink(window, 'Manage apps').click();
   await expect(row).toHaveText('Hello99+');
   await toggle.click();
   await expect(row).toBeHidden();
