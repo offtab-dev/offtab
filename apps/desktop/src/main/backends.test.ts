@@ -10,6 +10,7 @@ import { createAppLogs } from './app-log';
 import { retryDelaySeconds } from './backend';
 import { backendTypeOf } from './backend-command';
 import type { BackendConnection } from './backend-process';
+import { createBackendKeeper } from './backend-keeper';
 import { createBackends } from './backends';
 import type { Backends } from './backends';
 import { writeClientFiles } from './client-files';
@@ -22,6 +23,7 @@ const WAIT = { timeout: 25_000, interval: 50 };
 // Starting Python and stopping process trees can be slow on a CI runner.
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 30_000 });
 
+const logger = { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() };
 let folder: string;
 let dataFolder: string;
 let backends: Backends;
@@ -36,6 +38,7 @@ beforeEach(async () => {
     dataRoot: join(folder, 'data'),
     binDir: join(folder, 'bin'),
     clients: await writeClientFiles(join(folder, 'lib')),
+    keeper: await createBackendKeeper(logger, join(folder, 'lib')),
   });
 });
 

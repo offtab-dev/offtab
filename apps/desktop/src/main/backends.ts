@@ -51,6 +51,7 @@ export const createBackends = (deps: BackendDeps): Backends => {
     stopAll: async () => {
       isClosed = true;
       await Promise.all([...entries.keys()].map(stop));
+      deps.keeper.close();
     },
     connectionTo: (name) => entries.get(name)?.backend.getConnection(),
     statusOf: (name) => entries.get(name)?.backend.getStatus(),

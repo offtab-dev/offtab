@@ -149,6 +149,7 @@ Both hashes are lowercase hex.
 - If it stops or fails, Offtab starts it again after 1 second, then 2, then 4, up to 5 minutes.
 - It stops when your app is turned off or Offtab quits. On Linux and macOS it gets `SIGTERM`, then 5
   seconds to finish. On Windows it's stopped at once.
+- If Offtab crashes, your backend is stopped too. On Windows, programs it started may keep running.
 - If you add a backend to an app that's already on, turn the app off and on to review it.
 
 ## Python

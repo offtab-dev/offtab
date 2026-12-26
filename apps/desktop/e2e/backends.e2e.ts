@@ -1,6 +1,10 @@
+import { once } from 'node:events';
 import { existsSync } from 'node:fs';
 import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:net';
+import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
+import type { Page } from '@playwright/test';
 import { isRunning, readStarted } from './backends/started';
 import { expect, quit, test } from './fixtures';
 
@@ -10,6 +14,15 @@ const MANIFEST = {
   displayName: 'Hello',
   description: 'Says hello.',
   backend: { entryPoint: 'server.ts' },
+};
+
+const freePort = async (): Promise<number> => {
+  const server = createServer().listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const { port } = server.address() as AddressInfo;
+  server.close();
+  await once(server, 'close');
+  return port;
 };
 
 test("an app's backend starts, comes back after a crash, and stops with the app or Offtab", async ({
@@ -57,6 +70,35 @@ test("an app's backend starts, comes back after a crash, and stops with the app 
   const fourth = await waitForStart(third[0]);
   await quit(reopened);
   await expect.poll(() => fourth.filter(isRunning)).toEqual([]);
+});
+
+test("a crash of Offtab doesn't leave backends running", async ({ home, launchApp }) => {
+  const folder = join(home.dir, 'offtab-apps', 'hello');
+  const dataFolder = join(home.dir, '.offtab', 'data', 'hello');
+  await mkdir(folder);
+  await cp(join(import.meta.dirname, 'backends', 'server.ts'), join(folder, 'server.ts'));
+  const port = await freePort();
+  const manifest = { ...MANIFEST, backend: { entryPoint: 'server.ts', port } };
+  await writeFile(join(folder, 'app.json'), JSON.stringify(manifest));
+  const running = (window: Page) => window.getByRole('listitem').getByTitle('Backend running');
+
+  const app = await launchApp();
+  const window = await app.firstWindow();
+  await window.getByRole('switch', { name: 'Enable Hello' }).click();
+  await window.getByRole('button', { name: 'Turn on' }).click();
+  await expect(running(window)).toBeVisible({ timeout: 15_000 });
+  const { pids } = await readStarted(dataFolder);
+
+  app.process().kill('SIGKILL');
+  // Windows stops the backend itself, but not what the backend started.
+  const expected = process.platform === 'win32' ? pids.slice(0, 1) : pids;
+  await expect.poll(() => expected.filter(isRunning), { timeout: 10_000 }).toEqual([]);
+  // It was asked to stop, not killed, where there's a way to ask.
+  if (process.platform !== 'win32') expect(existsSync(join(dataFolder, 'stopped.json'))).toBe(true);
+
+  const reopened = await launchApp();
+  await expect(running(await reopened.firstWindow())).toBeVisible({ timeout: 15_000 });
+  expect((await readStarted(dataFolder)).pids[0]).not.toBe(pids[0]);
 });
 
 interface SentOptions {

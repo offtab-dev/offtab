@@ -6,6 +6,7 @@ import type { AppLog, OpenAppLog } from './app-log';
 import type { AppPython } from './app-python';
 import { backendCommand } from './backend-command';
 import type { BackendConfig } from './backend-command';
+import type { BackendKeeper } from './backend-keeper';
 import type { ClientFiles } from './client-files';
 import { stopTree, TREE_OPTIONS } from './process-tree';
 
@@ -35,6 +36,7 @@ export interface BackendDeps {
   /** Put first on the PATH, so backends find Offtab's `node`. */
   readonly binDir: string;
   readonly clients: ClientFiles;
+  readonly keeper: BackendKeeper;
 }
 
 export interface BackendProcess {
@@ -80,6 +82,7 @@ export const startBackendProcess = async (
     env: { ...process.env, ...env, ...command.env },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
+  const unwatch = child.pid === undefined ? undefined : deps.keeper.watch(child.pid);
   const outputs = [child.stdout, child.stderr];
   for (const output of outputs) output.on('data', log.write);
 
@@ -98,6 +101,7 @@ export const startBackendProcess = async (
     ended: ended.signal,
     stop: async () => {
       await stopTree(child, STOP_GRACE_MS);
+      unwatch?.();
       // The last output, such as why it crashed, can arrive after it has exited.
       await Promise.race([closed, sleep(LAST_OUTPUT_MS, undefined, { ref: false })]);
       for (const output of outputs) output.destroy();

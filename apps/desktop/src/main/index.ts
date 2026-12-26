@@ -13,6 +13,7 @@ import { createAppStateStore, loadAppState } from './app-state';
 import type { AppStateStore } from './app-state';
 import { loadAppsDirectory } from './apps-directory';
 import type { AppsDirectory } from './apps-directory';
+import { createBackendKeeper } from './backend-keeper';
 import { createBackends } from './backends';
 import type { Backends } from './backends';
 import { writeClientFiles } from './client-files';
@@ -99,14 +100,10 @@ const startApps = async (appsDirectory: AppsDirectory): Promise<Apps> => {
     dataRoot: APP_DATA_DIR,
     binDir,
     clients,
+    keeper: await createBackendKeeper(appsLogger),
   });
   stopAppsOnQuit(commands, backends);
-  const appBackends = new AppBackends({
-    backends,
-    catalogue,
-    installedApps,
-    logger: appsLogger,
-  });
+  const appBackends = new AppBackends({ backends, catalogue, installedApps, logger: appsLogger });
   const lifecycle = new AppLifecycle({
     backends: appBackends,
     catalogue,
