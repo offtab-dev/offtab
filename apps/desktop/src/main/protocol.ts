@@ -1,7 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { protocol } from 'electron';
+import { answerApiRequest } from './app-api';
+import type { AppApiDeps } from './app-api';
 import { resolveAppUiFile } from './app-ui-files';
-import type { FindAppFolder } from './app-ui-files';
 import { createBundledReactCheck } from './bundled-react';
 import { PRODUCTION_CSP } from './content-security-policy';
 import type { Logger } from './logger';
@@ -49,16 +50,29 @@ const fileResponse = async (
   }
 };
 
-interface ProtocolOptions {
+/** Lets Offtab's page read a backend's answer, whatever the backend says about that. */
+const apiResponse = (answer: Response, pageOrigin: string): Response => {
+  const headers = {
+    ...SECURITY_HEADERS,
+    'Access-Control-Allow-Origin': pageOrigin,
+    'Access-Control-Expose-Headers': '*',
+  };
+  for (const [name, value] of Object.entries(headers)) answer.headers.set(name, value);
+  return answer;
+};
+
+interface ProtocolOptions extends AppApiDeps {
   /** The folder with Offtab's own UI. */
   readonly uiRoot: string;
-  /** The origin of Offtab's page, the only one that may load apps' files. */
+  /** The origin of Offtab's page, the only one that may load apps' files and use their backends. */
   readonly pageOrigin: string;
-  readonly findAppFolder: FindAppFolder;
   readonly logger: Logger;
 }
 
-/** Serves Offtab's own UI and enabled apps' `ui` folders. Must run after the app is ready. */
+/**
+ * Serves Offtab's own UI, and enabled apps' `ui` folders and backends. Must run after the app is
+ * ready.
+ */
 export const handleOfftabProtocol = (options: ProtocolOptions): void => {
   const { uiRoot, pageOrigin, findAppFolder, logger } = options;
   const checkForReact = createBundledReactCheck(logger);
@@ -66,9 +80,11 @@ export const handleOfftabProtocol = (options: ProtocolOptions): void => {
   const appHeaders = { 'Access-Control-Allow-Origin': pageOrigin, 'Cache-Control': 'no-store' };
 
   protocol.handle(SCHEME, async (request) => {
+    const url = new URL(request.url);
+    const answer = url.host === APPS_HOST ? await answerApiRequest(request, options) : undefined;
+    if (answer) return apiResponse(answer, pageOrigin);
     if (request.method !== 'GET') return errorResponse(METHOD_NOT_ALLOWED);
 
-    const url = new URL(request.url);
     if (url.host !== APPS_HOST) return fileResponse(resolveUiFile(uiRoot, request.url));
     const [, appName = ''] = url.pathname.split('/');
     const file = await resolveAppUiFile(url, findAppFolder);

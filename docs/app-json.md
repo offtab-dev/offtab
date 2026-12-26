@@ -15,7 +15,7 @@ Offtab checks every field below, but doesn't use all of them yet:
 - **`iconPath`** is only used in pop-up notifications. Use a PNG or JPEG.
 - **`permissions`** are shown when you turn an app on, but Offtab doesn't enforce them. An app with a
   `backend` always asks to run one.
-- **`backend`** runs, but pages can't send it requests yet. See [Add a backend](backends.md).
+- **`backend`** is explained in [Add a backend](backends.md).
 - **`setup`** commands run with full access to your files. Offtab asks you to review them first.
 - **`setup.onUninstall`** doesn't run yet.
 

@@ -1,6 +1,7 @@
 import { shell } from 'electron';
 import type { AppCatalogue } from './app-catalogue';
 import type { AppLifecycle } from './app-lifecycle';
+import type { Backends } from './backends';
 import type { InstalledApps } from './installed-apps';
 import type { IpcDispatcher } from './ipc-dispatcher';
 import { stampUiFolder } from './ui-stamp';
@@ -11,6 +12,7 @@ export interface Apps {
   readonly catalogue: AppCatalogue;
   readonly lifecycle: AppLifecycle;
   readonly installedApps: InstalledApps;
+  readonly backends: Pick<Backends, 'connectionTo'>;
 }
 
 export const handleApps = (

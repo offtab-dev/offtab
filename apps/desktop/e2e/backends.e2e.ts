@@ -58,3 +58,55 @@ test("an app's backend starts, comes back after a crash, and stops with the app 
   await quit(reopened);
   await expect.poll(() => fourth.filter(isRunning)).toEqual([]);
 });
+
+interface SentOptions {
+  readonly method?: string;
+  readonly headers?: Record<string, string>;
+  readonly body?: string;
+}
+
+test("an app's page can call its backend", async ({ home, launchApp }) => {
+  const folder = join(home.dir, 'offtab-apps', 'hello');
+  await mkdir(folder);
+  await cp(join(import.meta.dirname, 'backends', 'api.ts'), join(folder, 'api.ts'));
+  const manifest = { ...MANIFEST, backend: { entryPoint: 'api.ts' } };
+  await writeFile(join(folder, 'app.json'), JSON.stringify(manifest));
+  const app = await launchApp();
+  const window = await app.firstWindow();
+  // Apps' pages run in Offtab's own page, so this is how their requests are sent.
+  const send = (path: string, options: SentOptions = {}) =>
+    window.evaluate(
+      async ([url, init]) => {
+        const response = await fetch(url, init);
+        return { status: response.status, text: await response.text() };
+      },
+      [`offtab://apps/hello/api/${path}`, options] as const,
+    );
+  const waitUntilReady = () =>
+    expect.poll(async () => (await send('ping')).status, { timeout: 15_000 }).toBe(200);
+
+  expect((await send('ping')).status).toBe(404);
+  await window.getByRole('switch', { name: 'Enable Hello' }).click();
+  await window.getByRole('button', { name: 'Turn on' }).click();
+  await waitUntilReady();
+
+  const headers = { 'Content-Type': 'application/json' };
+  const goal = { method: 'PUT', headers, body: '{"by":"Zoë"}' };
+  expect(await send('goals%20for/8?name=a%2Fb', goal)).toEqual({
+    status: 200,
+    text: 'PUT /api/goals%20for/8?name=a%2Fb {"by":"Zoë"}',
+  });
+  const first = await window.evaluate(async () => {
+    const response = await fetch('offtab://apps/hello/api/live');
+    const reader = response.body?.getReader();
+    const chunk: { readonly value?: Uint8Array<ArrayBuffer> } | undefined = await reader?.read();
+    await reader?.cancel();
+    return new TextDecoder().decode(chunk?.value);
+  });
+  expect(first).toBe('first');
+
+  const crash = await send('crash');
+  expect(crash.status).toBe(503);
+  expect(crash.text).toContain('BACKEND_UNAVAILABLE');
+  await waitUntilReady();
+});

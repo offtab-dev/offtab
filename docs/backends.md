@@ -3,8 +3,6 @@
 A backend is a program that runs while your app is on, even when its page is closed. Write it in
 JavaScript, TypeScript or Python, or use any program that runs on the computer.
 
-Pages can't send requests to a backend yet.
-
 ## Say what to run
 
 Add `backend` to `app.json`:
@@ -51,6 +49,38 @@ Offtab starts it in your app's folder with these environment variables:
 | `OFFTAB_APP_NAME` | Your app's `name`                                                 |
 | `OFFTAB_DATA_DIR` | A folder for your app's data. It's kept when your app is updated  |
 | `OFFTAB_SECRET`   | For checking that requests come from Offtab. It changes each time |
+
+## Call it from your page
+
+Use `fetch` with `offtab://apps/{name}/api/` and a path:
+
+```js
+const response = await fetch('offtab://apps/hello/api/scores?team=8');
+const scores = await response.json();
+```
+
+Your backend gets the path from `/api/` on, here `/api/scores?team=8`. Any method, headers and body
+work. The answer arrives as your backend sends it, so you can stream.
+
+If your backend isn't running, or drops the request, the status is 503. The body is JSON with a
+`code` of `BACKEND_UNAVAILABLE` and a `message`.
+
+## Check that requests come from Offtab
+
+Other programs on the computer can reach your port too. Offtab signs each request from your page, so
+your backend can refuse the rest. The health check isn't signed.
+
+The `X-Offtab-Proxy` header is `{timestamp}:{signature}`. To check it:
+
+1. Refuse it if `timestamp`, in seconds since 1970, is more than 60 seconds from now.
+2. Hash the body, as it arrived, with SHA-256. With no body, hash an empty one.
+3. Join these with colons: `{timestamp}:{method}:{path and query}:{body hash}`. Use the path as it
+   arrived, without decoding it.
+4. Make an HMAC-SHA256 of that text, with `OFFTAB_SECRET` as the key.
+5. Compare it to `signature` with a constant-time function, such as Node's `timingSafeEqual` or
+   Python's `hmac.compare_digest`.
+
+Both hashes are lowercase hex.
 
 ## When it starts and stops
 

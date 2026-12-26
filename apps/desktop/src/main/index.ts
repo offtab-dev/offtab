@@ -118,7 +118,7 @@ const startApps = async (appsDirectory: AppsDirectory): Promise<Apps> => {
     appBackends.sync();
   };
   await keepRefreshing(lookForApps, appsLogger);
-  return { catalogue, lifecycle, installedApps };
+  return { catalogue, lifecycle, installedApps, backends };
 };
 
 const startNotifier = (
@@ -162,11 +162,12 @@ const showTray = (open: () => void, notifications: NotificationStore): void => {
   });
 };
 
-const serveFiles = ({ catalogue }: Apps): void => {
+const serveFiles = ({ catalogue, backends }: Apps): void => {
   handleOfftabProtocol({
     uiRoot: UI_ROOT,
     pageOrigin: allowedSite,
     findAppFolder: catalogue.findEnabledPath,
+    connectionTo: backends.connectionTo,
     logger: createLogger('apps'),
   });
   if (devServerUrl) applyDevCsp(devServerUrl);
