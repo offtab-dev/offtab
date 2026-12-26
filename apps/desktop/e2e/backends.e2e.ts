@@ -89,7 +89,10 @@ test("a crash of Offtab doesn't leave backends running", async ({ home, launchAp
   await expect(running(window)).toBeVisible({ timeout: 15_000 });
   const { pids } = await readStarted(dataFolder);
 
-  app.process().kill('SIGKILL');
+  // On Windows, `app.process()` is the shell that Playwright starts Offtab from.
+  const offtabPid = await app.evaluate(() => process.pid);
+  process.kill(offtabPid, 'SIGKILL');
+  await expect.poll(() => isRunning(offtabPid)).toBe(false);
   // Windows stops the backend itself, but not what the backend started.
   const expected = process.platform === 'win32' ? pids.slice(0, 1) : pids;
   await expect.poll(() => expected.filter(isRunning), { timeout: 10_000 }).toEqual([]);
