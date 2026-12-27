@@ -1,0 +1,277 @@
+/* This app is isolated, so these rules can't reach Offtab, and Offtab's can't reach here. */
+
+:host {
+  /* Keeps number boxes and scroll bars light when Offtab is dark. */
+  color-scheme: light;
+  background: #fff4e8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: #fff4e8;
+  color: #3b2418;
+  font-family: 'Focus Timer Metropolis', system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 18px 28px;
+}
+
+h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+h1::before {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #e8553d;
+  box-shadow: inset -3px -3px 0 rgb(0 0 0 / 12%);
+  content: '';
+}
+
+p {
+  margin: 0;
+}
+
+button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #3b2418;
+  outline-offset: 3px;
+}
+
+.today,
+.label,
+footer {
+  color: #8a5a44;
+}
+
+.center {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  padding: 12px;
+}
+
+.center[hidden] {
+  display: none;
+}
+
+.picker {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #f6dfd1;
+}
+
+.picker button {
+  padding: 8px 18px;
+  border-radius: 999px;
+  color: #8a5a44;
+  font-size: 15px;
+}
+
+.picker button[aria-pressed='true'] {
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(59 36 24 / 15%);
+  color: #c2412d;
+}
+
+.dial {
+  position: relative;
+  width: 300px;
+  height: 300px;
+  filter: drop-shadow(0 10px 24px rgb(232 85 61 / 18%));
+}
+
+.dial svg {
+  transform: rotate(-90deg);
+}
+
+.dial circle {
+  cx: 150px;
+  cy: 150px;
+  r: 124px;
+  fill: none;
+  stroke-width: 16;
+}
+
+.dial .track {
+  fill: #fff;
+  stroke: #f6dfd1;
+}
+
+.dial .ring {
+  stroke: #e8553d;
+  stroke-dasharray: 1;
+  stroke-linecap: round;
+}
+
+.time {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.digits {
+  display: flex;
+  font-size: 60px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.digit {
+  width: 0.72em;
+  text-align: center;
+}
+
+.label {
+  margin-top: 8px;
+  font-size: 16px;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.main {
+  min-width: 150px;
+  height: 56px;
+  padding: 0 32px;
+  border-radius: 999px;
+  background: #cc3d27;
+  box-shadow: 0 6px 0 #a53220;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.main:active {
+  box-shadow: 0 3px 0 #a53220;
+  transform: translateY(3px);
+}
+
+.round {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 2px solid #f6dfd1;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.dots {
+  display: flex;
+  gap: 10px;
+}
+
+.dots span {
+  width: 12px;
+  height: 12px;
+  border: 2px solid #e8553d;
+  border-radius: 50%;
+}
+
+.dots .done {
+  background: #e8553d;
+}
+
+.dots .now {
+  background: linear-gradient(90deg, #e8553d 50%, transparent 50%);
+}
+
+footer {
+  padding: 16px;
+  text-align: center;
+}
+
+.link {
+  padding: 0;
+  color: #c2412d;
+  text-decoration: underline;
+}
+
+.problem {
+  color: #b3261e;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  max-width: 520px;
+  margin: 0 28px 16px;
+  padding: 6px 20px;
+  border: 2px solid #f6dfd1;
+  border-radius: 20px;
+  background: #fff;
+}
+
+.fields + .problem {
+  margin: 0 28px;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+  font-size: 16px;
+}
+
+.field + .field {
+  border-top: 2px solid #f6dfd1;
+}
+
+.field input[type='number'] {
+  width: 84px;
+  padding: 6px 12px;
+  border: 2px solid #b98a75;
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+.field input[type='checkbox'] {
+  width: 22px;
+  height: 22px;
+  accent-color: #cc3d27;
+}

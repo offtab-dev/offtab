@@ -1,0 +1,34 @@
+{
+  "name": "focus-timer",
+  "version": "1.0.0",
+  "displayName": "Focus Timer",
+  "description": "Times your work and your breaks.",
+  "license": "MIT",
+  "permissions": { "backend": true, "notifications": true, "storage": true },
+  "ui": {
+    "pages": [
+      { "route": "/", "label": "Timer", "icon": "Timer", "entryPoint": "ui/index.js" },
+      {
+        "route": "/settings",
+        "label": "Settings",
+        "entryPoint": "ui/settings.js",
+        "settings": true
+      }
+    ],
+    "isolation": "shadow",
+    "styles": ["ui/index.css"]
+  },
+  "backend": { "entryPoint": "server.js" },
+  "setup": {
+    "configSchema": {
+      "type": "object",
+      "properties": {
+        "focusMinutes": { "type": "integer", "minimum": 1, "maximum": 120, "default": 25 },
+        "shortBreakMinutes": { "type": "integer", "minimum": 1, "maximum": 60, "default": 5 },
+        "longBreakMinutes": { "type": "integer", "minimum": 1, "maximum": 60, "default": 15 },
+        "sessionsBeforeLongBreak": { "type": "integer", "minimum": 1, "maximum": 8, "default": 4 },
+        "startsBreaks": { "type": "boolean", "default": true }
+      }
+    }
+  }
+}

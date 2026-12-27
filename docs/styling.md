@@ -128,6 +128,8 @@ it on in `app.json`, and list your stylesheets there:
 }
 ```
 
+The [Focus Timer example](../examples/focus-timer) does this, with its own font.
+
 Offtab loads the stylesheets before it shows the page, so don't add a `<link>`. Your page fills the
 whole area under the title bar.
 

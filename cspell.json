@@ -25,7 +25,8 @@
     "pnpm-lock.yaml",
     "project-words.txt",
     "**/*.png",
-    "**/*.svg"
+    "**/*.svg",
+    "**/*.woff2"
   ],
   "ignoreRegExpList": ["/%[0-9A-Fa-f]{2}[\\w%.-]*/g"]
 }
