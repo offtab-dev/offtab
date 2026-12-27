@@ -1,5 +1,6 @@
 export type { AppContext, AppInfo, Mount, Theme } from './app-context.ts';
 export type { AppNotification, AppNotifications, NotifyOptions } from './app-notifications.ts';
+export type { AppConfig, AppStorage } from './app-storage.ts';
 export { Badge } from './components/badge.tsx';
 export type { BadgeProps } from './components/badge.tsx';
 export { Button } from './components/button.tsx';
@@ -20,6 +21,7 @@ export {
   useNavigate,
   useNotifications,
   usePortalContainer,
+  useStorage,
   useTheme,
 } from './hooks.ts';
 export { loadFonts } from './load-fonts.ts';

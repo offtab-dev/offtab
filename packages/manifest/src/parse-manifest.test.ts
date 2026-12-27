@@ -78,6 +78,7 @@ describe('parseManifest', () => {
     [{ setup: { onEnableTimeout: 301 } }, 'setup.onEnableTimeout: must be at most 300'],
     [{ setup: { onEnableTimeout: 0 } }, 'setup.onEnableTimeout: must be more than 0'],
     [{ setup: { onEnableTimeout: 1.5 } }, 'setup.onEnableTimeout: must be a whole number'],
+    [{ setup: { configSchema: { if: {} } } }, 'setup.configSchema: must be a JSON Schema'],
   ])('explains what is wrong with %j', (fields, problem) => {
     const problems = problemsOf(fields);
     expect(problems).toHaveLength(1);

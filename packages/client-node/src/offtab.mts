@@ -100,6 +100,27 @@ export const setBadge = async (count: number): Promise<void> => {
   await callOfftab('app.setBadge', { count });
 };
 
+/** The app's settings, with the defaults from `setup.configSchema` in `app.json`. */
+export const getAppConfig = async (): Promise<Readonly<Record<string, unknown>>> =>
+  (await callOfftab('app.getConfig')) as Readonly<Record<string, unknown>>;
+
+/** Replaces all the settings. Fails if they don't match `setup.configSchema`. */
+export const setAppConfig = async (config: Readonly<Record<string, unknown>>): Promise<void> => {
+  await callOfftab('app.setConfig', { config });
+};
+
+/** What was saved with this key, or `null`. */
+export const getData = (key: string): Promise<unknown> => callOfftab('app.getData', { key });
+
+/** Saves a JSON value. The app's pages can read it too. */
+export const setData = async (key: string, value: unknown): Promise<void> => {
+  await callOfftab('app.setData', { key, value });
+};
+
+export const deleteData = async (key: string): Promise<void> => {
+  await callOfftab('app.deleteData', { key });
+};
+
 /** The folder for the app's data. It's kept when the app is updated. */
 export const getDataDir = (): string => {
   const folder = process.env.OFFTAB_DATA_DIR;

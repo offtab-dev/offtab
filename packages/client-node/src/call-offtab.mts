@@ -31,9 +31,10 @@ const readLine = async (socket: Socket): Promise<string> => {
 };
 
 const send = async (path: string, call: object): Promise<Reply> => {
+  const line = JSON.stringify(call); // Outside the `try`, so a value that isn't JSON says so.
   try {
     const socket = connect(path);
-    socket.write(`${JSON.stringify(call)}\n`);
+    socket.write(`${line}\n`);
     return JSON.parse(await readLine(socket)) as Reply;
   } catch (cause) {
     throw new OfftabError('OFFTAB_UNREACHABLE', "Offtab didn't answer.", { cause });

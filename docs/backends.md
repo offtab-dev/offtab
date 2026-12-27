@@ -163,17 +163,27 @@ offtab.notify("Goal", "Everton 1-0", route="/scores")
 offtab.set_badge(3)
 ```
 
-| In Node                                | In Python                                    | What it does                                                       |
-| -------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------ |
-| `notify({ title, body, link, route })` | `notify(title, body, link=None, route=None)` | Sends a notification                                               |
-| `listNotifications()`                  | `list_notifications()`                       | Gets your app's notifications, oldest first                        |
-| `ackNotifications(ids)`                | `ack_notifications(ids)`                     | Marks these notifications read, or all of your app's without `ids` |
-| `setBadge(count)`                      | `set_badge(count)`                           | Shows a number beside your app in the sidebar; 0 clears it         |
-| `getDataDir()`                         | `get_data_dir()`                             | The folder for your app's data                                     |
-| `getOfftabInfo()`                      | `get_offtab_info()`                          | Offtab's `version`, and the `platform` it runs on                  |
+| In Node                                | In Python                                    | What it does                                                           |
+| -------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------- |
+| `notify({ title, body, link, route })` | `notify(title, body, link=None, route=None)` | Sends a notification                                                   |
+| `listNotifications()`                  | `list_notifications()`                       | Gets your app's notifications, oldest first                            |
+| `ackNotifications(ids)`                | `ack_notifications(ids)`                     | Marks these notifications read, or all of your app's without `ids`     |
+| `setBadge(count)`                      | `set_badge(count)`                           | Shows a number beside your app in the sidebar; 0 clears it             |
+| `getAppConfig()`                       | `get_app_config()`                           | Gets your app's settings                                               |
+| `setAppConfig(config)`                 | `set_app_config(config)`                     | Replaces all of your app's settings                                    |
+| `getData(key)`                         | `get_data(key)`                              | Gets what you saved with this key; `null` or `None` if there's nothing |
+| `setData(key, value)`                  | `set_data(key, value)`                       | Saves a JSON value                                                     |
+| `deleteData(key)`                      | `delete_data(key)`                           | Deletes it                                                             |
+| `getDataDir()`                         | `get_data_dir()`                             | The folder for your app's data                                         |
+| `getOfftabInfo()`                      | `get_offtab_info()`                          | Offtab's `version`, and the `platform` it runs on                      |
 
 - [Notifications](app-sdk.md#notifications) follow the same rules as your page's. In Python, each one
   in the list has `created_at` and `is_read`, and `link` and `route` are `None` when they aren't set.
+- [Settings and data](app-sdk.md#settings-and-data) are the same ones your page uses, with the same
+  rules.
+- Your data folder is for your own files. Offtab keeps settings and data there in `config.json` and
+  `data.json`, so don't use those names.
+- One call can have up to a million characters. Put anything bigger in a file.
 - Your page and your backend share one badge, so the last one to set it wins.
 - In Node, every function except `getDataDir` returns a promise.
 - `setup` commands that run Node or Python can use these too. `notify` and `setBadge` need your app
@@ -182,16 +192,18 @@ offtab.set_badge(3)
 
 A call that fails gives an `OfftabError`. Its `code` says why:
 
-| Code                 | What it means                                   |
-| -------------------- | ----------------------------------------------- |
-| `NOT_IN_OFFTAB`      | Offtab didn't start this program                |
-| `OFFTAB_UNREACHABLE` | Offtab didn't answer                            |
-| `WRONG_TOKEN`        | The program Offtab started has ended            |
-| `APP_UNAVAILABLE`    | Your app isn't on                               |
-| `INVALID_REQUEST`    | Something is missing, or is the wrong type      |
-| `INVALID_TARGET`     | A notification has both a `link` and a `route`  |
-| `INVALID_LINK`       | A notification's `link` isn't http or https     |
-| `INVALID_ROUTE`      | A notification's `route` doesn't start with `/` |
+| Code                 | What it means                                                      |
+| -------------------- | ------------------------------------------------------------------ |
+| `NOT_IN_OFFTAB`      | Offtab didn't start this program                                   |
+| `OFFTAB_UNREACHABLE` | Offtab didn't answer                                               |
+| `WRONG_TOKEN`        | The program Offtab started has ended                               |
+| `APP_UNAVAILABLE`    | Your app isn't on, or Offtab can't read its `app.json`             |
+| `INVALID_REQUEST`    | Something is missing, or is the wrong type                         |
+| `INVALID_CONFIG`     | The settings don't match your `configSchema`; the message says why |
+| `DATA_CORRUPT`       | Your app's `config.json` or `data.json` is damaged                 |
+| `INVALID_TARGET`     | A notification has both a `link` and a `route`                     |
+| `INVALID_LINK`       | A notification's `link` isn't http or https                        |
+| `INVALID_ROUTE`      | A notification's `route` doesn't start with `/`                    |
 
 ### Call it from another language
 
@@ -218,6 +230,11 @@ You can send several calls on one connection. The answers may come in a differen
 | `app.listNotifications` | Leave it out                       | A list with `id`, `title`, `body`, `link`, `route`, `createdAt` and `isRead` |
 | `app.ackNotifications`  | `ids`, or `{}` for all             | `null`                                                                       |
 | `app.setBadge`          | `count`                            | `null`                                                                       |
+| `app.getConfig`         | Leave it out                       | The settings                                                                 |
+| `app.setConfig`         | `config`                           | `null`                                                                       |
+| `app.getData`           | `key`                              | The value, or `null`                                                         |
+| `app.setData`           | `key` and `value`                  | `null`                                                                       |
+| `app.deleteData`        | `key`                              | `null`                                                                       |
 | `app.getInfo`           | Leave it out                       | `name`, `version` and `platform`                                             |
 
 Leave out a `link`, `route` or `ids` that you don't need. Don't send `null`.
@@ -265,8 +282,8 @@ threading.Thread(target=check_forever, daemon=True).start()
 
 - Each check starts after the last one ends, so they never overlap.
 - Catch errors, as above. Otherwise one failed check can stop your backend.
-- Nothing runs while Offtab is closed or the computer sleeps. Save what you last saw in
-  your data folder, and work out what has changed since.
+- Nothing runs while Offtab is closed or the computer sleeps. Save what you last saw
+  with `setData`, and work out what has changed since.
 
 ## Try your backend in a terminal
 

@@ -22,6 +22,7 @@ npm install --save-dev ../offtab/packages/app-sdk
 | `useNavigate()`        | `context.navigate(route)`         | Opens another of your pages, such as `/settings`                                           |
 | `useNavBadge(count)`   | `context.setNavBadge(count)`      | Shows a number beside your app in the sidebar; 0 clears it                                 |
 | `useNotifications()`   | `context`                         | [Sends and reads notifications](#notifications)                                            |
+| `useStorage()`         | `context`                         | [Saves settings and data](#settings-and-data)                                              |
 | `usePortalContainer()` | `context.portalContainer`         | Where to put menus and dialogs in an [isolated app](styling.md#give-your-app-its-own-look) |
 | `loadFonts(fonts)`     | `loadFonts(fonts)`                | Loads [fonts](styling.md#fonts) from your app's files                                      |
 
@@ -118,6 +119,76 @@ export default Scores;
 - Offtab keeps notifications for 30 days, up to 1,000 across all apps.
 - Add `"notifications": true` to your [permissions](app-json.md#permissions).
 
+## Settings and data
+
+Offtab saves these on the computer for your page and your [backend](backends.md#call-offtab), which
+share them. In React, get these functions from `useStorage()`. In `mount(element, context)`, they're
+on `context`. They all return promises.
+
+| Function               | What it does                                                  |
+| ---------------------- | ------------------------------------------------------------- |
+| `getAppConfig()`       | Gets your app's settings, or `{}` if there are none           |
+| `setAppConfig(config)` | Replaces all of your app's settings                           |
+| `getData(key)`         | Gets what you saved with this key, or `null`                  |
+| `setData(key, value)`  | Saves something that isn't a setting, such as a list of notes |
+| `deleteData(key)`      | Deletes it                                                    |
+
+```jsx
+import { Input, useStorage } from '@offtab/app-sdk';
+import { useEffect, useState } from 'react';
+
+const TeamSetting = () => {
+  const { getAppConfig, setAppConfig } = useStorage();
+  const [config, setConfig] = useState(null);
+
+  useEffect(() => {
+    getAppConfig().then(setConfig);
+  }, [getAppConfig]);
+
+  const saveTeam = async (event) => {
+    const changed = { ...config, team: event.target.value };
+    setConfig(changed);
+    await setAppConfig(changed);
+  };
+
+  if (!config) return null;
+  return <Input aria-label="Team" value={config.team ?? ''} onChange={saveTeam} />;
+};
+
+export default TeamSetting;
+```
+
+- `setAppConfig` replaces everything, so pass the settings you want to keep too.
+- Values must be JSON: text, numbers, `true`, `false`, `null`, lists and objects.
+- They're kept when your app is updated or turned off.
+- Don't save passwords or tokens here. Anyone who can read your files can read them.
+- Add `"storage": true` to your [permissions](app-json.md#permissions).
+
+### Defaults and checks
+
+Describe your settings with a [JSON Schema](https://json-schema.org/learn) in `app.json`:
+
+```json
+"setup": {
+  "configSchema": {
+    "type": "object",
+    "properties": {
+      "team": { "type": "string", "default": "Everton" },
+      "minutes": { "type": "integer", "minimum": 2, "default": 10 }
+    }
+  }
+}
+```
+
+- `getAppConfig` fills in the defaults of settings that aren't saved. For defaults inside an object,
+  give the object `"default": {}` as well.
+- `setAppConfig` fails if something doesn't match, with an error such as
+  `INVALID_CONFIG: minutes: must be at least 2`.
+- Offtab doesn't check settings again after they're saved. If an update to your app changes what's
+  allowed, `getAppConfig` can still give you old values.
+- Offtab can't use every part of JSON Schema, such as `if` and `not`. **Manage apps** tells you when
+  your schema has one of these.
+
 ## Components
 
 These React components look like Offtab and follow its theme:
@@ -162,7 +233,7 @@ export default Reminders;
 
 ## SDK level
 
-`SDK_LEVEL` is a number that goes up when Offtab adds something. It's 4 now. Check it before you use
+`SDK_LEVEL` is a number that goes up when Offtab adds something. It's 5 now. Check it before you use
 something newer.
 
 | Level | What it added                                               |
@@ -171,3 +242,4 @@ something newer.
 | 2     | The components                                              |
 | 3     | `portalContainer`, `usePortalContainer()` and `loadFonts()` |
 | 4     | `useNotifications()` and the notification functions         |
+| 5     | `useStorage()`, and the settings and data functions         |

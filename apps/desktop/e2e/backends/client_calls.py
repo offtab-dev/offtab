@@ -39,9 +39,18 @@ offtab.ack_notifications()
 flags.append(read_flags())
 offtab.set_badge(3)
 
+configs = [offtab.get_app_config()]
+offtab.set_app_config({"minutes": 5})
+configs.append(offtab.get_app_config())
+offtab.set_data("notes", [{"text": "Zoë"}, None])
+offtab.set_data("old", 1)
+offtab.delete_data("old")
+data = [offtab.get_data("notes"), offtab.get_data("old")]
+
 codes = [
     code_of(lambda: offtab.notify("Both", "", link="https://example.com", route="/")),
     code_of(lambda: offtab.notify("File", "", link="file:///etc/passwd")),
+    code_of(lambda: offtab.set_app_config({"minutes": "five"})),
 ]
 data_dir = offtab.get_data_dir()
 os.environ["OFFTAB_SOCKET"] += "-gone"
@@ -51,4 +60,4 @@ codes += [code_of(offtab.get_offtab_info), code_of(offtab.get_data_dir)]
 
 texts = [[each["title"], each["body"], each["link"], each["route"]] for each in sent]
 results = {"platforms": platforms, "sent": texts, "read": flags, "codes": codes}
-print(json.dumps({**results, "dataDir": data_dir}))
+print(json.dumps({**results, "configs": configs, "data": data, "dataDir": data_dir}))

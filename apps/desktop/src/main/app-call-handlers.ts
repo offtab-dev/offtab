@@ -1,5 +1,6 @@
 import { targetOf, toAppNotification } from '../shared/app-notification';
 import { OfftabError } from '../shared/errors';
+import type { AppStorage } from './app-storage';
 import type { Badges } from './badges';
 import type { IpcCaller, IpcDispatcher } from './ipc-dispatcher';
 import type { NotificationStore } from './notification-store';
@@ -9,6 +10,7 @@ interface AppCallDeps {
   readonly badges: Pick<Badges, 'set'>;
   readonly notifications: Pick<NotificationStore, 'getAll' | 'markRead'>;
   readonly notifier: Pick<Notifier, 'send'>;
+  readonly storage: AppStorage;
 }
 
 const appNameOf = (caller: IpcCaller): string => {
@@ -16,10 +18,25 @@ const appNameOf = (caller: IpcCaller): string => {
   throw new OfftabError('NOT_AN_APP', "Only an app's own program can call this.");
 };
 
+/** These work while the app is off too, so its setup hooks can use them. */
+const handleAppStorage = (dispatcher: IpcDispatcher, storage: AppStorage): void => {
+  dispatcher.handle('app.getConfig', (_request, caller) => storage.getConfig(appNameOf(caller)));
+  dispatcher.handle('app.setConfig', ({ config }, caller) =>
+    storage.setConfig(appNameOf(caller), config),
+  );
+  dispatcher.handle('app.getData', ({ key }, caller) => storage.getData(appNameOf(caller), key));
+  dispatcher.handle('app.setData', ({ key, value }, caller) =>
+    storage.setData(appNameOf(caller), key, value),
+  );
+  dispatcher.handle('app.deleteData', ({ key }, caller) =>
+    storage.deleteData(appNameOf(caller), key),
+  );
+};
+
 /** What apps' own processes can do. Each call only reaches the app that made it. */
 export const handleAppCalls = (
   dispatcher: IpcDispatcher,
-  { badges, notifications, notifier }: AppCallDeps,
+  { badges, notifications, notifier, storage }: AppCallDeps,
 ): void => {
   const ownOf = (caller: IpcCaller) => {
     const name = appNameOf(caller);
@@ -40,4 +57,5 @@ export const handleAppCalls = (
   dispatcher.handle('app.setBadge', ({ count }, caller) => {
     badges.set(appNameOf(caller), count);
   });
+  handleAppStorage(dispatcher, storage);
 };

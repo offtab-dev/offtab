@@ -5,7 +5,7 @@ import hmac
 import os
 import re
 import time
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Any, Protocol, TypedDict, cast
 
 from ._call import OfftabError, call_offtab
@@ -15,12 +15,17 @@ __all__ = [
     "OfftabError",
     "OfftabInfo",
     "ack_notifications",
+    "delete_data",
+    "get_app_config",
+    "get_data",
     "get_data_dir",
     "get_offtab_info",
     "is_from_offtab",
     "list_notifications",
     "notify",
+    "set_app_config",
     "set_badge",
+    "set_data",
 ]
 
 _MAX_AGE_SECONDS = 60
@@ -113,6 +118,30 @@ def ack_notifications(ids: Sequence[str] | None = None) -> None:
 def set_badge(count: int) -> None:
     """Shows a number beside the app in the sidebar, until the app changes it. 0 removes it."""
     call_offtab("app.setBadge", {"count": count})
+
+
+def get_app_config() -> dict[str, Any]:
+    """The app's settings, with the defaults from `setup.configSchema` in `app.json`."""
+    return cast(dict[str, Any], call_offtab("app.getConfig"))
+
+
+def set_app_config(config: Mapping[str, Any]) -> None:
+    """Replaces all the settings. Fails if they don't match `setup.configSchema`."""
+    call_offtab("app.setConfig", {"config": dict(config)})
+
+
+def get_data(key: str) -> Any:
+    """What was saved with this key, or `None`."""
+    return call_offtab("app.getData", {"key": key})
+
+
+def set_data(key: str, value: Any) -> None:
+    """Saves a JSON value. The app's pages can read it too."""
+    call_offtab("app.setData", {"key": key, "value": value})
+
+
+def delete_data(key: str) -> None:
+    call_offtab("app.deleteData", {"key": key})
 
 
 def get_data_dir() -> str:

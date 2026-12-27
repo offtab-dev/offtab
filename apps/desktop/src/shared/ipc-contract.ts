@@ -7,6 +7,10 @@ import { newNotificationSchema, notificationSchema } from './notification';
 import { THEMES } from './theme';
 
 const nameSchema = z.object({ name: z.string() });
+const nameAndKeySchema = nameSchema.extend({ key: z.string() });
+const configSchema = z.record(z.string(), z.json());
+/** Read from a JSON file, so there's no need to check the values. */
+const savedConfigSchema = z.record(z.string(), z.unknown());
 const idsSchema = z.object({ ids: z.array(z.string()) });
 
 /** Every IPC channel the renderer can call, with its request and response schemas. */
@@ -28,6 +32,15 @@ export const ipcContract = {
     response: z.undefined(),
   },
   'app.setBadge': { request: z.object({ count: z.number() }), response: z.undefined() },
+  'app.getConfig': { request: z.undefined(), response: savedConfigSchema },
+  'app.setConfig': { request: z.object({ config: configSchema }), response: z.undefined() },
+  /** `null` when nothing is saved with this key. */
+  'app.getData': { request: z.object({ key: z.string() }), response: z.unknown() },
+  'app.setData': {
+    request: z.object({ key: z.string(), value: z.json() }),
+    response: z.undefined(),
+  },
+  'app.deleteData': { request: z.object({ key: z.string() }), response: z.undefined() },
   'window.minimize': { request: z.undefined(), response: z.undefined() },
   'window.toggleMaximize': { request: z.undefined(), response: z.undefined() },
   'window.close': { request: z.undefined(), response: z.undefined() },
@@ -132,6 +145,18 @@ export const ipcContract = {
     request: z.object({ name: z.string(), count: z.number() }),
     response: z.undefined(),
   },
+  /** The same as `app.getConfig` and the rest, for apps' pages. */
+  'storage.getConfig': { request: nameSchema, response: savedConfigSchema },
+  'storage.setConfig': {
+    request: nameSchema.extend({ config: configSchema }),
+    response: z.undefined(),
+  },
+  'storage.getData': { request: nameAndKeySchema, response: z.unknown() },
+  'storage.setData': {
+    request: nameAndKeySchema.extend({ value: z.json() }),
+    response: z.undefined(),
+  },
+  'storage.deleteData': { request: nameAndKeySchema, response: z.undefined() },
   'ui.setDoNotDisturb': { request: z.object({ isOn: z.boolean() }), response: z.undefined() },
   'ui.setTheme': { request: z.object({ theme: z.enum(THEMES) }), response: z.undefined() },
 } as const;
@@ -149,6 +174,11 @@ export const APP_CHANNELS: ReadonlySet<IpcChannel> = new Set<IpcChannel>([
   'app.listNotifications',
   'app.ackNotifications',
   'app.setBadge',
+  'app.getConfig',
+  'app.setConfig',
+  'app.getData',
+  'app.setData',
+  'app.deleteData',
 ]);
 
 export type IpcRequest<C extends IpcChannel> = z.input<IpcContract[C]['request']>;

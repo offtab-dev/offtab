@@ -1,11 +1,16 @@
 import {
   ackNotifications,
+  deleteData,
+  getAppConfig,
+  getData,
   getDataDir,
   getOfftabInfo,
   listNotifications,
   notify,
   OfftabError,
+  setAppConfig,
   setBadge,
+  setData,
 } from 'offtab';
 import type { NotifyOptions } from 'offtab';
 
@@ -38,10 +43,19 @@ await ackNotifications();
 read.push(await readFlags());
 await setBadge(3);
 
+const configs = [await getAppConfig()];
+await setAppConfig({ minutes: 5 });
+configs.push(await getAppConfig());
+await setData('notes', [{ text: 'Zoë' }, null]);
+await setData('old', 1);
+await deleteData('old');
+const data = [await getData('notes'), await getData('old')];
+
 const both = { title: 'Both', body: '', link: 'https://example.com', route: '/' };
 const codes = [
   await codeOf(() => notify(both as unknown as NotifyOptions)),
   await codeOf(() => notify({ title: 'File', body: '', link: 'file:///etc/passwd' })),
+  await codeOf(() => setAppConfig({ minutes: 'five' })),
 ];
 const dataDir = getDataDir();
 process.env.OFFTAB_SOCKET = `${String(process.env.OFFTAB_SOCKET)}-gone`;
@@ -57,4 +71,6 @@ const texts = sent.map(({ title, body, link, route }) => [
   route ?? null,
 ]);
 const platforms = infos.map(({ platform }) => platform);
-process.stdout.write(JSON.stringify({ platforms, sent: texts, read, codes, dataDir }));
+process.stdout.write(
+  JSON.stringify({ platforms, sent: texts, read, configs, data, codes, dataDir }),
+);

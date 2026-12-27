@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import type { AppContext, AppInfo, Theme } from './app-context.ts';
 import type { AppNotifications } from './app-notifications.ts';
+import type { AppStorage } from './app-storage.ts';
 import { useAppContext } from './offtab-provider.ts';
 
 /** The app's `name`, `displayName` and `version`. */
@@ -25,6 +26,9 @@ export const useNavBadge = (count: number): void => {
 
 /** `notify` and the other notification calls. They stay the same between renders. */
 export const useNotifications = (): AppNotifications => useAppContext();
+
+/** `getAppConfig`, `getData` and the calls that change them. They stay the same between renders. */
+export const useStorage = (): AppStorage => useAppContext();
 
 /** Where to put menus and dialogs, so an isolated app's styles reach them. */
 export const usePortalContainer = (): HTMLElement => useAppContext().portalContainer;

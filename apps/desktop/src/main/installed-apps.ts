@@ -1,10 +1,10 @@
-import { readFile, rename } from 'node:fs/promises';
+import { rename } from 'node:fs/promises';
 import { join } from 'node:path';
 import { manifestSchema } from '@offtab/manifest/manifest-schema';
 import { z } from 'zod';
 import { appApprovalSchema } from '../shared/app-approval';
 import { DATA_DIR } from './data-folder';
-import { writeJsonFileSync } from './json-file';
+import { readIfExists, writeJsonFileSync } from './json-file';
 import type { Logger } from './logger';
 
 const APPS_FILE = join(DATA_DIR, 'apps.json');
@@ -34,15 +34,6 @@ export interface InstalledApps {
   /** Forgets an app. Only call this once the user has said what to do with its data. */
   readonly remove: (name: string) => void;
 }
-
-const readIfExists = async (file: string): Promise<string | undefined> => {
-  try {
-    return await readFile(file, 'utf8');
-  } catch (error) {
-    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return undefined;
-    throw error;
-  }
-};
 
 const parseApps = (text: string): Record<string, InstalledApp> | undefined => {
   try {

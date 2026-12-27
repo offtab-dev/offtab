@@ -2,6 +2,16 @@ import { renameSync, writeFileSync } from 'node:fs';
 import { readFile, rename, writeFile } from 'node:fs/promises';
 import type { z } from 'zod';
 
+/** The file's text, or `undefined` if there's no file. */
+export const readIfExists = async (file: string): Promise<string | undefined> => {
+  try {
+    return await readFile(file, 'utf8');
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return undefined;
+    throw error;
+  }
+};
+
 /** Reads and validates a JSON file. A missing, unreadable or invalid file gives `fallback`. */
 export const readJsonFile = async <T>(
   file: string,

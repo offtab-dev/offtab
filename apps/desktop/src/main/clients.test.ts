@@ -6,9 +6,11 @@ import { promisify } from 'node:util';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { AppSummary } from '../shared/app-summary';
 import { handleAppCalls } from './app-call-handlers';
+import type { UsableApp } from './app-catalogue';
 import { startAppCallServer } from './app-call-server';
 import type { AppCallServer } from './app-call-server';
 import { appEnvironment } from './app-data';
+import { createAppStorage } from './app-storage';
 import { createBadges } from './badges';
 import type { Badges } from './badges';
 import { writeClientFiles } from './client-files';
@@ -22,7 +24,9 @@ import { createNotifier } from './notifier';
 const TEST_BACKENDS = join(import.meta.dirname, '../../e2e/backends');
 const INFO = { name: 'Offtab', version: '1.0.0', platform: 'linux' };
 const APPS = ['hello', 'other'].map((name) => ({ name, isEnabled: true }) as AppSummary);
-const catalogue = { list: () => APPS, find: () => undefined };
+const SCHEMA = { properties: { team: { default: 'Everton' }, minutes: { type: 'integer' } } };
+const APP = { manifest: { setup: { configSchema: SCHEMA } } } as unknown as UsableApp;
+const catalogue = { list: () => APPS, find: () => APP };
 
 const logger = { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() };
 let folder: string;
@@ -48,7 +52,8 @@ beforeEach(async () => {
   });
   const dispatcher = new IpcDispatcher();
   dispatcher.handle('app.getInfo', () => INFO);
-  handleAppCalls(dispatcher, { badges, notifications, notifier });
+  const storage = createAppStorage({ catalogue, dataRoot: folder });
+  handleAppCalls(dispatcher, { badges, notifications, notifier, storage });
   server.serve(dispatcher);
 });
 
@@ -89,9 +94,12 @@ it.each([
       [false, true, false],
       [true, true, true],
     ],
+    configs: [{ team: 'Everton' }, { team: 'Everton', minutes: 5 }],
+    data: [[{ text: 'Zoë' }, null], null],
     codes: [
       'INVALID_TARGET',
       'INVALID_LINK',
+      'INVALID_CONFIG',
       'OFFTAB_UNREACHABLE',
       'NOT_IN_OFFTAB',
       'NOT_IN_OFFTAB',

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { appPathSchema } from './app-path.ts';
+import { findSchemaProblem } from './config-schema.ts';
 import { uiSchema } from './ui-schema.ts';
 
 const MAX_NAME_LENGTH = 64;
@@ -61,8 +62,13 @@ const setupSchema = z.looseObject({
   onDisableTimeout: hookTimeoutSchema.describe('Seconds `onDisable` may take, up to 300.'),
   configSchema: z
     .record(z.string(), z.unknown())
+    .superRefine((schema, context) => {
+      const problem = findSchemaProblem(schema);
+      if (problem === undefined) return;
+      context.addIssue(`must be a JSON Schema that Offtab can use (${problem})`);
+    })
     .optional()
-    .describe("A JSON Schema for the app's config."),
+    .describe("A JSON Schema for the app's settings: their defaults, and what's allowed."),
 });
 
 /** `app.json`, version 1. Unknown fields are kept, so newer manifests still load. */

@@ -5,7 +5,9 @@ import { handleAppCalls } from './app-call-handlers';
 import { handleApps } from './app-handlers';
 import { handleBackends } from './backend-handlers';
 import type { Apps } from './app-handlers';
+import { APP_DATA_DIR } from './app-data';
 import type { AppStateStore } from './app-state';
+import { createAppStorage } from './app-storage';
 import type { AppsDirectory } from './apps-directory';
 import { handleAppsDirectory } from './apps-directory-handlers';
 import { createBadges } from './badges';
@@ -14,6 +16,7 @@ import type { Logger } from './logger';
 import { handleNotifications } from './notification-handlers';
 import type { NotificationStore } from './notification-store';
 import type { Notifier } from './notifier';
+import { handleStorage } from './storage-handlers';
 
 interface HandlerDeps {
   readonly apps: Apps;
@@ -79,7 +82,9 @@ export const createDispatcher = ({
 
   const badges = createBadges(apps.catalogue);
   handleApps(dispatcher, apps, badges);
-  handleAppCalls(dispatcher, { badges, notifications, notifier });
+  const storage = createAppStorage({ catalogue: apps.catalogue, dataRoot: APP_DATA_DIR });
+  handleAppCalls(dispatcher, { badges, notifications, notifier, storage });
+  handleStorage(dispatcher, storage, apps.catalogue);
   handleBackends(dispatcher, apps);
   handleAppsDirectory(dispatcher, appsDirectory, window);
   handleWindow(dispatcher, window);

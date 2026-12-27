@@ -5,6 +5,7 @@ import type { AppSummary } from '../../../shared/app-summary';
 import { useThemeStore } from '../theme/theme-store';
 import { appPagePath } from '../../../shared/app-page-path';
 import { createAppNotifications } from '../notifications/app-notifications';
+import { createAppStorage } from './create-app-storage';
 import { useNavBadgeStore } from './nav-badge-store';
 
 /** What an app's page can use. It stays the same object, or the page would mount again. */
@@ -28,6 +29,7 @@ export const usePageContext = (app: AppSummary, portalContainer: HTMLElement): A
       },
       portalContainer,
       ...createAppNotifications(name),
+      ...createAppStorage(name),
     }),
     [name, displayName, version, navigate, portalContainer],
   );

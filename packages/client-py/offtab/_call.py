@@ -45,10 +45,12 @@ def _connect(path: str) -> io.RawIOBase:
 
 
 def _send(path: str, call: dict[str, Any]) -> dict[str, Any]:
+    # Outside the `try`, so a value that isn't JSON says so.
+    line = json.dumps(call, allow_nan=False).encode() + b"\n"
     try:
         raw = _connect(path)
         with io.BufferedRWPair(raw, raw) as stream:
-            stream.write(json.dumps(call).encode() + b"\n")
+            stream.write(line)
             stream.flush()
             reply: dict[str, Any] = json.loads(stream.readline())
             return reply

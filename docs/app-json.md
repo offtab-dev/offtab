@@ -9,8 +9,8 @@ New to this? Start with [Make your first app](first-app.md).
 
 Offtab checks every field below, but doesn't use all of them yet:
 
-- **Not used yet:** `ui.pages[].settings`, `setup.configSchema`, `minOfftabVersion`, `author`,
-  `license`, `tags`, `highlights`, and the screenshot and hero images.
+- **Not used yet:** `ui.pages[].settings`, `minOfftabVersion`, `author`, `license`, `tags`,
+  `highlights`, and the screenshot and hero images.
 - **`iconPath`** is only used in pop-up notifications. Use a PNG or JPEG.
 - **`permissions`** are shown when you turn an app on, but Offtab doesn't enforce them. An app with a
   `backend` always asks to run one.
@@ -97,13 +97,13 @@ folder. Files for pages must be inside `ui/`.
 
 ## `setup`
 
-| Field              | Type         | Default | What it does                              |
-| ------------------ | ------------ | ------- | ----------------------------------------- |
-| `onInstall`        | text         |         | Runs the first time the app is turned on. |
-| `onUpdate`         | text         |         | Runs when `version` changes.              |
-| `onEnable`         | text         |         | Runs each time the app is turned on.      |
-| `onDisable`        | text         |         | Runs each time the app is turned off.     |
-| `onUninstall`      | text         |         | Runs when the app is removed.             |
-| `onEnableTimeout`  | whole number | `30`    | Seconds `onEnable` may take, up to 300.   |
-| `onDisableTimeout` | whole number | `30`    | Seconds `onDisable` may take, up to 300.  |
-| `configSchema`     | object       |         | A JSON Schema for the app's config.       |
+| Field              | Type         | Default | What it does                                                              |
+| ------------------ | ------------ | ------- | ------------------------------------------------------------------------- |
+| `onInstall`        | text         |         | Runs the first time the app is turned on.                                 |
+| `onUpdate`         | text         |         | Runs when `version` changes.                                              |
+| `onEnable`         | text         |         | Runs each time the app is turned on.                                      |
+| `onDisable`        | text         |         | Runs each time the app is turned off.                                     |
+| `onUninstall`      | text         |         | Runs when the app is removed.                                             |
+| `onEnableTimeout`  | whole number | `30`    | Seconds `onEnable` may take, up to 300.                                   |
+| `onDisableTimeout` | whole number | `30`    | Seconds `onDisable` may take, up to 300.                                  |
+| `configSchema`     | object       |         | A JSON Schema for the app's settings: their defaults, and what's allowed. |
