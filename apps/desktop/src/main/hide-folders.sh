@@ -1,5 +1,6 @@
 # Runs a program that sees some folders as empty. Offtab starts this as root of a new user and mount
-# namespace, so nothing outside it changes. The program runs as the user again, and can't undo it.
+# namespace, so nothing outside it changes. The program runs as the user again, and can't
+# uncover the folders.
 #
 # Arguments: the user's id, their group's id, how many folders, the folders, the program, its arguments.
 set -eu

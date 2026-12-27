@@ -351,16 +351,20 @@ Any program or web page on the computer can then call your backend, so stop it w
 
 ## Folders it can't see
 
-On Linux, some folders look empty to your backend, your setup commands and anything they start:
+Offtab hides some folders from your backend, your setup commands and anything they start:
 
 - `~/.gnupg`, `~/.docker`, `~/.azure` and `~/.config/gcloud`
 - `~/.offtab/secrets`, where Offtab keeps every app's [secrets](app-sdk.md#secrets)
 
-Everything else is there as usual, such as `~/.ssh` and `~/.aws`. Your programs run as the user, but
-`sudo` and other programs that need more rights don't work.
+On Linux they look empty. On macOS, opening them fails with "Operation not permitted". Everything else
+is there as usual, such as `~/.ssh` and `~/.aws`.
 
-This needs user namespaces, which some systems turn off, such as Ubuntu 24.04. Your app still works
-there, and on macOS and Windows, but nothing is hidden. Its page in **Manage apps** says so.
+- Your programs run as the user, but `sudo` and other programs that need more rights don't work.
+- On macOS, programs that use `sandbox-exec` themselves don't work either, such as `swift build`.
+- Nothing is hidden on Windows, or on Linux systems that turn off user namespaces, such as Ubuntu
+  24.04. Your app still works, and its page in **Manage apps** says so.
+- This keeps credentials out of the way, but a program that sets out to get round it can. Only turn on
+  apps you trust.
 
 ## Python
 

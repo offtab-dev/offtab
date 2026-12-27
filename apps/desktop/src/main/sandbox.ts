@@ -1,10 +1,10 @@
 import { execFile } from 'node:child_process';
-import { stat } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { APP_SECRETS_DIR } from './app-data';
-import hideFolders from './hide-folders.sh?raw';
+import { hideOnLinux } from './hide-on-linux';
+import { hideOnMac } from './hide-on-mac';
 import type { Logger } from './logger';
 
 const execute = promisify(execFile);
@@ -16,15 +16,15 @@ export const HIDDEN_FOLDERS = [
   APP_SECRETS_DIR,
 ];
 
-/** Root here is only root of the namespace: it's still the user to everything outside. */
-const NEW_NAMESPACE = ['--user', '--map-root-user', '--mount', '--propagation', 'slave'];
-
 export interface Program {
   readonly program: string;
   readonly args: readonly string[];
 }
 
-/** Hides folders from the programs that apps run. Only works on Linux. */
+/**
+ * Hides folders from the programs that apps run, on Linux and macOS. It isn't a wall: a program can
+ * still ask the system to start another one outside it, such as with `systemd-run` or `launchctl`.
+ */
 export interface Sandbox {
   readonly isAvailable: () => Promise<boolean>;
   /** How to run a program in the sandbox, or as it is if there's no sandbox. Keeps its process id. */
@@ -36,33 +36,21 @@ interface SandboxDeps {
   readonly logger: Logger;
 }
 
-const isFolder = async (path: string): Promise<boolean> => {
-  try {
-    return (await stat(path)).isDirectory();
-  } catch {
-    return false;
-  }
-};
+type HideFolders = (folders: readonly string[], program: Program) => Promise<Program>;
 
-const inNamespace = (folders: readonly string[], { program, args }: Program): Program => {
-  const ids = [process.getuid?.(), process.getgid?.()].map(String);
-  const script = ['sh', '-c', hideFolders, 'sh', ...ids, String(folders.length), ...folders];
-  return { program: 'unshare', args: [...NEW_NAMESPACE, '--', ...script, program, ...args] };
+const HIDE_FOLDERS: Readonly<Partial<Record<NodeJS.Platform, HideFolders>>> = {
+  linux: hideOnLinux,
+  darwin: hideOnMac,
 };
 
 export const createSandbox = ({ folders, logger }: SandboxDeps): Sandbox => {
-  const wrapNow = async (program: Program): Promise<Program> => {
-    const found = await Promise.all(folders.map(isFolder));
-    // There's nothing to hide where there's no folder, and nowhere to put the empty one.
-    const existing = folders.filter((_folder, index) => found[index]);
-    return inNamespace(existing, program);
-  };
+  const hideFolders = HIDE_FOLDERS[process.platform];
 
-  /** Some systems turn namespaces off, or only let them do part of this. */
+  /** Some Linux systems turn namespaces off, or only let them do part of this. */
   const tryOut = async (): Promise<boolean> => {
-    if (process.platform !== 'linux') return false;
-    const { program, args } = await wrapNow({ program: 'true', args: [] });
+    if (!hideFolders) return false;
     try {
+      const { program, args } = await hideFolders(folders, { program: 'true', args: [] });
       await execute(program, args, { timeout: TEST_TIMEOUT_MS });
       return true;
     } catch (error) {
@@ -77,8 +65,8 @@ export const createSandbox = ({ folders, logger }: SandboxDeps): Sandbox => {
   return {
     isAvailable,
     wrap: async (program) => {
-      if (!(await isAvailable())) return program;
-      return wrapNow(program);
+      if (!hideFolders || !(await isAvailable())) return program;
+      return hideFolders(folders, program);
     },
   };
 };

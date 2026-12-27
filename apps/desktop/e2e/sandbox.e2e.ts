@@ -6,6 +6,8 @@ import { openDetails } from './links';
 import type { TestHome } from './test-home';
 
 const WARNING = "Offtab can't hide your saved credentials from this app on this computer.";
+/** What a program finds in a hidden folder. */
+const HIDDEN = process.platform === 'darwin' ? '[EPERM]' : '[]';
 const READY = { timeout: 15_000 };
 
 const MANIFEST = {
@@ -39,14 +41,14 @@ const turnOn = async (window: Page): Promise<void> => {
 const readLog = (home: TestHome): Promise<string> =>
   readFile(join(home.dir, '.offtab', 'logs', 'apps', 'hello.log'), 'utf8');
 
-test("hides credentials from an app's hooks and backend on Linux", async ({ home, window }) => {
-  test.skip(process.platform !== 'linux', 'There is only a sandbox on Linux');
+test("hides credentials from an app's hooks and backend", async ({ home, window }) => {
+  test.skip(process.platform === 'win32', "There's no sandbox on Windows");
   await installApp(home);
   await turnOn(window);
   const log = await readLog(home);
   for (const label of ['hook', 'backend']) {
-    expect(log).toContain(`${label} sees .gnupg: []`);
-    expect(log).toContain(`${label} sees .offtab/secrets: []`);
+    expect(log).toContain(`${label} sees .gnupg: ${HIDDEN}`);
+    expect(log).toContain(`${label} sees .offtab/secrets: ${HIDDEN}`);
     expect(log).toContain(`${label} sees .ssh: [key]`);
   }
   await expect(window.getByText(WARNING)).toBeHidden();
@@ -56,10 +58,11 @@ test('without a sandbox, the app still works and its page has a warning', async 
   home,
   launchApp,
 }) => {
-  if (process.platform === 'linux') {
+  if (process.platform !== 'win32') {
     const bin = join(home.dir, 'bin');
     await mkdir(bin);
-    await symlink('/bin/false', join(bin, 'unshare'));
+    await symlink('/usr/bin/false', join(bin, 'unshare'));
+    await symlink('/usr/bin/false', join(bin, 'sandbox-exec'));
     home.env.PATH = [bin, home.env.PATH ?? ''].join(delimiter);
   }
   await installApp(home);

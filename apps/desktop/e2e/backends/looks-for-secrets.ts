@@ -7,9 +7,16 @@ import { join } from 'node:path';
 const { PORT } = process.env;
 const label = process.argv[2] ?? 'backend';
 
+const look = (folder: string): string => {
+  try {
+    return readdirSync(join(homedir(), folder)).join();
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code ?? 'failed';
+  }
+};
+
 for (const folder of ['.gnupg', '.offtab/secrets', '.ssh']) {
-  const files = readdirSync(join(homedir(), folder)).join();
-  process.stdout.write(`${label} sees ${folder}: [${files}]\n`);
+  process.stdout.write(`${label} sees ${folder}: [${look(folder)}]\n`);
 }
 
 if (PORT !== undefined) {
