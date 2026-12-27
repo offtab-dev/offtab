@@ -1,5 +1,5 @@
 {
-  "name": "offtab",
+  "name": "@offtab/monorepo",
   "private": true,
   "description": "Run your own web apps in one desktop window, with schedules and notifications.",
   "homepage": "https://offtab.org",

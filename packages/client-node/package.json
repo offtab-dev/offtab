@@ -1,17 +1,40 @@
 {
-  "name": "@offtab/client-node",
-  "version": "0.0.0",
-  "private": true,
-  "description": "What Node backends get from `import 'offtab'`. Offtab includes it.",
+  "name": "offtab",
+  "version": "0.1.0",
+  "description": "Lets the Node backend of an Offtab app call Offtab.",
   "homepage": "https://offtab.org",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/offtab-dev/offtab.git",
+    "directory": "packages/client-node"
+  },
   "license": "MIT",
   "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
   "exports": {
     ".": "./src/offtab.mts",
     "./offtab.mts": "./src/offtab.mts",
+    "./call-offtab.mts": "./src/call-offtab.mts",
     "./register.mts": "./src/register.mts"
   },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/offtab.d.mts",
+        "default": "./dist/offtab.mjs"
+      }
+    }
+  },
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "pnpm build",
     "typecheck": "tsc -p tsconfig.json"
+  },
+  "engines": {
+    "node": ">=22.18.0"
   }
 }

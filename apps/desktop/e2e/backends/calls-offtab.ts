@@ -2,8 +2,12 @@ import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { connect } from 'node:net';
 import { createInterface } from 'node:readline';
+import { getOfftabInfo } from 'offtab';
 
-/** A backend that calls the method in a request's path, and passes the reply on. */
+/**
+ * A backend that calls the method in a request's path, and passes the reply on. `/api/client` uses
+ * the Node client instead.
+ */
 const { OFFTAB_SOCKET = '', OFFTAB_TOKEN, PORT } = process.env;
 
 const callOfftab = async (method: string): Promise<string> => {
@@ -15,12 +19,15 @@ const callOfftab = async (method: string): Promise<string> => {
   return line;
 };
 
+const answer = async (url: string): Promise<string> => {
+  if (url === '/health') return 'ok';
+  if (url === '/api/client') return JSON.stringify(await getOfftabInfo());
+  return callOfftab(url.slice('/api/'.length));
+};
+
 createServer((request, response) => {
-  const answer = async (): Promise<void> => {
-    const isHealthCheck = request.url === '/health';
-    response.end(
-      isHealthCheck ? 'ok' : await callOfftab(String(request.url).slice('/api/'.length)),
-    );
+  const respond = async (): Promise<void> => {
+    response.end(await answer(String(request.url)));
   };
-  void answer();
+  void respond();
 }).listen(Number(PORT), '127.0.0.1');

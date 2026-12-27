@@ -1,11 +1,16 @@
-import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { chmod, copyFile, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { getOfftabInfo } from 'offtab';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { startAppCallServer } from './app-call-server';
+import type { AppCallServer } from './app-call-server';
 import { createAppLogs } from './app-log';
+import { writeClientFiles } from './client-files';
 import { CommandRunner } from './command-runner';
 import { HookRunner } from './hook-runner';
 import type { HookRun } from './hook-runner';
+import { IpcDispatcher } from './ipc-dispatcher';
 import { writeNodeShim } from './node-shim';
 
 const isWindows = process.platform === 'win32';
@@ -16,18 +21,22 @@ const SLOW_TEST_MS = 30_000;
 // The first PowerShell to start on a CI runner can take more than Vitest's usual 5 seconds.
 vi.setConfig({ testTimeout: SLOW_TEST_MS });
 
+const logger = { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() };
 let folder: string;
 let commands: CommandRunner;
 let runner: HookRunner;
+let callServer: AppCallServer;
 
 beforeEach(async () => {
   folder = await mkdtemp(join(tmpdir(), "offtab-hook's-"));
   commands = new CommandRunner(createAppLogs(join(folder, 'logs')));
-  runner = new HookRunner(commands, join(folder, 'bin'));
+  callServer = await startAppCallServer(logger, folder);
+  runner = new HookRunner(commands, join(folder, 'bin'), callServer);
 });
 
 afterEach(async () => {
   commands.stopAll();
+  callServer.close();
   await rm(folder, { recursive: true, force: true, maxRetries: 5 });
 });
 
@@ -106,9 +115,33 @@ it('stops running hooks when Offtab quits', async () => {
 it("puts Offtab's node first on the PATH", async () => {
   // Stands in for Electron: any program whose path needs quoting.
   const program = join(folder, isWindows ? 'fake electron.cmd' : 'fake electron');
-  await writeFile(program, isWindows ? '@echo from offtab %1' : '#!/bin/sh\necho "from offtab $1"');
+  // The first two arguments load the `offtab` module.
+  await writeFile(program, isWindows ? '@echo from offtab %3' : '#!/bin/sh\necho "from offtab $3"');
   await chmod(program, 0o755);
-  await writeNodeShim(program, join(folder, 'bin'));
+  const nodeRegisterUrl = 'file:///register.mts';
+  await writeNodeShim({ nodeRegisterUrl }, program, join(folder, 'bin'));
   await run('node hello');
   expect(await readLog()).toContain('from offtab hello');
+});
+
+it('lets a hook call Offtab as its app, until it ends', async () => {
+  const dispatcher = new IpcDispatcher();
+  const getInfo = vi.fn(() => ({ name: 'Offtab', version: '1.0.0', platform: 'linux' }));
+  dispatcher.handle('app.getInfo', getInfo);
+  callServer.serve(dispatcher);
+  const admit = vi.spyOn(callServer, 'admit');
+  // The space becomes `%20` in the URL that the shim passes on.
+  const clients = await writeClientFiles(join(folder, 'my lib'));
+  await writeNodeShim(clients, process.execPath, join(folder, 'bin'));
+  const script = join(import.meta.dirname, '../../e2e/backends/ask-offtab.ts');
+  await copyFile(script, join(folder, 'ask-offtab.ts'));
+
+  expect(await run('node ask-offtab.ts')).toEqual({ outcome: 'ok' });
+  expect(await readLog()).toContain('called Offtab');
+  expect(getInfo).toHaveBeenCalledWith(undefined, { kind: 'app', name: 'hello' });
+
+  const { env } = admit.mock.results[0]?.value as ReturnType<AppCallServer['admit']>;
+  for (const [name, value] of Object.entries(env)) vi.stubEnv(name, value);
+  await expect(getOfftabInfo()).rejects.toMatchObject({ code: 'WRONG_TOKEN' });
+  vi.unstubAllEnvs();
 });

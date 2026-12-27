@@ -96,8 +96,8 @@ const startApps = async (
   const catalogue = createAppCatalogue({ appsDirectory, installedApps, logger: appsLogger });
   const openLog = createAppLogs(APP_LOG_DIR);
   const commands = new CommandRunner(openLog);
-  const binDir = await writeNodeShim();
   const clients = await writeClientFiles();
+  const binDir = await writeNodeShim(clients);
   const resolvePython = createAppPythonResolver({ commands, logger: appsLogger });
   const backends = createBackends({
     findPython: ({ name, path }, signal) => resolvePython(name, path, signal),
@@ -114,7 +114,7 @@ const startApps = async (
     backends: appBackends,
     catalogue,
     installedApps,
-    hooks: new HookRunner(commands, binDir),
+    hooks: new HookRunner(commands, binDir, callServer),
     deleteData: deleteAppData,
     logger: appsLogger,
   });

@@ -140,6 +140,55 @@ The `X-Offtab-Proxy` header is `{timestamp}:{signature}`. To check it:
 
 Both hashes are lowercase hex.
 
+## Call Offtab
+
+In Node, `offtab` can call Offtab too. So far, it can tell you which version is running:
+
+```js
+import { getOfftabInfo } from 'offtab';
+
+const { version, platform } = await getOfftabInfo();
+```
+
+This works in your backend, and in `setup` commands that run `node`. A call that fails throws an
+`OfftabError`. Its `code` says why:
+
+| Code                 | What it means                         |
+| -------------------- | ------------------------------------- |
+| `NOT_IN_OFFTAB`      | Offtab didn't start this program      |
+| `OFFTAB_UNREACHABLE` | Offtab didn't answer                  |
+| `WRONG_TOKEN`        | The `setup` command has already ended |
+
+## Try a Node backend in a terminal
+
+Offtab provides `offtab` when it runs your app. To start your backend yourself, such as in a test,
+install it as a package. This also gives your editor the types. It isn't on npm yet, so install it
+from a copy of Offtab's source, after `pnpm install` there:
+
+```sh
+npm install --save-dev ../offtab/packages/client-node
+```
+
+Then start your backend with the variables it uses. On Linux and macOS:
+
+```sh
+PORT=4000 OFFTAB_DATA_DIR=/tmp node server.js
+```
+
+Two things are different there:
+
+- Calls to Offtab throw `NOT_IN_OFFTAB`.
+- `isFromOfftab` is always false, because nothing signs the requests.
+
+To answer unsigned requests while you test, skip the check when there's no secret. Offtab always
+sets one:
+
+```js
+const isAllowed = !process.env.OFFTAB_SECRET || isFromOfftab(request, body);
+```
+
+Any program or web page on the computer can then call your backend, so stop it when you've finished.
+
 ## When it starts and stops
 
 - It starts when your app is turned on, and each time Offtab starts.

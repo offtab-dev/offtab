@@ -1,4 +1,7 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { callOfftab } from './call-offtab.mts';
+
+export { OfftabError } from './call-offtab.mts';
 
 const MAX_AGE_SECONDS = 60;
 const MS_PER_SECOND = 1000;
@@ -31,3 +34,14 @@ export const isFromOfftab = (
   const expected = createHmac('sha256', secret).update(message).digest();
   return timingSafeEqual(expected, Buffer.from(signature, 'hex'));
 };
+
+export interface OfftabInfo {
+  readonly name: string;
+  readonly version: string;
+  /** Node's name for the system: `linux`, `darwin` or `win32`. */
+  readonly platform: string;
+}
+
+/** Which Offtab this is. Like every call, it throws an `OfftabError` if it fails. */
+export const getOfftabInfo = async (): Promise<OfftabInfo> =>
+  (await callOfftab('app.getInfo')) as OfftabInfo;
