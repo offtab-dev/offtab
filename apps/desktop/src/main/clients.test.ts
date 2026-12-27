@@ -55,7 +55,7 @@ beforeEach(async () => {
     openLink: vi.fn(),
     logger,
   });
-  const dispatcher = new IpcDispatcher();
+  const dispatcher = new IpcDispatcher(() => undefined);
   dispatcher.handle('app.getInfo', () => INFO);
   const storage = createAppStorage({ catalogue, dataRoot: folder });
   const secrets = createAppSecrets({

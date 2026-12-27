@@ -193,7 +193,9 @@ offtab.set_badge(3)
 - In Node, every function except `getDataDir` returns a promise.
 - `setup` commands that run Node or Python can use these too. `notify` and `setBadge` need your app
   to be on, so they don't work in `onInstall` or `onEnable`.
-- Add `"notifications": true` to your [permissions](app-json.md#permissions) to send notifications.
+- Add the [permissions](app-json.md#permissions) you need: `notifications` for `notify`, `storage` for
+  settings and data, and `secrets` for secrets. The user can turn one off at any time, so expect calls
+  to fail with `PERMISSION_DENIED`.
 
 A call that fails gives an `OfftabError`. Its `code` says why:
 
@@ -203,6 +205,7 @@ A call that fails gives an `OfftabError`. Its `code` says why:
 | `OFFTAB_UNREACHABLE` | Offtab didn't answer                                                            |
 | `WRONG_TOKEN`        | The program Offtab started has ended                                            |
 | `APP_UNAVAILABLE`    | Your app isn't on, or Offtab can't read its `app.json`                          |
+| `PERMISSION_DENIED`  | Your app needs a [permission](app-json.md#permissions); the message says which  |
 | `INVALID_REQUEST`    | Something is missing, or is the wrong type                                      |
 | `INVALID_CONFIG`     | The settings don't match your `configSchema`; the message says why              |
 | `DATA_CORRUPT`       | The file with your app's settings, data or secrets is damaged                   |

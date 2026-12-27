@@ -118,7 +118,7 @@ export default Scores;
 - The first three return promises, which fail if something is wrong, such as a `link` that isn't
   allowed.
 - Offtab keeps notifications for 30 days, up to 1,000 across all apps. The user can change both.
-- Add `"notifications": true` to your [permissions](app-json.md#permissions).
+- To use `notify`, add `"notifications": true` to your [permissions](app-json.md#permissions).
 
 ## Settings and data
 
@@ -333,6 +333,17 @@ export default SettingsPage;
 - The others don't save anything. Do that in `onChange`, as above.
 
 The [Hello React example](../examples/hello-react) has a Settings page to copy from.
+
+## Permissions
+
+Notifications, storage and secrets each need a [permission](app-json.md#permissions) in `app.json`.
+Without it, a call fails with an error such as
+`PERMISSION_DENIED: Add "storage": true to "permissions" in app.json.`
+
+- The user can turn a permission off at any time in Manage apps. The next call then fails, so show the
+  error or carry on without the feature.
+- Apps' pages share one window, so permissions can't stop a page that sets out to get around them.
+  Only turn on apps you trust.
 
 ## SDK level
 

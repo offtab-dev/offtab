@@ -12,13 +12,21 @@ export interface Settings {
 export const useSettings = () => {
   const { getAppConfig, setAppConfig } = useStorage();
   const [settings, setSettings] = useState<Settings>();
+  const [problem, setProblem] = useState<Error>();
 
   useEffect(() => {
     const load = async () => {
-      setSettings((await getAppConfig()) as unknown as Settings);
+      try {
+        setSettings((await getAppConfig()) as unknown as Settings);
+      } catch (error) {
+        setProblem(error instanceof Error ? error : new Error(String(error)));
+      }
     };
     void load();
   }, [getAppConfig]);
+
+  // Such as when the user turns off this app's storage permission. Offtab shows the message.
+  if (problem) throw problem;
 
   const changeSettings = async (changes: Partial<Settings>) => {
     if (!settings) return;

@@ -4,7 +4,7 @@ import { APP_CHANNELS, ipcContract } from '../shared/ipc-contract';
 import type { IpcChannel, IpcResponse } from '../shared/ipc-contract';
 import type { IpcResult } from '../shared/ipc-protocol';
 
-/** Who made a call. Feature 09 checks permissions against this. */
+/** Who made a call. Permissions are checked against this. */
 export type IpcCaller =
   /** One of Offtab's own pages. `site` is its scheme and host, for example `offtab://ui`. */
   | { readonly kind: 'page'; readonly site: string }
@@ -41,14 +41,20 @@ export interface IpcRejection {
   readonly cause?: unknown;
 }
 
+/** Throws an `OfftabError` if the caller may not make this call. */
+export type AccessCheck = (caller: IpcCaller, channel: IpcChannel, request: unknown) => void;
+
 const MAX_CHANNEL_LENGTH = 100;
 
-/** The single entry point for IPC calls: checks the channel, request, handler and response. */
+/** The single entry point for IPC calls: checks the channel, request, permission and response. */
 export class IpcDispatcher {
   private readonly handlers = new Map<IpcChannel, AnyHandler>();
 
   /** `onReject` hears about every failed call, for logging. */
-  constructor(private readonly onReject: (rejection: IpcRejection) => void = () => undefined) {}
+  constructor(
+    private readonly checkAccess: AccessCheck,
+    private readonly onReject: (rejection: IpcRejection) => void = () => undefined,
+  ) {}
 
   handle<C extends IpcChannel>(channel: C, handler: IpcHandler<C>): void {
     if (this.handlers.has(channel)) {
@@ -90,6 +96,7 @@ export class IpcDispatcher {
 
     let response: unknown;
     try {
+      this.checkAccess(caller, channel, parsedRequest.data);
       response = await handler(parsedRequest.data, caller);
     } catch (error) {
       if (error instanceof OfftabError) return reject(error.code, error.message, error);

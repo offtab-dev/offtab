@@ -21,7 +21,7 @@ let folder: string;
 let server: AppCallServer;
 let sockets: Socket[];
 
-const dispatcher = new IpcDispatcher();
+const dispatcher = new IpcDispatcher(() => undefined);
 dispatcher.handle('app.getInfo', getInfo);
 
 beforeEach(async () => {

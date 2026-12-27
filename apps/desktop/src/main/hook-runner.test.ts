@@ -142,7 +142,7 @@ it.each([
   ['ask-offtab.ts', () => 'node'],
   ['ask_offtab.py', pythonCommand],
 ])('lets a hook call Offtab as its app with %s, until it ends', async (file, findProgram) => {
-  const dispatcher = new IpcDispatcher();
+  const dispatcher = new IpcDispatcher(() => undefined);
   const getInfo = vi.fn(() => ({ name: 'Offtab', version: '1.0.0', platform: 'linux' }));
   dispatcher.handle('app.getInfo', getInfo);
   callServer.serve(dispatcher);

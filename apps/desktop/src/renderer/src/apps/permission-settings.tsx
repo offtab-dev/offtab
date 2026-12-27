@@ -4,9 +4,8 @@ import type { AppSummary } from '../../../shared/app-summary';
 import type { PermissionName } from '../../../shared/permissions';
 import { messageOf } from '../ipc-error';
 import { useAppSwitchStore } from './app-switch-store';
-import { ENFORCEMENT_NOTE } from './approval-sections';
 import { useAppsStore } from './apps-store';
-import { describePermissions } from './describe-permissions';
+import { describePermissions, permissionsNote } from './describe-permissions';
 import type { PermissionDescription } from './describe-permissions';
 
 interface PermissionSettingsProps {
@@ -65,9 +64,7 @@ export const PermissionSettings = ({ app, grants }: PermissionSettingsProps) => 
           ))}
         </SettingsCard>
       )}
-      <p className="m-0 text-xs text-muted">
-        {permissions.length === 0 ? 'None.' : ENFORCEMENT_NOTE}
-      </p>
+      <p className="m-0 text-xs text-muted">{permissionsNote(permissions)}</p>
     </SettingsSection>
   );
 };

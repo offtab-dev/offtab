@@ -1,6 +1,6 @@
 import type { AppApproval } from '../../../shared/app-approval';
 import { HOOK_NAMES } from '../../../shared/hook-names';
-import { describePermissions } from './describe-permissions';
+import { describePermissions, permissionsNote } from './describe-permissions';
 
 const HOOK_LABELS = {
   onInstall: 'When installed',
@@ -10,17 +10,12 @@ const HOOK_LABELS = {
   onUninstall: 'When removed',
 } as const;
 
-/** Until Offtab checks the rest too. */
-export const ENFORCEMENT_NOTE = 'So far, Offtab only enforces running in the background.';
-
 export const Permissions = ({ permissions }: Pick<AppApproval, 'permissions'>) => {
   const descriptions = describePermissions(permissions);
   return (
     <section>
       <h2 className="m-0 font-semibold">Permissions</h2>
-      <p className="mt-0.5 mb-2 text-xs text-muted">
-        {descriptions.length === 0 ? 'None.' : ENFORCEMENT_NOTE}
-      </p>
+      <p className="mt-0.5 mb-2 text-xs text-muted">{permissionsNote(descriptions)}</p>
       <ul className="m-0 flex list-disc flex-col gap-1 pl-5">
         {descriptions.map(({ label, detail }) => (
           <li key={label} className="wrap-anywhere">

@@ -5,6 +5,7 @@ import { handleApps } from './app-handlers';
 import { handleBackends } from './backend-handlers';
 import type { Apps } from './app-handlers';
 import { APP_DATA_DIR, APP_SECRETS_DIR } from './app-data';
+import { createPermissionCheck } from './app-permissions';
 import { createAppSecrets } from './app-secrets';
 import type { AppStateStore } from './app-state';
 import { createAppStorage } from './app-storage';
@@ -13,6 +14,7 @@ import { createBadges } from './badges';
 import { changeAppsDirectory } from './change-apps-directory';
 import { handleFolders } from './folder-handlers';
 import { IpcDispatcher } from './ipc-dispatcher';
+import type { AccessCheck } from './ipc-dispatcher';
 import { showKeyringHintOnce } from './keyring-hint';
 import type { Logger } from './logger';
 import { handleNotifications } from './notification-handlers';
@@ -64,8 +66,8 @@ const handleUi = (dispatcher: IpcDispatcher, store: AppStateStore): void => {
   });
 };
 
-const createLoggingDispatcher = (logger: Logger): IpcDispatcher =>
-  new IpcDispatcher(({ channel, code, caller, cause }) => {
+const createLoggingDispatcher = (checkAccess: AccessCheck, logger: Logger): IpcDispatcher =>
+  new IpcDispatcher(checkAccess, ({ channel, code, caller, cause }) => {
     const details = { channel, code, caller, cause };
     if (code === 'INTERNAL_ERROR') logger.error('IPC call failed', details);
     else logger.warn('IPC call rejected', details);
@@ -88,7 +90,10 @@ export const createDispatcher = ({
   window,
   logger,
 }: HandlerDeps): IpcDispatcher => {
-  const dispatcher = createLoggingDispatcher(logger);
+  const dispatcher = createLoggingDispatcher(
+    createPermissionCheck({ ...apps, findPending: apps.lifecycle.findPending }),
+    logger,
+  );
   handleAppInfo(dispatcher);
   const badges = createBadges(apps.catalogue);
   handleApps(dispatcher, apps, badges);

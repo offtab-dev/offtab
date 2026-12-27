@@ -15,7 +15,7 @@ interface AppCallDeps {
   readonly storage: AppStorage;
 }
 
-const appNameOf = (caller: IpcCaller): string => {
+export const appNameOf = (caller: IpcCaller): string => {
   if (caller.kind === 'app') return caller.name;
   throw new OfftabError('NOT_AN_APP', "Only an app's own program can call this.");
 };

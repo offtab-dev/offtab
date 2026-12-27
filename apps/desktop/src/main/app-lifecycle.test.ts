@@ -32,6 +32,8 @@ let saved: Map<string, InstalledApp>;
 let listed: AppSummary[];
 let deleteData: ReturnType<typeof vi.fn<(name: string) => Promise<void>>>;
 let steps: string[];
+/** What each hook could use while it ran, before it was saved. */
+let pendingInHooks: boolean[];
 let runs: HookRun[];
 let results: Partial<Record<string, CommandResult>>;
 let lifecycle: AppLifecycle;
@@ -48,6 +50,7 @@ beforeEach(() => {
   listed = [];
   deleteData = vi.fn(() => Promise.resolve());
   steps = [];
+  pendingInHooks = [];
   runs = [];
   results = {};
   setManifest(ALL_HOOKS);
@@ -71,6 +74,7 @@ beforeEach(() => {
       run: (run) => {
         runs.push(run);
         steps.push(run.command);
+        pendingInHooks.push(lifecycle.findPending('hello') !== undefined);
         return Promise.resolve(results[run.hook] ?? { outcome: 'ok' });
       },
     },
@@ -88,6 +92,17 @@ describe('enable', () => {
     await lifecycle.disable('hello');
     await lifecycle.enable('hello');
     expect(commandsRun()).toEqual(['install', 'enable', 'disable', 'enable']);
+  });
+
+  it('lets the hooks use what was just agreed to, but only until they finish', async () => {
+    results.onEnable = { outcome: 'failed', exitCode: 1 };
+    await expect(lifecycle.enable('hello', currentApproval())).rejects.toThrow('onEnable failed');
+    expect(lifecycle.findPending('hello')).toBeUndefined();
+    results = {};
+    await lifecycle.enable('hello');
+    await lifecycle.disable('hello');
+    expect(commandsRun()).toEqual(['install', 'enable', 'enable', 'disable']);
+    expect(pendingInHooks).toEqual([true, true, true, false]);
   });
 
   it('runs nothing until the app is reviewed', async () => {

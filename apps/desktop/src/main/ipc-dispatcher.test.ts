@@ -6,8 +6,10 @@ import type { IpcCaller, IpcHandler } from './ipc-dispatcher';
 const CALLER: IpcCaller = { kind: 'page', site: 'offtab://ui' };
 const INFO = { name: 'Offtab', version: '1.0.0', platform: 'linux' };
 
+const allowAll = (): void => undefined;
+
 const dispatcherWithInfo = (handler: IpcHandler<'app.getInfo'> = () => INFO): IpcDispatcher => {
-  const dispatcher = new IpcDispatcher();
+  const dispatcher = new IpcDispatcher(allowAll);
   dispatcher.handle('app.getInfo', handler);
   return dispatcher;
 };
@@ -32,7 +34,7 @@ describe('IpcDispatcher', () => {
   });
 
   it('rejects a channel with no handler', async () => {
-    const result = await new IpcDispatcher().dispatch(CALLER, 'app.getInfo', undefined);
+    const result = await new IpcDispatcher(allowAll).dispatch(CALLER, 'app.getInfo', undefined);
     expect(result).toMatchObject({ ok: false, error: { code: 'NO_HANDLER' } });
   });
 
@@ -60,6 +62,23 @@ describe('IpcDispatcher', () => {
     const refused = await dispatcher.dispatch(app, 'apps.enable', { name: 'hello' });
     expect(refused).toMatchObject({ ok: false, error: { code: 'FORBIDDEN_CHANNEL' } });
     expect(enable).not.toHaveBeenCalled();
+  });
+
+  it("doesn't run the handler when the caller has no permission", async () => {
+    const checkAccess = vi.fn(() => {
+      throw new OfftabError('PERMISSION_DENIED', 'Ask first.');
+    });
+    const dispatcher = new IpcDispatcher(checkAccess);
+    const handler = vi.fn();
+    dispatcher.handle('badges.set', handler);
+
+    const request = { name: 'hello', count: 1 };
+    expect(await dispatcher.dispatch(CALLER, 'badges.set', request)).toEqual({
+      ok: false,
+      error: { code: 'PERMISSION_DENIED', message: 'Ask first.' },
+    });
+    expect(checkAccess).toHaveBeenCalledWith(CALLER, 'badges.set', request);
+    expect(handler).not.toHaveBeenCalled();
   });
 
   it('passes on the code of an OfftabError', async () => {
@@ -92,7 +111,7 @@ describe('IpcDispatcher', () => {
   it('reports each rejection with the original error, but never the request', async () => {
     const onReject = vi.fn();
     const crash = new Error('disk full');
-    const dispatcher = new IpcDispatcher(onReject);
+    const dispatcher = new IpcDispatcher(allowAll, onReject);
     dispatcher.handle('app.getInfo', () => {
       throw crash;
     });

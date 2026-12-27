@@ -14,6 +14,7 @@ const MANIFEST = {
   version: '1.0.0',
   displayName: 'Hello',
   description: 'Says hello.',
+  permissions: { storage: true, secrets: true },
   ui: {
     entry: 'ui/index.js',
     pages: [
@@ -108,6 +109,31 @@ test("an app's page and backend share its config and data", async ({ home, launc
   const reopened = await (await launchApp()).firstWindow();
   await openPage(reopened);
   expect(await storageIn(reopened).read()).toEqual(changed);
+});
+
+test('without the permission, neither the page nor the backend can use its data', async ({
+  home,
+  window,
+}) => {
+  await installApp(home);
+  await turnOn(window);
+  await openPage(window);
+  const page = storageIn(window);
+  await page.saveData('page');
+  expect(await askBackend(window)).toMatchObject([{ team: 'Everton' }, 'page']);
+
+  await openDetails(window, 'Hello');
+  const permission = window.getByRole('switch', { name: 'Save data on this computer' });
+  await permission.click();
+  await expect(permission).not.toBeChecked();
+  const refusal = 'PERMISSION_DENIED: The user turned off this app\'s "storage" permission.';
+  await expect(page.read()).rejects.toThrow(refusal);
+  await expect(page.saveData('later')).rejects.toThrow(refusal);
+  expect(await askBackend(window)).toBe('PERMISSION_DENIED');
+
+  await permission.click();
+  await expect(permission).toBeChecked();
+  expect(await askBackend(window)).toMatchObject([{ team: 'Everton' }, 'page']);
 });
 
 interface PageSecrets {

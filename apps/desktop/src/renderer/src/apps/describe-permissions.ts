@@ -34,3 +34,12 @@ export const describePermissions = (
       const hosts = name === 'network' && Array.isArray(value) && { detail: value.join(', ') };
       return { name, ...DESCRIPTIONS[name], ...hosts };
     });
+
+/** What to say about the list. */
+export const permissionsNote = (
+  permissions: readonly PermissionDescription[],
+): string | undefined => {
+  if (permissions.length === 0) return 'None.';
+  const usesNetwork = permissions.some(({ name }) => name === 'network');
+  return usesNetwork ? "Offtab doesn't block internet access yet." : undefined;
+};

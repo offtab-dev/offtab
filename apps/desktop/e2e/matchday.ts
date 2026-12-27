@@ -15,6 +15,7 @@ const MANIFEST = {
   displayName: 'Matchday',
   description: 'Football scores.',
   iconPath: 'icon.png',
+  permissions: { notifications: true },
   ui: {
     entry: 'ui/index.js',
     pages: [

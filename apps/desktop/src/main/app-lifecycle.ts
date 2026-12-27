@@ -60,8 +60,13 @@ const failureMessage = (
 /** Turns apps on and off, and runs their setup hooks. Only runs commands the user approved. */
 export class AppLifecycle {
   private readonly busy = new Set<string>();
+  /** What was agreed to for each app being enabled. It's saved once the setup hooks work. */
+  private readonly pending = new Map<string, AppApproval>();
 
   constructor(private readonly deps: LifecycleDeps) {}
+
+  /** Lets setup hooks use what the user just agreed to. */
+  readonly findPending = (name: string): AppApproval | undefined => this.pending.get(name);
 
   /** What the user has to agree to, as it is on disk now. */
   async getReview(name: string): Promise<AppApproval> {
@@ -102,6 +107,7 @@ export class AppLifecycle {
         throw new OfftabError('APP_NEEDS_REVIEW', 'Review this app before you enable it.');
       }
 
+      this.pending.set(name, current);
       const installed = await this.install(app, current, saved);
       if (installed.isEnabled) return;
 
@@ -235,6 +241,7 @@ export class AppLifecycle {
       await action();
     } finally {
       this.busy.delete(name);
+      this.pending.delete(name);
       this.deps.backends.release(name);
     }
   }
