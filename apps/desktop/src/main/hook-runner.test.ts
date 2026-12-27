@@ -36,7 +36,13 @@ beforeEach(async () => {
   callServer = await startAppCallServer(logger, folder);
   // The space becomes `%20` in the URL that the `node` shim passes on.
   clients = await writeClientFiles(join(folder, 'my lib'));
-  runner = new HookRunner({ commands, binDir: join(folder, 'bin'), clients, callServer });
+  runner = new HookRunner({
+    commands,
+    binDir: join(folder, 'bin'),
+    clients,
+    callServer,
+    dataRoot: join(folder, 'data'),
+  });
 });
 
 afterEach(async () => {

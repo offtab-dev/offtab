@@ -1,4 +1,4 @@
-"""Prints what the Python client gives for calls that work, and the codes of ones that don't."""
+"""Makes the same calls as client-calls.ts, and prints what happened."""
 
 import json
 import os
@@ -6,7 +6,6 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 
 import offtab
-from offtab._call import call_offtab
 
 CALLS_AT_ONCE = 20
 
@@ -19,12 +18,37 @@ def code_of(call: Callable[[], object]) -> str:
     return "no error"
 
 
+def read_flags() -> list[bool]:
+    return [each["is_read"] for each in offtab.list_notifications()]
+
+
 with ThreadPoolExecutor(CALLS_AT_ONCE) as pool:
     calls = [pool.submit(offtab.get_offtab_info) for _ in range(CALLS_AT_ONCE)]
-    results = [call.result() for call in calls]
-codes = [code_of(lambda: call_offtab("apps.list"))]
+    platforms = [call.result()["platform"] for call in calls]
+
+offtab.notify("Goal", "Zoë 1-0", route="/scores")
+offtab.notify("Report", "Full time", link="https://example.com")
+offtab.notify("Hello", "")
+sent = offtab.list_notifications()
+flags = []
+offtab.ack_notifications([])
+flags.append(read_flags())
+offtab.ack_notifications([sent[1]["id"], "unknown"])
+flags.append(read_flags())
+offtab.ack_notifications()
+flags.append(read_flags())
+offtab.set_badge(3)
+
+codes = [
+    code_of(lambda: offtab.notify("Both", "", link="https://example.com", route="/")),
+    code_of(lambda: offtab.notify("File", "", link="file:///etc/passwd")),
+]
+data_dir = offtab.get_data_dir()
 os.environ["OFFTAB_SOCKET"] += "-gone"
 codes.append(code_of(offtab.get_offtab_info))
-del os.environ["OFFTAB_SOCKET"]
-codes.append(code_of(offtab.get_offtab_info))
-print(json.dumps({"results": results, "codes": codes}))
+del os.environ["OFFTAB_SOCKET"], os.environ["OFFTAB_DATA_DIR"]
+codes += [code_of(offtab.get_offtab_info), code_of(offtab.get_data_dir)]
+
+texts = [[each["title"], each["body"], each["link"], each["route"]] for each in sent]
+results = {"platforms": platforms, "sent": texts, "read": flags, "codes": codes}
+print(json.dumps({**results, "dataDir": data_dir}))

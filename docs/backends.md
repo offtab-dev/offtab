@@ -52,6 +52,8 @@ Offtab starts it in your app's folder with these environment variables:
 | `OFFTAB_APP_NAME` | Your app's `name`                                                 |
 | `OFFTAB_DATA_DIR` | A folder for your app's data. It's kept when your app is updated  |
 | `OFFTAB_SECRET`   | For checking that requests come from Offtab. It changes each time |
+| `OFFTAB_SOCKET`   | Where to [call Offtab](#call-offtab)                              |
+| `OFFTAB_TOKEN`    | Says which app is calling. It changes each time                   |
 
 ## Call it from your page
 
@@ -142,12 +144,14 @@ Both hashes are lowercase hex.
 
 ## Call Offtab
 
-`offtab` can call Offtab too. So far, it can tell you which version is running. In Node:
+Your backend can send notifications and show a number in the sidebar, even when your page is closed.
+In Node:
 
 ```js
-import { getOfftabInfo } from 'offtab';
+import { notify, setBadge } from 'offtab';
 
-const { version, platform } = await getOfftabInfo();
+await notify({ title: 'Goal', body: 'Everton 1-0', route: '/scores' });
+await setBadge(3);
 ```
 
 In Python:
@@ -155,17 +159,68 @@ In Python:
 ```python
 import offtab
 
-version = offtab.get_offtab_info()["version"]
+offtab.notify("Goal", "Everton 1-0", route="/scores")
+offtab.set_badge(3)
 ```
 
-This works in your backend, and in `setup` commands that run Node or Python. A call that fails gives
-an `OfftabError`. Its `code` says why:
+| In Node                                | In Python                                    | What it does                                                       |
+| -------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------ |
+| `notify({ title, body, link, route })` | `notify(title, body, link=None, route=None)` | Sends a notification                                               |
+| `listNotifications()`                  | `list_notifications()`                       | Gets your app's notifications, oldest first                        |
+| `ackNotifications(ids)`                | `ack_notifications(ids)`                     | Marks these notifications read, or all of your app's without `ids` |
+| `setBadge(count)`                      | `set_badge(count)`                           | Shows a number beside your app in the sidebar; 0 clears it         |
+| `getDataDir()`                         | `get_data_dir()`                             | The folder for your app's data                                     |
+| `getOfftabInfo()`                      | `get_offtab_info()`                          | Offtab's `version`, and the `platform` it runs on                  |
 
-| Code                 | What it means                         |
-| -------------------- | ------------------------------------- |
-| `NOT_IN_OFFTAB`      | Offtab didn't start this program      |
-| `OFFTAB_UNREACHABLE` | Offtab didn't answer                  |
-| `WRONG_TOKEN`        | The `setup` command has already ended |
+- [Notifications](app-sdk.md#notifications) follow the same rules as your page's. In Python, each one
+  in the list has `created_at` and `is_read`, and `link` and `route` are `None` when they aren't set.
+- Your page and your backend share one badge, so the last one to set it wins.
+- In Node, every function except `getDataDir` returns a promise.
+- `setup` commands that run Node or Python can use these too. `notify` and `setBadge` need your app
+  to be on, so they don't work in `onInstall` or `onEnable`.
+- Add `"notifications": true` to your [permissions](app-json.md#permissions) to send notifications.
+
+A call that fails gives an `OfftabError`. Its `code` says why:
+
+| Code                 | What it means                                   |
+| -------------------- | ----------------------------------------------- |
+| `NOT_IN_OFFTAB`      | Offtab didn't start this program                |
+| `OFFTAB_UNREACHABLE` | Offtab didn't answer                            |
+| `WRONG_TOKEN`        | The program Offtab started has ended            |
+| `APP_UNAVAILABLE`    | Your app isn't on                               |
+| `INVALID_REQUEST`    | Something is missing, or is the wrong type      |
+| `INVALID_TARGET`     | A notification has both a `link` and a `route`  |
+| `INVALID_LINK`       | A notification's `link` isn't http or https     |
+| `INVALID_ROUTE`      | A notification's `route` doesn't start with `/` |
+
+### Call it from another language
+
+Connect to `OFFTAB_SOCKET`. It's a Unix socket on Linux and macOS, and a named pipe on Windows. Send
+one line of JSON, in UTF-8, that ends with a line break:
+
+```json
+{ "version": 1, "id": 1, "token": "...", "method": "app.setBadge", "params": { "count": 3 } }
+```
+
+`token` is `OFFTAB_TOKEN`. `id` is any number. Offtab answers with one line that has the same `id`,
+and either a `result` or an `error`:
+
+```json
+{ "id": 1, "result": null }
+{ "id": 1, "error": { "code": "APP_UNAVAILABLE", "message": "That app isn't on." } }
+```
+
+You can send several calls on one connection. The answers may come in a different order.
+
+| Method                  | `params`                           | `result`                                                                     |
+| ----------------------- | ---------------------------------- | ---------------------------------------------------------------------------- |
+| `app.notify`            | `title`, `body`, `link` or `route` | `null`                                                                       |
+| `app.listNotifications` | Leave it out                       | A list with `id`, `title`, `body`, `link`, `route`, `createdAt` and `isRead` |
+| `app.ackNotifications`  | `ids`, or `{}` for all             | `null`                                                                       |
+| `app.setBadge`          | `count`                            | `null`                                                                       |
+| `app.getInfo`           | Leave it out                       | `name`, `version` and `platform`                                             |
+
+Leave out a `link`, `route` or `ids` that you don't need. Don't send `null`.
 
 ## Try your backend in a terminal
 

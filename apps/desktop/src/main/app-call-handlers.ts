@@ -1,0 +1,43 @@
+import { targetOf, toAppNotification } from '../shared/app-notification';
+import { OfftabError } from '../shared/errors';
+import type { Badges } from './badges';
+import type { IpcCaller, IpcDispatcher } from './ipc-dispatcher';
+import type { NotificationStore } from './notification-store';
+import type { Notifier } from './notifier';
+
+interface AppCallDeps {
+  readonly badges: Pick<Badges, 'set'>;
+  readonly notifications: Pick<NotificationStore, 'getAll' | 'markRead'>;
+  readonly notifier: Pick<Notifier, 'send'>;
+}
+
+const appNameOf = (caller: IpcCaller): string => {
+  if (caller.kind === 'app') return caller.name;
+  throw new OfftabError('NOT_AN_APP', "Only an app's own program can call this.");
+};
+
+/** What apps' own processes can do. Each call only reaches the app that made it. */
+export const handleAppCalls = (
+  dispatcher: IpcDispatcher,
+  { badges, notifications, notifier }: AppCallDeps,
+): void => {
+  const ownOf = (caller: IpcCaller) => {
+    const name = appNameOf(caller);
+    return notifications.getAll().filter(({ app }) => app === name);
+  };
+
+  dispatcher.handle('app.notify', ({ title, body, link, route }, caller) => {
+    notifier.send({ app: appNameOf(caller), title, body, target: targetOf({ link, route }) });
+  });
+  dispatcher.handle('app.listNotifications', (_request, caller) =>
+    ownOf(caller).map(toAppNotification),
+  );
+  dispatcher.handle('app.ackNotifications', ({ ids }, caller) => {
+    const unread = ownOf(caller).filter(({ isRead }) => !isRead);
+    const chosen = unread.map(({ id }) => id).filter((id) => ids?.includes(id) ?? true);
+    if (chosen.length > 0) notifications.markRead(chosen);
+  });
+  dispatcher.handle('app.setBadge', ({ count }, caller) => {
+    badges.set(appNameOf(caller), count);
+  });
+};

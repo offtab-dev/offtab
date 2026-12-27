@@ -1,7 +1,8 @@
 # Hello Python
 
 A page with a Python backend, and nothing to build or install. A button counts, and the backend keeps
-the count, so it's still there after a restart.
+the count, so it's still there after a restart. The backend also shows the count in the sidebar and
+in a notification.
 
 ## Try it
 

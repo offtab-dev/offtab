@@ -25,8 +25,9 @@ npm install --save-dev ../offtab/packages/app-sdk
 | `usePortalContainer()` | `context.portalContainer`         | Where to put menus and dialogs in an [isolated app](styling.md#give-your-app-its-own-look) |
 | `loadFonts(fonts)`     | `loadFonts(fonts)`                | Loads [fonts](styling.md#fonts) from your app's files                                      |
 
-A badge stays after your page closes. It goes when your app is turned off or Offtab restarts. Without
-a badge, your app shows how many of its notifications are unread.
+Your [backend](backends.md#call-offtab) can set the same badge. A badge stays after your page closes.
+It goes when your app is turned off or Offtab restarts. Without a badge, your app shows how many of
+its notifications are unread.
 
 ## In React
 

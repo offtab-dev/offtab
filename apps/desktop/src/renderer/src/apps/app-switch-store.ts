@@ -44,7 +44,7 @@ export const useAppSwitchStore = create<AppSwitchState>()((set) => ({
       set({ dialog: dialogFor(error, app, name) });
     }
     await useAppsStore.getState().refresh();
-    if (!isOn) useNavBadgeStore.getState().setBadge(name, 0);
+    await useNavBadgeStore.getState().refresh();
     set(({ busyFolders }) => ({
       busyFolders: new Set([...busyFolders].filter((each) => each !== folder)),
     }));

@@ -1,6 +1,7 @@
 import { delimiter } from 'node:path';
 import type { HookName } from '../shared/hook-names';
 import type { AppCallServer } from './app-call-server';
+import { appEnvironment } from './app-data';
 import { pythonPathFor } from './client-files';
 import type { ClientFiles } from './client-files';
 import type { CommandResult, CommandRun, CommandRunner } from './command-runner';
@@ -18,6 +19,8 @@ interface HookDeps {
   readonly clients: Pick<ClientFiles, 'pythonFolder'>;
   /** Lets hooks call Offtab while they run. */
   readonly callServer: Pick<AppCallServer, 'admit'>;
+  /** Holds a folder for each app's data. */
+  readonly dataRoot: string;
 }
 
 const shellFor = (command: string): Pick<CommandRun, 'program' | 'args'> => {
@@ -31,16 +34,20 @@ export class HookRunner {
   constructor(private readonly deps: HookDeps) {}
 
   async run({ hook, command, env, ...run }: HookRun): Promise<CommandResult> {
-    const { commands, binDir, clients, callServer } = this.deps;
-    const path = [binDir, process.env.PATH ?? ''].join(delimiter);
+    const { commands, binDir, clients, callServer, dataRoot } = this.deps;
+    const appEnv = await appEnvironment(run.appName, dataRoot);
     const access = callServer.admit(run.appName);
+    const paths = {
+      PATH: [binDir, process.env.PATH ?? ''].join(delimiter),
+      PYTHONPATH: pythonPathFor(clients),
+    };
     try {
       return await commands.run({
         ...run,
         ...shellFor(command),
         label: hook,
         description: command,
-        env: { ...env, ...access.env, PATH: path, PYTHONPATH: pythonPathFor(clients) },
+        env: { ...env, ...appEnv, ...access.env, ...paths },
       });
     } finally {
       access.revoke();

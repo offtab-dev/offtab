@@ -81,7 +81,8 @@ for (const [name, displayName] of [
   ['hello-node', 'Hello Node'],
   ['hello-python', 'Hello Python'],
 ] as const) {
-  test(`${name} works, and only answers Offtab`, async ({ home, window }) => {
+  test(`${name} works, and only answers Offtab`, async ({ app, home, window }) => {
+    await recordPopups(app);
     await cp(join(EXAMPLES_DIR, name), folderFor(home, name), { recursive: true });
     await window.getByRole('switch', { name: `Enable ${displayName}` }).click();
     await window.getByRole('button', { name: 'Turn on' }).click();
@@ -93,6 +94,10 @@ for (const [name, displayName] of [
     await expect(main).toContainText('Hellos so far: 0');
     await main.getByRole('button', { name: 'Say hello' }).click();
     await expect(main).toContainText('Hellos so far: 1');
+
+    await expect.poll(() => popupTitles(app)).toEqual([`${displayName}: Hello`]);
+    // Set by the backend, so the window hears about it within a second.
+    await expect(sidebarLink(window, displayName)).toContainText(`${displayName}1`);
 
     const [port = ''] = await readPorts(home, name);
     const url = `http://127.0.0.1:${port}`;

@@ -1,9 +1,9 @@
 import { spawn } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
-import { mkdir } from 'node:fs/promises';
-import { delimiter, join } from 'node:path';
+import { delimiter } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { AppCallServer } from './app-call-server';
+import { appEnvironment } from './app-data';
 import type { AppLog, OpenAppLog } from './app-log';
 import type { AppPython } from './app-python';
 import { backendCommand } from './backend-command';
@@ -55,17 +55,12 @@ const environmentFor = async (
   { name }: BackendApp,
   { port, secret }: BackendConnection,
   { dataRoot, binDir }: BackendDeps,
-): Promise<Readonly<Record<string, string>>> => {
-  const dataFolder = join(dataRoot, name);
-  await mkdir(dataFolder, { recursive: true, mode: 0o700 });
-  return {
-    PATH: [binDir, process.env.PATH ?? ''].join(delimiter),
-    PORT: String(port),
-    OFFTAB_APP_NAME: name,
-    OFFTAB_DATA_DIR: dataFolder,
-    OFFTAB_SECRET: secret,
-  };
-};
+): Promise<Readonly<Record<string, string>>> => ({
+  ...(await appEnvironment(name, dataRoot)),
+  PATH: [binDir, process.env.PATH ?? ''].join(delimiter),
+  PORT: String(port),
+  OFFTAB_SECRET: secret,
+});
 
 /** Aborted when the process ends or can't start, which the log says. */
 const watchForEnd = (child: ChildProcess, log: AppLog): AbortSignal => {

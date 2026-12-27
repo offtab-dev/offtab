@@ -3,63 +3,102 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { getOfftabInfo } from 'offtab';
-import { callOfftab } from 'offtab/call-offtab.mts';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import type { AppSummary } from '../shared/app-summary';
+import { handleAppCalls } from './app-call-handlers';
 import { startAppCallServer } from './app-call-server';
 import type { AppCallServer } from './app-call-server';
+import { appEnvironment } from './app-data';
+import { createBadges } from './badges';
+import type { Badges } from './badges';
 import { writeClientFiles } from './client-files';
+import type { ClientFiles } from './client-files';
 import { IpcDispatcher } from './ipc-dispatcher';
 import { findPython } from './machine-python';
+import { loadNotifications } from './notification-store';
+import type { NotificationStore } from './notification-store';
+import { createNotifier } from './notifier';
 
-const PYTHON_CALLS = join(import.meta.dirname, '../../e2e/backends/client_calls.py');
-const PYTHON_CALLS_AT_ONCE = 20;
+const TEST_BACKENDS = join(import.meta.dirname, '../../e2e/backends');
 const INFO = { name: 'Offtab', version: '1.0.0', platform: 'linux' };
+const APPS = ['hello', 'other'].map((name) => ({ name, isEnabled: true }) as AppSummary);
+const catalogue = { list: () => APPS, find: () => undefined };
 
 const logger = { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() };
-const dispatcher = new IpcDispatcher();
-dispatcher.handle('app.getInfo', () => INFO);
-
 let folder: string;
+let clients: ClientFiles;
 let server: AppCallServer;
+let notifications: NotificationStore;
+let badges: Badges;
 
 beforeEach(async () => {
   folder = await mkdtemp(join(tmpdir(), 'offtab-client-'));
+  clients = await writeClientFiles(join(folder, 'lib'));
   server = await startAppCallServer(logger, folder);
+  notifications = await loadNotifications(join(folder, 'notifications.json'));
+  badges = createBadges(catalogue);
+  const notifier = createNotifier({
+    catalogue,
+    notifications,
+    isDoNotDisturb: () => true,
+    showPopup: vi.fn(),
+    openPage: vi.fn(),
+    openLink: vi.fn(),
+    logger,
+  });
+  const dispatcher = new IpcDispatcher();
+  dispatcher.handle('app.getInfo', () => INFO);
+  handleAppCalls(dispatcher, { badges, notifications, notifier });
   server.serve(dispatcher);
-  for (const [name, value] of Object.entries(server.admit('hello').env)) vi.stubEnv(name, value);
 });
 
 afterEach(async () => {
-  vi.unstubAllEnvs();
   server.close();
   await rm(folder, { recursive: true, force: true });
 });
 
-it('calls Offtab, several times at once', async () => {
-  expect(await Promise.all([getOfftabInfo(), getOfftabInfo()])).toEqual([INFO, INFO]);
+const nodeCommand = () => ({
+  program: process.execPath,
+  args: ['--import', clients.nodeRegisterUrl, join(TEST_BACKENDS, 'client-calls.ts')],
+});
+const pythonCommand = async () => ({
+  program: (await findPython()).path,
+  args: [join(TEST_BACKENDS, 'client_calls.py')],
 });
 
-it('throws what Offtab refused', async () => {
-  await expect(callOfftab('apps.list')).rejects.toMatchObject({
-    name: 'OfftabError',
-    code: 'FORBIDDEN_CHANNEL',
-  });
-});
+it.each([
+  ['Node', nodeCommand],
+  ['Python', pythonCommand],
+])('the %s client only reaches its own app', { timeout: 30_000 }, async (_, find) => {
+  notifications.add({ app: 'other', title: 'Private', body: '', target: null });
+  const { program, args } = await find();
+  const appEnv = await appEnvironment('hello', folder);
+  const env = { ...process.env, ...appEnv, ...server.admit('hello').env };
+  const pythonEnv = { ...env, PYTHONPATH: clients.pythonFolder };
+  const { stdout } = await promisify(execFile)(program, args, { env: pythonEnv });
 
-it("says so when Offtab can't be reached, or didn't start the program", async () => {
-  vi.stubEnv('OFFTAB_SOCKET', join(folder, 'gone.sock'));
-  await expect(getOfftabInfo()).rejects.toMatchObject({ code: 'OFFTAB_UNREACHABLE' });
-  vi.stubEnv('OFFTAB_SOCKET', undefined);
-  await expect(getOfftabInfo()).rejects.toMatchObject({ code: 'NOT_IN_OFFTAB' });
-});
-
-it('does the same in Python', { timeout: 30_000 }, async () => {
-  const { pythonFolder } = await writeClientFiles(join(folder, 'lib'));
-  const env = { ...process.env, PYTHONPATH: pythonFolder };
-  const { stdout } = await promisify(execFile)((await findPython()).path, [PYTHON_CALLS], { env });
   expect(JSON.parse(stdout)).toEqual({
-    results: Array<unknown>(PYTHON_CALLS_AT_ONCE).fill(INFO),
-    codes: ['FORBIDDEN_CHANNEL', 'OFFTAB_UNREACHABLE', 'NOT_IN_OFFTAB'],
+    platforms: Array<string>(20).fill('linux'),
+    sent: [
+      ['Goal', 'Zoë 1-0', null, '/scores'],
+      ['Report', 'Full time', 'https://example.com', null],
+      ['Hello', '', null, null],
+    ],
+    read: [
+      [false, false, false],
+      [false, true, false],
+      [true, true, true],
+    ],
+    codes: [
+      'INVALID_TARGET',
+      'INVALID_LINK',
+      'OFFTAB_UNREACHABLE',
+      'NOT_IN_OFFTAB',
+      'NOT_IN_OFFTAB',
+    ],
+    dataDir: join(folder, 'hello'),
   });
+  expect([...badges.getAll()]).toEqual([['hello', 3]]);
+  const unread = notifications.getAll().filter(({ isRead }) => !isRead);
+  expect(unread.map(({ app }) => app)).toEqual(['other']);
 });

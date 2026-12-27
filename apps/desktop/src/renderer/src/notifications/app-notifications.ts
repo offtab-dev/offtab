@@ -1,36 +1,8 @@
-import type { AppNotification, AppNotifications } from '@offtab/app-sdk';
-import { OfftabError } from '../../../shared/errors';
-import type { Notification, NotificationTarget } from '../../../shared/notification';
+import type { AppNotifications } from '@offtab/app-sdk';
+import { targetOf, toAppNotification } from '../../../shared/app-notification';
+import type { Notification } from '../../../shared/notification';
 import { useNotificationsStore } from './notifications-store';
 import { unreadIds } from './unread-ids';
-
-interface Opens {
-  readonly link?: string;
-  readonly route?: string;
-}
-
-const targetOf = ({ link, route }: Opens): NotificationTarget | null => {
-  // The SDK's types rule this out, but an app may be plain JavaScript.
-  if (link !== undefined && route !== undefined) {
-    throw new OfftabError('INVALID_TARGET', 'Give a notification a link or a route, not both.');
-  }
-  if (link !== undefined) return { kind: 'link', url: link };
-  if (route !== undefined) return { kind: 'route', route };
-  return null;
-};
-
-const toAppNotification = (notification: Notification): AppNotification => {
-  const { id, title, body, target, createdAt, isRead } = notification;
-  return {
-    id,
-    title,
-    body,
-    ...(target?.kind === 'link' && { link: target.url }),
-    ...(target?.kind === 'route' && { route: target.route }),
-    createdAt,
-    isRead,
-  };
-};
 
 /** The SDK's notification calls for one app, which only reach that app's notifications. */
 export const createAppNotifications = (app: string): AppNotifications => {

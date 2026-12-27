@@ -1,0 +1,60 @@
+import {
+  ackNotifications,
+  getDataDir,
+  getOfftabInfo,
+  listNotifications,
+  notify,
+  OfftabError,
+  setBadge,
+} from 'offtab';
+import type { NotifyOptions } from 'offtab';
+
+/** Makes the same calls as client_calls.py, and prints what happened. */
+const CALLS_AT_ONCE = 20;
+
+const codeOf = async (call: () => unknown): Promise<string> => {
+  try {
+    await call();
+    return 'no error';
+  } catch (error) {
+    return error instanceof OfftabError ? error.code : String(error);
+  }
+};
+
+const readFlags = async () => (await listNotifications()).map(({ isRead }) => isRead);
+
+const infos = await Promise.all(Array.from({ length: CALLS_AT_ONCE }, getOfftabInfo));
+
+await notify({ title: 'Goal', body: 'Zoë 1-0', route: '/scores' });
+await notify({ title: 'Report', body: 'Full time', link: 'https://example.com' });
+await notify({ title: 'Hello', body: '' });
+const sent = await listNotifications();
+const read: boolean[][] = [];
+await ackNotifications([]);
+read.push(await readFlags());
+await ackNotifications([sent[1]?.id ?? '', 'unknown']);
+read.push(await readFlags());
+await ackNotifications();
+read.push(await readFlags());
+await setBadge(3);
+
+const both = { title: 'Both', body: '', link: 'https://example.com', route: '/' };
+const codes = [
+  await codeOf(() => notify(both as unknown as NotifyOptions)),
+  await codeOf(() => notify({ title: 'File', body: '', link: 'file:///etc/passwd' })),
+];
+const dataDir = getDataDir();
+process.env.OFFTAB_SOCKET = `${String(process.env.OFFTAB_SOCKET)}-gone`;
+codes.push(await codeOf(getOfftabInfo));
+delete process.env.OFFTAB_SOCKET;
+delete process.env.OFFTAB_DATA_DIR;
+codes.push(await codeOf(getOfftabInfo), await codeOf(getDataDir));
+
+const texts = sent.map(({ title, body, link, route }) => [
+  title,
+  body,
+  link ?? null,
+  route ?? null,
+]);
+const platforms = infos.map(({ platform }) => platform);
+process.stdout.write(JSON.stringify({ platforms, sent: texts, read, codes, dataDir }));

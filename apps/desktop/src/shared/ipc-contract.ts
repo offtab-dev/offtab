@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { appApprovalSchema } from './app-approval';
+import { appNotificationSchema, notifyOptionsSchema } from './app-notification';
 import { appSummarySchema } from './app-summary';
 import { BACKEND_STATUSES } from './backend-status';
 import { newNotificationSchema, notificationSchema } from './notification';
@@ -14,6 +15,19 @@ export const ipcContract = {
     request: z.undefined(),
     response: z.object({ name: z.string(), version: z.string(), platform: z.string() }),
   },
+  /**
+   * These are for apps' own processes. Offtab knows which app is calling. The names are public, so
+   * keep them the same: `docs/backends.md` lists them.
+   */
+  'app.notify': { request: notifyOptionsSchema, response: z.undefined() },
+  /** Oldest first. */
+  'app.listNotifications': { request: z.undefined(), response: z.array(appNotificationSchema) },
+  /** Marks these read, or all of the app's without `ids`. */
+  'app.ackNotifications': {
+    request: z.object({ ids: z.array(z.string()).optional() }),
+    response: z.undefined(),
+  },
+  'app.setBadge': { request: z.object({ count: z.number() }), response: z.undefined() },
   'window.minimize': { request: z.undefined(), response: z.undefined() },
   'window.toggleMaximize': { request: z.undefined(), response: z.undefined() },
   'window.close': { request: z.undefined(), response: z.undefined() },
@@ -108,6 +122,16 @@ export const ipcContract = {
   'notifications.open': { request: z.object({ id: z.string() }), response: z.undefined() },
   'notifications.markRead': { request: idsSchema, response: z.undefined() },
   'notifications.remove': { request: idsSchema, response: z.undefined() },
+  /** The number each app shows in the sidebar, by app name. Apps without one aren't in it. */
+  'badges.list': {
+    request: z.undefined(),
+    response: z.object({ badges: z.record(z.string(), z.number()) }),
+  },
+  /** 0 removes it. */
+  'badges.set': {
+    request: z.object({ name: z.string(), count: z.number() }),
+    response: z.undefined(),
+  },
   'ui.setDoNotDisturb': { request: z.object({ isOn: z.boolean() }), response: z.undefined() },
   'ui.setTheme': { request: z.object({ theme: z.enum(THEMES) }), response: z.undefined() },
 } as const;
@@ -119,7 +143,14 @@ export type IpcChannel = keyof IpcContract;
  * The channels that apps' own processes can call too, such as their backends. The rest control
  * Offtab, or trust the caller to say which app it is.
  */
-export const APP_CHANNELS: ReadonlySet<IpcChannel> = new Set<IpcChannel>(['app.getInfo']);
+export const APP_CHANNELS: ReadonlySet<IpcChannel> = new Set<IpcChannel>([
+  'app.getInfo',
+  'app.notify',
+  'app.listNotifications',
+  'app.ackNotifications',
+  'app.setBadge',
+]);
+
 export type IpcRequest<C extends IpcChannel> = z.input<IpcContract[C]['request']>;
 export type IpcResponse<C extends IpcChannel> = z.output<IpcContract[C]['response']>;
 

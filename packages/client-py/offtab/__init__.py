@@ -5,11 +5,23 @@ import hmac
 import os
 import re
 import time
+from collections.abc import Sequence
 from typing import Any, Protocol, TypedDict, cast
 
 from ._call import OfftabError, call_offtab
 
-__all__ = ["OfftabError", "OfftabInfo", "get_offtab_info", "is_from_offtab"]
+__all__ = [
+    "Notification",
+    "OfftabError",
+    "OfftabInfo",
+    "ack_notifications",
+    "get_data_dir",
+    "get_offtab_info",
+    "is_from_offtab",
+    "list_notifications",
+    "notify",
+    "set_badge",
+]
 
 _MAX_AGE_SECONDS = 60
 # {timestamp}:{signature}
@@ -51,3 +63,62 @@ class OfftabInfo(TypedDict):
 def get_offtab_info() -> OfftabInfo:
     """Which Offtab this is. Like every call, it raises an `OfftabError` if it fails."""
     return cast(OfftabInfo, call_offtab("app.getInfo"))
+
+
+class Notification(TypedDict):
+    """A notification the app has sent."""
+
+    id: str
+    title: str
+    body: str
+    link: str | None
+    route: str | None
+    created_at: int
+    """Milliseconds since 1970."""
+    is_read: bool
+
+
+def notify(title: str, body: str, *, link: str | None = None, route: str | None = None) -> None:
+    """Shows a desktop pop-up and adds it to Offtab's notifications panel.
+
+    Choosing it opens `link` in the browser, or `route`, which is one of the app's pages. Give one
+    or the other. With neither, it opens the app's first page.
+    """
+    opens = {"link": link, "route": route}
+    given = {name: value for name, value in opens.items() if value is not None}
+    call_offtab("app.notify", {"title": title, "body": body, **given})
+
+
+def list_notifications() -> list[Notification]:
+    """The app's own notifications, oldest first."""
+    return [
+        Notification(
+            id=each["id"],
+            title=each["title"],
+            body=each["body"],
+            link=each.get("link"),
+            route=each.get("route"),
+            created_at=each["createdAt"],
+            is_read=each["isRead"],
+        )
+        for each in call_offtab("app.listNotifications")
+    ]
+
+
+def ack_notifications(ids: Sequence[str] | None = None) -> None:
+    """Marks the app's notifications read: the ones with these ids, or all of them."""
+    call_offtab("app.ackNotifications", {} if ids is None else {"ids": list(ids)})
+
+
+def set_badge(count: int) -> None:
+    """Shows a number beside the app in the sidebar, until the app changes it. 0 removes it."""
+    call_offtab("app.setBadge", {"count": count})
+
+
+def get_data_dir() -> str:
+    """The folder for the app's data. It's kept when the app is updated."""
+    folder = os.environ.get("OFFTAB_DATA_DIR")
+    if folder:
+        return folder
+    message = "OFFTAB_DATA_DIR is only set for programs Offtab starts."
+    raise OfftabError("NOT_IN_OFFTAB", message)

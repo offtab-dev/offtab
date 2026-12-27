@@ -5,7 +5,8 @@
   "description": "A page with a Node backend.",
   "license": "MIT",
   "permissions": {
-    "backend": true
+    "backend": true,
+    "notifications": true
   },
   "ui": {
     "entry": "ui/index.js",

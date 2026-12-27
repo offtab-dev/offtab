@@ -3,6 +3,7 @@ import type { AppBackends } from './app-backends';
 import type { AppCatalogue } from './app-catalogue';
 import type { AppLifecycle } from './app-lifecycle';
 import type { Backends } from './backends';
+import type { Badges } from './badges';
 import type { InstalledApps } from './installed-apps';
 import type { IpcDispatcher } from './ipc-dispatcher';
 import { stampUiFolder } from './ui-stamp';
@@ -21,6 +22,7 @@ export interface Apps {
 export const handleApps = (
   dispatcher: IpcDispatcher,
   { catalogue, lifecycle, installedApps }: Apps,
+  badges: Badges,
 ): void => {
   dispatcher.handle('apps.list', () => ({
     apps: [...catalogue.list()],
@@ -30,10 +32,18 @@ export const handleApps = (
   dispatcher.handle('apps.getReview', ({ name }) => lifecycle.getReview(name));
   dispatcher.handle('apps.getApproval', ({ name }) => lifecycle.getApproval(name));
   dispatcher.handle('apps.enable', ({ name, approval }) => lifecycle.enable(name, approval));
-  dispatcher.handle('apps.disable', ({ name }) => lifecycle.disable(name));
-  dispatcher.handle('apps.forget', ({ name, shouldKeepData }) =>
-    lifecycle.forget(name, shouldKeepData),
-  );
+  dispatcher.handle('apps.disable', async ({ name }) => {
+    await lifecycle.disable(name);
+    badges.clear(name);
+  });
+  dispatcher.handle('apps.forget', async ({ name, shouldKeepData }) => {
+    await lifecycle.forget(name, shouldKeepData);
+    badges.clear(name);
+  });
+  dispatcher.handle('badges.list', () => ({ badges: Object.fromEntries(badges.getAll()) }));
+  dispatcher.handle('badges.set', ({ name, count }) => {
+    badges.set(name, count);
+  });
   dispatcher.handle('apps.setDevMode', ({ name, isOn }) => {
     const app = installedApps.getAll().get(name);
     if (!app) throw new OfftabError('APP_UNAVAILABLE', 'That app has gone.');

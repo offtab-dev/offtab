@@ -1,6 +1,7 @@
 import { Outlet, redirect, useLoaderData } from 'react-router';
 import { AppDialogs } from '../apps/app-dialogs';
 import { useAppsStore } from '../apps/apps-store';
+import { useNavBadgeStore } from '../apps/nav-badge-store';
 import { useManageCommands } from '../apps/use-manage-commands';
 import { useBackendsStore } from '../backends/backends-store';
 import { initDoNotDisturb } from '../notifications/do-not-disturb-store';
@@ -22,6 +23,7 @@ export const appShellLoader = async () => {
     useAppsStore.getState().refresh(),
     useNotificationsStore.getState().refresh(),
     useBackendsStore.getState().refresh(),
+    useNavBadgeStore.getState().refresh(),
   ]);
   if (useAppsStore.getState().directory?.state !== 'ready') return redirect('/welcome');
 
@@ -39,6 +41,7 @@ export const AppShell = () => {
   usePolling(useAppsStore((state) => state.refresh));
   usePolling(useNotificationsStore((state) => state.refresh));
   usePolling(useBackendsStore((state) => state.refresh));
+  usePolling(useNavBadgeStore((state) => state.refresh));
 
   return (
     <div className="flex h-full">

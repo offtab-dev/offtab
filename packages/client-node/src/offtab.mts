@@ -1,7 +1,7 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
-import { callOfftab } from './call-offtab.mts';
+import { callOfftab, OfftabError } from './call-offtab.mts';
 
-export { OfftabError } from './call-offtab.mts';
+export { OfftabError };
 
 const MAX_AGE_SECONDS = 60;
 const MS_PER_SECOND = 1000;
@@ -45,3 +45,64 @@ export interface OfftabInfo {
 /** Which Offtab this is. Like every call, it throws an `OfftabError` if it fails. */
 export const getOfftabInfo = async (): Promise<OfftabInfo> =>
   (await callOfftab('app.getInfo')) as OfftabInfo;
+
+interface NotificationText {
+  readonly title: string;
+  readonly body: string;
+}
+
+interface OpensLink {
+  /** A web page to open in the browser: http or https. */
+  readonly link: string;
+  readonly route?: never;
+}
+
+interface OpensRoute {
+  /** One of the app's pages to open, such as `/settings`. */
+  readonly route: string;
+  readonly link?: never;
+}
+
+interface OpensApp {
+  readonly link?: never;
+  readonly route?: never;
+}
+
+/** What to send. Without a `link` or `route`, it opens the app's first page. */
+export type NotifyOptions = NotificationText & (OpensLink | OpensRoute | OpensApp);
+
+/** A notification the app has sent. */
+export interface AppNotification extends NotificationText {
+  readonly id: string;
+  readonly link?: string;
+  readonly route?: string;
+  /** Milliseconds since 1970. */
+  readonly createdAt: number;
+  readonly isRead: boolean;
+}
+
+/** Shows a desktop pop-up and adds it to Offtab's notifications panel. */
+export const notify = async (options: NotifyOptions): Promise<void> => {
+  await callOfftab('app.notify', options);
+};
+
+/** The app's own notifications, oldest first. */
+export const listNotifications = async (): Promise<readonly AppNotification[]> =>
+  (await callOfftab('app.listNotifications')) as readonly AppNotification[];
+
+/** Marks the app's notifications read: the ones with these ids, or all of them. */
+export const ackNotifications = async (ids?: readonly string[]): Promise<void> => {
+  await callOfftab('app.ackNotifications', { ids });
+};
+
+/** Shows a number beside the app in the sidebar, until the app changes it. 0 removes it. */
+export const setBadge = async (count: number): Promise<void> => {
+  await callOfftab('app.setBadge', { count });
+};
+
+/** The folder for the app's data. It's kept when the app is updated. */
+export const getDataDir = (): string => {
+  const folder = process.env.OFFTAB_DATA_DIR;
+  if (folder) return folder;
+  throw new OfftabError('NOT_IN_OFFTAB', 'OFFTAB_DATA_DIR is only set for programs Offtab starts.');
+};
