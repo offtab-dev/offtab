@@ -10,6 +10,9 @@
     "storage": true,
     "network": ["fantasy.premierleague.com"]
   },
+  "ui": {
+    "pages": [{ "route": "/", "label": "Matches", "icon": "Goal", "entryPoint": "ui/index.js" }]
+  },
   "backend": {
     "entryPoint": "server.js"
   },

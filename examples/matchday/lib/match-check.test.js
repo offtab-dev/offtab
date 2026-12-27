@@ -21,6 +21,7 @@ const recorded = (name) =>
 let config;
 let data;
 let sent;
+let badges;
 let fixtures;
 
 /** A new one has forgotten everything that isn't saved, as after a restart. */
@@ -31,6 +32,7 @@ const start = () => {
     getAppConfig,
     getData: async (key) => JSON.parse(data.get(key) ?? 'null'),
     setData: async (key, value) => void data.set(key, JSON.stringify(value)),
+    setBadge: async (badge) => void badges.push(badge),
     notify: async ({ title, body }) => void sent.push(`${title}: ${body}`),
   });
 };
@@ -39,6 +41,7 @@ beforeEach(() => {
   config = readDefaults();
   data = new Map();
   sent = [];
+  badges = [];
   fixtures = recorded('fixtures');
   vi.useFakeTimers({ now: new Date('2026-12-27T12:00:00Z') });
   vi.stubGlobal('fetch', async (url) =>
@@ -65,6 +68,8 @@ it('says everything once, in order, in a replay of the demo', async () => {
     'Goal for Everton: Everton 2-2 Liverpool. Scored by Tarkowski.',
     'Full time: Everton 2-2 Liverpool',
   ]);
+  const changes = badges.filter((badge, index) => badge !== badges[index - 1]);
+  expect(changes).toEqual([0, 'Live', 0]);
 });
 
 /** Man Utd v Nott'm Forest, which kicks off at 16:30. */

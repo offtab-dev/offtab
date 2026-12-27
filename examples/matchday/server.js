@@ -1,5 +1,5 @@
 import { createServer } from 'node:http';
-import { getAppConfig, getData, isFromOfftab, notify, setData } from 'offtab';
+import { getAppConfig, getData, isFromOfftab, notify, setBadge, setData } from 'offtab';
 import { createApi } from './lib/api.js';
 import { checkForever } from './lib/check-forever.js';
 import { createMatchCheck } from './lib/match-check.js';
@@ -9,7 +9,14 @@ const UNAUTHORISED = 401;
 
 const pickSource = createSourcePicker({ getAppConfig });
 const api = createApi({ pickSource });
-const checkMatches = createMatchCheck({ pickSource, getAppConfig, getData, setData, notify });
+const checkMatches = createMatchCheck({
+  pickSource,
+  getAppConfig,
+  getData,
+  setData,
+  setBadge,
+  notify,
+});
 
 const server = createServer(async (request, response) => {
   if (request.url === '/health') return response.end('ok');

@@ -19,6 +19,7 @@
     "plans",
     "examples/hello-react/ui",
     "examples/matchday/lib/recorded",
+    "examples/matchday/ui",
     ".vale",
     "pnpm-lock.yaml",
     "project-words.txt",

@@ -23,7 +23,7 @@ const chooseDelay = (watched, kickOffs, { now, speed }) => {
  * milliseconds to wait before the next check.
  */
 export const createMatchCheck =
-  ({ pickSource, getAppConfig, getData, setData, notify, now = Date.now }) =>
+  ({ pickSource, getAppConfig, getData, setData, setBadge, notify, now = Date.now }) =>
   async () => {
     const settings = await getAppConfig();
     const { source } = await pickSource();
@@ -43,6 +43,7 @@ export const createMatchCheck =
     }));
     // Saved before sending, so that nothing is sent twice if this stops halfway.
     await setData(SAVED_KEY, Object.fromEntries(results.map(({ id, seen }) => [id, seen])));
+    await setBadge(watched.some(({ status }) => status === 'live') ? 'Live' : 0);
     for (const { title, body } of results.flatMap(({ alerts }) => alerts)) {
       await notify({ title, body });
     }

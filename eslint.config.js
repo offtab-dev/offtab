@@ -23,6 +23,7 @@ export default defineConfig(
       '**/test-results/',
       'plans/',
       'examples/hello-react/ui/',
+      'examples/matchday/ui/',
     ],
   },
   js.configs.recommended,
