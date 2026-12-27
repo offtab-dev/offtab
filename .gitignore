@@ -11,6 +11,7 @@ playwright-report/
 examples/hello-react/ui/
 examples/matchday/ui/
 examples/merge-ready/ui/
+examples/corkboard/ui/
 
 # Logs and local files
 *.log

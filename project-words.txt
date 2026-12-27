@@ -20,6 +20,7 @@ kickoff
 lefthook
 matchday
 menuitemcheckbox
+menuitemradio
 meteo
 nosniff
 nott'm

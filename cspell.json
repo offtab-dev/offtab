@@ -21,6 +21,7 @@
     "examples/matchday/lib/recorded",
     "examples/matchday/ui",
     "examples/merge-ready/ui",
+    "examples/corkboard/ui",
     ".vale",
     "pnpm-lock.yaml",
     "project-words.txt",

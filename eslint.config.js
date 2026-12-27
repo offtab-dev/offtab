@@ -25,6 +25,7 @@ export default defineConfig(
       'examples/hello-react/ui/',
       'examples/matchday/ui/',
       'examples/merge-ready/ui/',
+      'examples/corkboard/ui/',
     ],
   },
   js.configs.recommended,

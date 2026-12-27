@@ -1,0 +1,30 @@
+{
+  "name": "corkboard",
+  "version": "1.0.0",
+  "displayName": "Corkboard",
+  "description": "Paper notes to write on and move around.",
+  "license": "MIT",
+  "permissions": { "storage": true },
+  "ui": {
+    "pages": [
+      { "route": "/", "label": "Board", "icon": "StickyNote", "entryPoint": "ui/index.js" },
+      {
+        "route": "/settings",
+        "label": "Settings",
+        "entryPoint": "ui/settings.js",
+        "settings": true
+      }
+    ],
+    "isolation": "shadow",
+    "styles": ["ui/index.css"]
+  },
+  "setup": {
+    "configSchema": {
+      "type": "object",
+      "properties": {
+        "colour": { "enum": ["yellow", "pink", "blue", "green"], "default": "yellow" },
+        "isTilted": { "type": "boolean", "default": true }
+      }
+    }
+  }
+}
