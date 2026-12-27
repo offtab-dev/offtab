@@ -196,6 +196,20 @@ it.each([
   expect(saved.size).toBe(0);
 });
 
+it('uninstalls no app when one of them is busy', async () => {
+  await lifecycle.enable('hello', currentApproval());
+  const disabling = lifecycle.disable('hello');
+  await expect(lifecycle.uninstallAll(['other', 'hello'], true)).rejects.toMatchObject({
+    code: 'APP_BUSY',
+  });
+  await disabling;
+  expect(commandsRun()).not.toContain('uninstall');
+  expect(saved.size).toBe(1);
+
+  await lifecycle.uninstallAll(['hello'], true);
+  expect(saved.size).toBe(0);
+});
+
 describe('updateChanged', () => {
   const updatesRun = () => commandsRun().filter((command) => command.includes('update'));
 

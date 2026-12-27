@@ -16,7 +16,8 @@ Offtab checks every field below, but doesn't use all of them yet:
   `backend` always asks to run one.
 - **`backend`** is explained in [Add a backend](backends.md).
 - **`setup`** commands run with full access to your files. Offtab asks you to review them first.
-- **`setup.onUninstall`** doesn't run yet.
+- **`setup.onUninstall`** doesn't run when someone deletes your app's folder, because its files have
+  gone.
 
 ## Paths
 
@@ -103,7 +104,7 @@ folder. Files for pages must be inside `ui/`.
 | `onUpdate`         | text         |         | Runs when `version` changes.                                              |
 | `onEnable`         | text         |         | Runs each time the app is turned on.                                      |
 | `onDisable`        | text         |         | Runs each time the app is turned off.                                     |
-| `onUninstall`      | text         |         | Runs when the app is removed.                                             |
+| `onUninstall`      | text         |         | Runs when the user changes to an apps folder without the app.             |
 | `onEnableTimeout`  | whole number | `30`    | Seconds `onEnable` may take, up to 300.                                   |
 | `onDisableTimeout` | whole number | `30`    | Seconds `onDisable` may take, up to 300.                                  |
 | `configSchema`     | object       |         | A JSON Schema for the app's settings: their defaults, and what's allowed. |

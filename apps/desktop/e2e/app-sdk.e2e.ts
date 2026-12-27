@@ -1,6 +1,5 @@
 import { copyFile, mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { sidebarLink } from './links';
 import { TEST_APPS_DIR } from './test-home';
@@ -20,12 +19,6 @@ const MANIFEST = {
   },
 };
 
-const switchTheme = async (window: Page): Promise<void> => {
-  await window.keyboard.press('ControlOrMeta+k');
-  await window.keyboard.type('theme');
-  await window.keyboard.press('Enter');
-};
-
 test('hooks and plain functions give an app its details, theme, pages and badge', async ({
   home,
   window,
@@ -43,14 +36,14 @@ test('hooks and plain functions give an app its details, theme, pages and badge'
   const main = window.getByRole('main');
   await expect(main).toHaveText('Hello 1.0.0 is dark');
   await expect(row).toHaveText('Hello99+');
-  await switchTheme(window);
+  await window.emulateMedia({ colorScheme: 'light' });
   await expect(main).toHaveText('Hello 1.0.0 is light');
 
   await main.getByRole('button').click();
   await expect(window).toHaveURL(/#\/apps\/hello\/plain$/);
   await expect(main).toHaveText('Hello 1.0.0 is light');
   await expect(row).toHaveText('Hello3');
-  await switchTheme(window);
+  await window.emulateMedia({ colorScheme: 'dark' });
   await expect(main).toHaveText('Hello 1.0.0 is dark');
 
   await sidebarLink(window, 'Own root').click();

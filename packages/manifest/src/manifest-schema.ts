@@ -57,7 +57,9 @@ const setupSchema = z.looseObject({
   onUpdate: nonEmptyString.optional().describe('Runs when `version` changes.'),
   onEnable: nonEmptyString.optional().describe('Runs each time the app is turned on.'),
   onDisable: nonEmptyString.optional().describe('Runs each time the app is turned off.'),
-  onUninstall: nonEmptyString.optional().describe('Runs when the app is removed.'),
+  onUninstall: nonEmptyString
+    .optional()
+    .describe('Runs when the user changes to an apps folder without the app.'),
   onEnableTimeout: hookTimeoutSchema.describe('Seconds `onEnable` may take, up to 300.'),
   onDisableTimeout: hookTimeoutSchema.describe('Seconds `onDisable` may take, up to 300.'),
   configSchema: z

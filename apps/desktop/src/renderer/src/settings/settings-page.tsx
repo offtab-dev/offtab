@@ -1,0 +1,33 @@
+import { PageHeader, SettingsCard, SettingsRow, SettingsSection } from '@offtab/app-sdk';
+import { useLoaderData } from 'react-router';
+import { AppearanceSettings } from './appearance-settings';
+import { FolderSettings } from './folder-settings';
+import { NotificationSettings } from './notification-settings';
+
+export const settingsLoader = async () => {
+  const [info, limits, dataFolder] = await Promise.all([
+    window.offtab.invoke('app.getInfo'),
+    window.offtab.invoke('notifications.getLimits'),
+    window.offtab.invoke('dataFolder.getPath'),
+  ]);
+  return { info, limits, dataFolder: dataFolder.path };
+};
+
+/** Offtab's own settings. Each app has its own page for its settings. */
+export const SettingsPage = () => {
+  const { info, limits, dataFolder } = useLoaderData<typeof settingsLoader>();
+
+  return (
+    <div className="flex max-w-190 flex-col gap-5 px-7 py-6">
+      <PageHeader title="Settings" />
+      <AppearanceSettings />
+      <NotificationSettings savedLimits={limits} />
+      <FolderSettings dataFolder={dataFolder} />
+      <SettingsSection title="About">
+        <SettingsCard>
+          <SettingsRow label={`${info.name} ${info.version}`} />
+        </SettingsCard>
+      </SettingsSection>
+    </div>
+  );
+};

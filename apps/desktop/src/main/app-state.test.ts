@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { DEFAULT_NOTIFICATION_LIMITS } from '../shared/notification-limits';
 import { createAppStateStore } from './app-state';
 
 const INITIAL = {
@@ -9,6 +10,7 @@ const INITIAL = {
   hasShownKeyringHint: false,
   sidebarCollapsed: false,
   isDoNotDisturb: false,
+  notificationLimits: DEFAULT_NOTIFICATION_LIMITS,
   theme: 'dark',
 } as const;
 

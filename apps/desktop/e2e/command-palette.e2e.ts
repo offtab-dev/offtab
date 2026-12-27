@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, quit, test } from './fixtures';
+import { expect, test } from './fixtures';
 
 // cspell:ignore sttngs qqqzzz
 
@@ -62,28 +62,4 @@ test('a search with no match says so', async ({ window }) => {
   await openPalette(window);
   await window.keyboard.type('qqqzzz');
   await expect(window.getByText('No matching commands.')).toBeVisible();
-});
-
-test('switching theme applies it and keeps it after a restart', async ({ launchApp }) => {
-  // Two launches and quits, which take a while on CI's macOS runners.
-  test.slow();
-  const first = await launchApp();
-  const window = await first.firstWindow();
-  await expect(window.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(window.locator('html')).toHaveClass(/dark/);
-
-  await openPalette(window);
-  await window.keyboard.type('light theme');
-  await window.keyboard.press('Enter');
-  await expect(window.locator('html')).not.toHaveClass(/dark/);
-  await quit(first);
-
-  const second = await launchApp();
-  const reopened = await second.firstWindow();
-  await expect(reopened.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(reopened.locator('html')).not.toHaveClass(/dark/);
-
-  await openPalette(reopened);
-  await expect(reopened.getByRole('option', { name: 'Switch to dark theme' })).toBeVisible();
-  await quit(second);
 });

@@ -40,7 +40,7 @@ import { createTray, showUnread } from './tray';
 import { canShowTrayIcon } from './tray-support';
 import { siteOf, UI_ENTRY_URL } from './ui-url';
 import { watchUnread } from './watch-unread';
-import { BACKGROUND_COLORS } from '../shared/theme';
+import { applyTheme, currentBackground, keepBackgroundCurrent } from './window-theme';
 
 const PRELOAD_PATH = join(import.meta.dirname, '../preload/index.cjs');
 const UI_ROOT = join(import.meta.dirname, '../renderer');
@@ -200,26 +200,27 @@ const start = async (): Promise<void> => {
   await ensureDataDir();
   setUpLogging();
   logger.info('Offtab started', { version: app.getVersion(), platform: process.platform });
-  const [state, appsDirectory, notifications, hasTray] = await Promise.all([
-    loadAppState(),
+  const store = createAppStateStore(await loadAppState(), logger);
+  const [appsDirectory, notifications, hasTray] = await Promise.all([
     loadAppsDirectory(),
-    loadNotifications(),
+    loadNotifications(() => store.get().notificationLimits),
     canShowTrayIcon(),
   ]);
   const callServer = await startAppCallServer(createLogger('app-calls'));
   app.on('quit', callServer.close);
   const apps = await startApps(appsDirectory, callServer);
-  const store = createAppStateStore(state, logger);
 
   setAppMenu();
   serveFiles(apps);
+  applyTheme(store.get().theme);
   const window = createMainWindow(store, {
     entryUrl,
     preloadPath: PRELOAD_PATH,
-    backgroundColor: BACKGROUND_COLORS[store.get().theme],
+    backgroundColor: currentBackground(),
     hasTray,
     isQuitting: () => isQuitting,
   });
+  keepBackgroundCurrent(window);
   // Same tick as loadURL, so this runs before the page can make a call.
   const ipcLogger = createLogger('ipc');
   const notifier = startNotifier(apps, notifications, store, window);

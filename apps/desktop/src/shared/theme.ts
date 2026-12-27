@@ -1,5 +1,7 @@
-export const THEMES = ['dark', 'light'] as const;
-export type Theme = (typeof THEMES)[number];
+/** `system` follows the computer's setting. */
+export const THEME_CHOICES = ['dark', 'light', 'system'] as const;
+export type ThemeChoice = (typeof THEME_CHOICES)[number];
+export type Theme = Exclude<ThemeChoice, 'system'>;
 
 export const DEFAULT_THEME: Theme = 'dark';
 

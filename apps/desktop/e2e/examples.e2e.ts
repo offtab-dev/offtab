@@ -41,12 +41,7 @@ const useExample = async (
   const group = panel.getByRole('region', { name: displayName });
   await expect(group.getByRole('listitem')).toContainText(['Hellos so far: 1']);
   await window.keyboard.press('Escape');
-  // Or the palette could open before the focus settles, and lose the first letter typed.
-  await expect(bell).toBeFocused();
-
-  await window.keyboard.press('ControlOrMeta+k');
-  await window.keyboard.type('theme');
-  await window.keyboard.press('Enter');
+  await window.emulateMedia({ colorScheme: 'light' });
   await expect(main).toContainText('Offtab is using its light theme.');
   await expect(main).toContainText('Hellos so far: 1');
 

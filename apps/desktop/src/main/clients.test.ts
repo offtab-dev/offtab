@@ -18,6 +18,7 @@ import { writeClientFiles } from './client-files';
 import type { ClientFiles } from './client-files';
 import { IpcDispatcher } from './ipc-dispatcher';
 import { findPython } from './machine-python';
+import { DEFAULT_NOTIFICATION_LIMITS } from '../shared/notification-limits';
 import { loadNotifications } from './notification-store';
 import type { NotificationStore } from './notification-store';
 import { createNotifier } from './notifier';
@@ -40,7 +41,10 @@ beforeEach(async () => {
   folder = await mkdtemp(join(tmpdir(), 'offtab-client-'));
   clients = await writeClientFiles(join(folder, 'lib'));
   server = await startAppCallServer(logger, folder);
-  notifications = await loadNotifications(join(folder, 'notifications.json'));
+  notifications = await loadNotifications(
+    () => DEFAULT_NOTIFICATION_LIMITS,
+    join(folder, 'notifications.json'),
+  );
   badges = createBadges(catalogue);
   const notifier = createNotifier({
     catalogue,

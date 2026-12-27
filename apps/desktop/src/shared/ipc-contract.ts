@@ -4,7 +4,8 @@ import { appNotificationSchema, notifyOptionsSchema } from './app-notification';
 import { appSummarySchema } from './app-summary';
 import { BACKEND_STATUSES } from './backend-status';
 import { newNotificationSchema, notificationSchema } from './notification';
-import { THEMES } from './theme';
+import { notificationLimitsSchema } from './notification-limits';
+import { THEME_CHOICES } from './theme';
 
 const nameSchema = z.object({ name: z.string() });
 const nameAndKeySchema = nameSchema.extend({ key: z.string() });
@@ -59,7 +60,7 @@ export const ipcContract = {
     request: z.undefined(),
     response: z.object({
       sidebarCollapsed: z.boolean(),
-      theme: z.enum(THEMES),
+      theme: z.enum(THEME_CHOICES),
       isDoNotDisturb: z.boolean(),
     }),
   },
@@ -129,6 +130,9 @@ export const ipcContract = {
     request: z.object({ path: z.string() }),
     response: z.undefined(),
   },
+  /** Where Offtab keeps its settings, logs and apps' data. */
+  'dataFolder.getPath': { request: z.undefined(), response: z.object({ path: z.string() }) },
+  'dataFolder.open': { request: z.undefined(), response: z.undefined() },
   'notifications.send': { request: newNotificationSchema, response: z.undefined() },
   'notifications.list': {
     /** `knownRevision` is the last one the caller saw. */
@@ -142,6 +146,9 @@ export const ipcContract = {
   'notifications.open': { request: z.object({ id: z.string() }), response: z.undefined() },
   'notifications.markRead': { request: idsSchema, response: z.undefined() },
   'notifications.remove': { request: idsSchema, response: z.undefined() },
+  'notifications.getLimits': { request: z.undefined(), response: notificationLimitsSchema },
+  /** Removes older notifications straight away. */
+  'notifications.setLimits': { request: notificationLimitsSchema, response: z.undefined() },
   /** The number each app shows in the sidebar, by app name. Apps without one aren't in it. */
   'badges.list': {
     request: z.undefined(),
@@ -172,7 +179,7 @@ export const ipcContract = {
   },
   'secrets.delete': { request: nameAndKeySchema, response: z.undefined() },
   'ui.setDoNotDisturb': { request: z.object({ isOn: z.boolean() }), response: z.undefined() },
-  'ui.setTheme': { request: z.object({ theme: z.enum(THEMES) }), response: z.undefined() },
+  'ui.setTheme': { request: z.object({ theme: z.enum(THEME_CHOICES) }), response: z.undefined() },
 } as const;
 
 export type IpcContract = typeof ipcContract;

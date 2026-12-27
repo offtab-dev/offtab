@@ -117,7 +117,7 @@ export default Scores;
 - `onNotification` also hears about the ones your page sends. Stop it when your page closes.
 - The first three return promises, which fail if something is wrong, such as a `link` that isn't
   allowed.
-- Offtab keeps notifications for 30 days, up to 1,000 across all apps.
+- Offtab keeps notifications for 30 days, up to 1,000 across all apps. The user can change both.
 - Add `"notifications": true` to your [permissions](app-json.md#permissions).
 
 ## Settings and data

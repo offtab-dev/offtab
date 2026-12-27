@@ -1,8 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
-import { Bell, LayoutGrid, Moon, Settings, Sun } from 'lucide-react';
-import { useMemo } from 'react';
+import { Bell, LayoutGrid, Settings } from 'lucide-react';
 import { useNotificationsPanelStore } from '../notifications/notifications-panel-store';
-import { useThemeStore } from '../theme/theme-store';
 import type { PaletteCommand } from './command-registry';
 import { useRegisterCommands } from './use-commands';
 
@@ -34,28 +32,10 @@ const PAGES: readonly PaletteCommand[] = [
       useNotificationsPanelStore.getState().setOpen(true);
     },
   },
-  goTo('settings', 'Settings', Settings, ['preferences']),
+  goTo('settings', 'Settings', Settings, ['preferences', 'theme', 'appearance']),
 ];
 
-/** Offtab's own commands: its pages, the notifications panel, and switching theme. */
+/** Offtab's own commands: its pages, and the notifications panel. */
 export const useCoreCommands = (): void => {
-  const theme = useThemeStore((state) => state.theme);
-  const setTheme = useThemeStore((state) => state.setTheme);
-
-  const commands = useMemo((): readonly PaletteCommand[] => {
-    const isDark = theme === 'dark';
-    const themeCommand: PaletteCommand = {
-      id: 'theme.switch',
-      title: isDark ? 'Switch to light theme' : 'Switch to dark theme',
-      group: 'Actions',
-      icon: isDark ? Sun : Moon,
-      keywords: ['theme', 'appearance', 'dark', 'light'],
-      run: () => {
-        setTheme(isDark ? 'light' : 'dark');
-      },
-    };
-    return [...PAGES, themeCommand];
-  }, [theme, setTheme]);
-
-  useRegisterCommands(commands);
+  useRegisterCommands(PAGES);
 };

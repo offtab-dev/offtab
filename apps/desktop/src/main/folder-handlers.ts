@@ -4,21 +4,31 @@ import type { BrowserWindow } from 'electron';
 import { OfftabError } from '../shared/errors';
 import { shortenHome } from './apps-directory';
 import type { AppsDirectory } from './apps-directory';
+import { DATA_DIR } from './data-folder';
 import type { IpcDispatcher } from './ipc-dispatcher';
 
-export const handleAppsDirectory = (
+interface FolderDeps {
+  readonly appsDirectory: AppsDirectory;
+  readonly changeAppsDirectory: (path: string) => Promise<void>;
+  readonly window: BrowserWindow;
+}
+
+const openFolder = async (path: string): Promise<void> => {
+  const problem = await shell.openPath(path);
+  if (problem) throw new OfftabError('FOLDER_NOT_OPENED', problem);
+};
+
+/** The apps directory, and the folder with Offtab's data. */
+export const handleFolders = (
   dispatcher: IpcDispatcher,
-  appsDirectory: AppsDirectory,
-  window: BrowserWindow,
+  { appsDirectory, changeAppsDirectory, window }: FolderDeps,
 ): void => {
   dispatcher.handle('appsDirectory.getStatus', async () => {
     const { state, path } = await appsDirectory.getStatus();
     return { state, path: shortenHome(path, homedir()) };
   });
   dispatcher.handle('appsDirectory.open', async () => {
-    const { path } = await appsDirectory.getStatus();
-    const problem = await shell.openPath(path);
-    if (problem) throw new OfftabError('APPS_DIRECTORY_NOT_OPENED', problem);
+    await openFolder((await appsDirectory.getStatus()).path);
   });
   dispatcher.handle('appsDirectory.browse', async () => {
     const { filePaths } = await dialog.showOpenDialog(window, {
@@ -29,5 +39,7 @@ export const handleAppsDirectory = (
     const path = filePaths[0];
     return { path: path === undefined ? null : shortenHome(path, homedir()) };
   });
-  dispatcher.handle('appsDirectory.choose', ({ path }) => appsDirectory.choose(path));
+  dispatcher.handle('appsDirectory.choose', ({ path }) => changeAppsDirectory(path));
+  dispatcher.handle('dataFolder.getPath', () => ({ path: shortenHome(DATA_DIR, homedir()) }));
+  dispatcher.handle('dataFolder.open', () => openFolder(DATA_DIR));
 };

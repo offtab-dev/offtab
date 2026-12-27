@@ -1,3 +1,4 @@
+import type { AppStateStore } from './app-state';
 import type { IpcDispatcher } from './ipc-dispatcher';
 import type { NotificationStore } from './notification-store';
 import type { Notifier } from './notifier';
@@ -6,6 +7,7 @@ export const handleNotifications = (
   dispatcher: IpcDispatcher,
   notifications: NotificationStore,
   notifier: Notifier,
+  store: AppStateStore,
 ): void => {
   dispatcher.handle('notifications.send', (notification) => {
     notifier.send(notification);
@@ -23,5 +25,10 @@ export const handleNotifications = (
   });
   dispatcher.handle('notifications.remove', ({ ids }) => {
     notifications.remove(ids);
+  });
+  dispatcher.handle('notifications.getLimits', () => store.get().notificationLimits);
+  dispatcher.handle('notifications.setLimits', (notificationLimits) => {
+    store.update({ notificationLimits });
+    notifications.prune();
   });
 };

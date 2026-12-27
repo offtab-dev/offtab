@@ -15,6 +15,8 @@ export const launchOfftab = (home: TestHome): Promise<ElectronApplication> =>
     args: [APP_DIR, home.userDataArg, ...KEYRING_ARGS],
     env: home.env,
     chromiumSandbox: true,
+    // Playwright pretends the theme is light unless told not to.
+    colorScheme: null,
   });
 
 const QUIT_TIMEOUT_MS = 20_000;

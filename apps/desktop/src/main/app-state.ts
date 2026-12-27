@@ -1,6 +1,10 @@
 import { join } from 'node:path';
 import { z } from 'zod';
-import { DEFAULT_THEME, THEMES } from '../shared/theme';
+import {
+  DEFAULT_NOTIFICATION_LIMITS,
+  notificationLimitsSchema,
+} from '../shared/notification-limits';
+import { DEFAULT_THEME, THEME_CHOICES } from '../shared/theme';
 import { DATA_DIR } from './data-folder';
 import { readJsonFile, writeJsonFileSync } from './json-file';
 import type { Logger } from './logger';
@@ -21,12 +25,13 @@ const appStateSchema = z.object({
   hasShownKeyringHint: z.boolean().default(false),
   sidebarCollapsed: z.boolean().default(false),
   isDoNotDisturb: z.boolean().default(false),
-  theme: z.enum(THEMES).default(DEFAULT_THEME),
+  notificationLimits: notificationLimitsSchema.default(DEFAULT_NOTIFICATION_LIMITS),
+  theme: z.enum(THEME_CHOICES).default(DEFAULT_THEME),
 });
 
 export type AppState = z.infer<typeof appStateSchema>;
 
-/** Window position, layout and one-off flags that Offtab remembers between runs. */
+/** Window position, Offtab's settings and one-off flags that Offtab remembers between runs. */
 export const loadAppState = async (): Promise<AppState> => {
   return readJsonFile(STATE_FILE, appStateSchema, appStateSchema.parse({}));
 };

@@ -125,6 +125,17 @@ const summariseMissing = (name: string, app: InstalledApp, location: string): Ap
   problems: [],
 });
 
+/** Installed apps whose folder isn't there. */
+export const findMissingApps = (
+  scanned: readonly ScannedApp[],
+  installed: Installed,
+): readonly (readonly [name: string, app: InstalledApp])[] => {
+  const names = groupFolders(scanned);
+  const folders = new Set(scanned.map((app) => app.folder));
+  // An app whose app.json was just broken has no name, but its folder shows it's still there.
+  return [...installed].filter(([name, app]) => !names.has(name) && !folders.has(app.folder));
+};
+
 /** Combines the folders on disk with what Offtab remembers about each app. */
 export const summariseApps = (
   scanned: readonly ScannedApp[],
@@ -136,11 +147,7 @@ export const summariseApps = (
     return linkTarget === undefined ? location : `${location} → ${formatPath(linkTarget)}`;
   };
   const foldersByName = groupFolders(scanned);
-  const folders = new Set(scanned.map((app) => app.folder));
-  // An app whose app.json was just broken has no name, but its folder shows it's still there.
-  const missing = [...installed].filter(
-    ([name, app]) => !foldersByName.has(name) && !folders.has(app.folder),
-  );
+  const missing = findMissingApps(scanned, installed);
   return [
     ...scanned.map((app) =>
       summariseFound(app, locate(app.folder, app.linkTarget), foldersByName, installed),

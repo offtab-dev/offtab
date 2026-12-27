@@ -127,6 +127,14 @@ export class AppLifecycle {
     });
   }
 
+  /** Uninstalls every app, or none if one of them is busy. */
+  async uninstallAll(names: readonly string[], shouldKeepData: boolean): Promise<void> {
+    names.forEach((name) => {
+      this.checkNotBusy(name);
+    });
+    await Promise.all(names.map((name) => this.uninstall(name, shouldKeepData)));
+  }
+
   /** Forgets an app whose folder has gone. Refuses if it's back, so its data can't be lost. */
   async forget(name: string, shouldKeepData: boolean): Promise<void> {
     await this.exclusively(name, async () => {
@@ -200,11 +208,14 @@ export class AppLifecycle {
     );
   }
 
+  private checkNotBusy(name: string): void {
+    if (!this.busy.has(name)) return;
+    throw new OfftabError('APP_BUSY', `${name} is still being set up. Try again in a moment.`);
+  }
+
   /** Two changes to one app at once could run its hooks in the wrong order. */
   private async exclusively(name: string, action: () => Promise<void>): Promise<void> {
-    if (this.busy.has(name)) {
-      throw new OfftabError('APP_BUSY', 'This app is still being set up. Try again in a moment.');
-    }
+    this.checkNotBusy(name);
     this.busy.add(name);
     try {
       await action();

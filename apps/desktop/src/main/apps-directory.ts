@@ -25,7 +25,9 @@ export interface AppsDirectoryStatus {
 export interface AppsDirectory {
   /** Checks the disk each time, because the folder can go while Offtab runs. */
   readonly getStatus: () => Promise<AppsDirectoryStatus>;
-  /** Creates the folder if needed, checks Offtab can use it, and saves it. */
+  /** Creates the folder if needed, checks Offtab can use it, and gives its full path. */
+  readonly prepare: (path: string) => Promise<string>;
+  /** Prepares the folder, and saves it as the apps directory. */
   readonly choose: (path: string) => Promise<void>;
 }
 
@@ -88,24 +90,29 @@ export const loadAppsDirectory = async (
 ): Promise<AppsDirectory> => {
   let config = await readJsonFile(configFile, configSchema, {});
 
+  const prepare = async (path: string): Promise<string> => {
+    const expanded = expandHome(path.trim(), home);
+    if (!isAbsolute(expanded)) {
+      throw new OfftabError(
+        'APPS_DIRECTORY_NOT_ABSOLUTE',
+        `Enter a full path, such as ${join('~', SUGGESTED_NAME)}.`,
+      );
+    }
+    const folder = resolve(expanded);
+    await createFolder(folder);
+    await checkUsable(folder);
+    return folder;
+  };
+
   return {
+    prepare,
     getStatus: async () => {
       const path = config.appsDirectory;
       if (path === undefined) return { state: 'unset', path: join(home, SUGGESTED_NAME) };
       return { state: (await isFolder(path)) ? 'ready' : 'missing', path };
     },
     choose: async (path) => {
-      const expanded = expandHome(path.trim(), home);
-      if (!isAbsolute(expanded)) {
-        throw new OfftabError(
-          'APPS_DIRECTORY_NOT_ABSOLUTE',
-          `Enter a full path, such as ${join('~', SUGGESTED_NAME)}.`,
-        );
-      }
-      const folder = resolve(expanded);
-      await createFolder(folder);
-      await checkUsable(folder);
-      const updated = { ...config, appsDirectory: folder };
+      const updated = { ...config, appsDirectory: await prepare(path) };
       await writeJsonFile(configFile, updated);
       config = updated;
     },

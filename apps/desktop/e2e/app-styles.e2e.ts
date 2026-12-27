@@ -59,9 +59,7 @@ test("the SDK's components and Tailwind preset match Offtab, and leave its frame
   await expect(main.getByRole('heading', { level: 1 })).toHaveText('Reading list');
 
   await expectColours(window, DARK);
-  await window.keyboard.press('ControlOrMeta+k');
-  await window.keyboard.type('theme');
-  await window.keyboard.press('Enter');
+  await window.emulateMedia({ colorScheme: 'light' });
   await expectColours(window, LIGHT);
 
   const toggle = main.getByRole('switch', { name: 'Remind me' });
