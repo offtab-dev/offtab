@@ -175,6 +175,8 @@ Then start your backend with the variables it uses. On Linux and macOS:
 PORT=4000 OFFTAB_DATA_DIR=/tmp node server.js
 ```
 
+Offtab isn't choosing a port here, so pick any free one.
+
 Two things are different there:
 
 - Calls to Offtab throw `NOT_IN_OFFTAB`.
