@@ -60,6 +60,16 @@
             "element": 47
           }
         ]
+      },
+      {
+        "identifier": "assists",
+        "a": [],
+        "h": [
+          {
+            "value": 1,
+            "element": 53
+          }
+        ]
       }
     ],
     "team_h_difficulty": 3,
@@ -126,6 +136,20 @@
             "element": 238
           }
         ]
+      },
+      {
+        "identifier": "assists",
+        "a": [
+          {
+            "value": 1,
+            "element": 539
+          },
+          {
+            "value": 1,
+            "element": 668
+          }
+        ],
+        "h": []
       }
     ],
     "team_h_difficulty": 2,
@@ -200,6 +224,24 @@
             "element": 569
           }
         ]
+      },
+      {
+        "identifier": "assists",
+        "a": [
+          {
+            "value": 1,
+            "element": 114
+          },
+          {
+            "value": 1,
+            "element": 115
+          },
+          {
+            "value": 1,
+            "element": 138
+          }
+        ],
+        "h": []
       }
     ],
     "team_h_difficulty": 4,
@@ -240,6 +282,11 @@
             "element": 305
           }
         ]
+      },
+      {
+        "identifier": "assists",
+        "a": [],
+        "h": []
       }
     ],
     "team_h_difficulty": 3,
@@ -298,6 +345,11 @@
             "element": 499
           }
         ]
+      },
+      {
+        "identifier": "assists",
+        "a": [],
+        "h": []
       }
     ],
     "team_h_difficulty": 3,
@@ -361,6 +413,21 @@
             "element": 638
           }
         ]
+      },
+      {
+        "identifier": "assists",
+        "a": [
+          {
+            "value": 1,
+            "element": 368
+          }
+        ],
+        "h": [
+          {
+            "value": 1,
+            "element": 642
+          }
+        ]
       }
     ],
     "team_h_difficulty": 4,
@@ -415,6 +482,20 @@
           }
         ],
         "h": []
+      },
+      {
+        "identifier": "assists",
+        "a": [
+          {
+            "value": 1,
+            "element": 391
+          },
+          {
+            "value": 1,
+            "element": 411
+          }
+        ],
+        "h": []
       }
     ],
     "team_h_difficulty": 4,
@@ -457,6 +538,24 @@
           {
             "value": 1,
             "element": 144
+          }
+        ],
+        "h": []
+      },
+      {
+        "identifier": "assists",
+        "a": [
+          {
+            "value": 1,
+            "element": 40
+          },
+          {
+            "value": 1,
+            "element": 144
+          },
+          {
+            "value": 1,
+            "element": 154
           }
         ],
         "h": []

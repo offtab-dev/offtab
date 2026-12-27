@@ -220,6 +220,61 @@
       "id": 551,
       "team": 20,
       "web_name": "N.Angulo"
+    },
+    {
+      "id": 53,
+      "team": 2,
+      "web_name": "Manzambi"
+    },
+    {
+      "id": 539,
+      "team": 20,
+      "web_name": "O'Nien"
+    },
+    {
+      "id": 668,
+      "team": 20,
+      "web_name": "Tutierov"
+    },
+    {
+      "id": 114,
+      "team": 5,
+      "web_name": "Boscagli"
+    },
+    {
+      "id": 115,
+      "team": 5,
+      "web_name": "De Cuyper"
+    },
+    {
+      "id": 642,
+      "team": 11,
+      "web_name": "Thomas"
+    },
+    {
+      "id": 368,
+      "team": 14,
+      "web_name": "Szoboszlai"
+    },
+    {
+      "id": 391,
+      "team": 15,
+      "web_name": "Gvardiol"
+    },
+    {
+      "id": 40,
+      "team": 6,
+      "web_name": "Rogers"
+    },
+    {
+      "id": 144,
+      "team": 6,
+      "web_name": "Gusto"
+    },
+    {
+      "id": 154,
+      "team": 6,
+      "web_name": "Palmer"
     }
   ]
 }

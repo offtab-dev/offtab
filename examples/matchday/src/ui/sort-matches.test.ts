@@ -1,6 +1,13 @@
 import { expect, it } from 'vitest';
 import type { Fixture } from './matchday-api.ts';
-import { findMainMatch, groupByDay, groupByStatus, listScorers } from './sort-matches.ts';
+import {
+  findMainMatch,
+  findNextMonth,
+  groupByDay,
+  groupByStatus,
+  listAssists,
+  listScorers,
+} from './sort-matches.ts';
 
 const EVERTON = 11;
 const LIVERPOOL = 14;
@@ -14,6 +21,7 @@ const createFixture = (changes: Partial<Fixture>): Fixture => ({
   home: { id: EVERTON, name: 'Everton', shortName: 'EVE', score: null },
   away: { id: LIVERPOOL, name: 'Liverpool', shortName: 'LIV', score: null },
   goals: [],
+  assists: [],
   ...changes,
 });
 
@@ -38,6 +46,14 @@ it("groups a gameweek's matches, live ones first", () => {
   expect(groupByStatus([later], 18).map(({ title }) => title)).toEqual(['Still to play']);
 });
 
+it('finds the matches in the next month', () => {
+  const inside = createFixture({ kickOff: '2027-01-27T12:00:00Z' });
+  const outside = createFixture({ kickOff: '2027-01-27T12:01:00Z' });
+  const undated = createFixture({ kickOff: null });
+  const now = new Date('2026-12-27T12:00:00Z');
+  expect(findNextMonth([next, inside, outside, undated], now)).toEqual([next, inside]);
+});
+
 it('groups the matches to come by day', () => {
   const nameDay = (kickOff: string | null) => kickOff?.slice(0, 10) ?? 'No date';
   expect(groupByDay([finished, live, next, { ...next, id: 5 }, later], nameDay)).toEqual([
@@ -57,4 +73,16 @@ it('lists scorers, once each', () => {
   const match = createFixture({ goals });
   expect(listScorers(match, 'home')).toBe('Barry (2) · Gruev (own goal)');
   expect(listScorers(match, 'away')).toBe('Salah');
+});
+
+it('lists assists, once each', () => {
+  const assists = [
+    { side: 'away' as const, player: 'Salah' },
+    { side: 'away' as const, player: 'Jones' },
+    { side: 'away' as const, player: 'Salah' },
+    { side: 'home' as const, player: null },
+  ];
+  const match = createFixture({ assists });
+  expect(listAssists(match, 'away')).toBe('Salah (2) · Jones');
+  expect(listAssists(match, 'home')).toBe('');
 });

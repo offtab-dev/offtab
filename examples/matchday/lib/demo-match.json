@@ -5,9 +5,9 @@
   "firstHalfMinutes": 47,
   "secondHalfMinutes": 57,
   "goals": [
-    { "half": 1, "minute": 11, "side": "home", "scorer": "Beto" },
-    { "half": 1, "minute": 16, "side": "away", "scorer": "Mac Allister" },
-    { "half": 2, "minute": 73, "side": "away", "scorer": "Salah" },
-    { "half": 2, "minute": 98, "side": "home", "scorer": "Tarkowski" }
+    { "half": 1, "minute": 11, "side": "home", "scorer": "Beto", "assist": "Branthwaite" },
+    { "half": 1, "minute": 16, "side": "away", "scorer": "Mac Allister", "assist": "Salah" },
+    { "half": 2, "minute": 73, "side": "away", "scorer": "Salah", "assist": "Jones" },
+    { "half": 2, "minute": 98, "side": "home", "scorer": "Tarkowski", "assist": "Iroegbunam" }
   ]
 }

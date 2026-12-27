@@ -1,5 +1,5 @@
 import { Card } from '@offtab/app-sdk';
-import { formatDay } from './format-time.ts';
+import { formatKickOff } from './format-time.ts';
 import { Crest, middleOf } from './match-list.tsx';
 import type { Fixture } from './matchday-api.ts';
 import { listScorers } from './sort-matches.ts';
@@ -13,11 +13,7 @@ const StatusLabel = ({ match }: { readonly match: Fixture }) => {
       </span>
     );
   }
-  return (
-    <span className="font-semibold">
-      {match.status === 'finished' ? 'Full time' : 'Next match'}
-    </span>
-  );
+  return <span className="font-semibold">Full time</span>;
 };
 
 const detailsOf = (match: Fixture, settings: Settings): string => {
@@ -26,23 +22,33 @@ const detailsOf = (match: Fixture, settings: Settings): string => {
   const hasAlerts = [startingSoon, kickOff, goals, fullTime].includes(true);
   const details = [`Following ${name}`];
   if (match.gameweek !== null) details.push(`gameweek ${String(match.gameweek)}`);
-  if (match.status === 'scheduled') details.push(formatDay(match.kickOff));
   return [...details, hasAlerts ? 'alerts on' : 'alerts off'].join(' · ');
 };
-
-const COLUMNS = 'grid grid-cols-[minmax(0,1fr)_--spacing(24)_minmax(0,1fr)] gap-5';
 
 interface FollowedMatchProps {
   readonly match: Fixture;
   readonly settings: Settings;
 }
 
+const Summary = ({ match, settings }: FollowedMatchProps) => {
+  if (match.status === 'scheduled') {
+    return <span className="font-semibold">Next match - {formatKickOff(match.kickOff)}</span>;
+  }
+  return (
+    <>
+      <StatusLabel match={match} />
+      {detailsOf(match, settings)}
+    </>
+  );
+};
+
+const COLUMNS = 'grid grid-cols-[minmax(0,1fr)_--spacing(24)_minmax(0,1fr)] gap-5';
+
 /** The followed team's match, large. */
 export const FollowedMatch = ({ match, settings }: FollowedMatchProps) => (
   <Card role="region" aria-label="Your team" className="flex flex-col gap-3 border-accent! px-5!">
     <p className="flex items-center gap-2 text-xs text-muted">
-      <StatusLabel match={match} />
-      {detailsOf(match, settings)}
+      <Summary match={match} settings={settings} />
     </p>
     <div className={`${COLUMNS} items-center text-lg font-semibold`}>
       <span className="flex min-w-0 items-center justify-end gap-2.5">
@@ -50,7 +56,7 @@ export const FollowedMatch = ({ match, settings }: FollowedMatchProps) => (
         <Crest team={match.home} className="size-9 text-[11px]" />
       </span>
       <span className="text-center font-mono text-[28px] font-medium whitespace-nowrap">
-        {middleOf(match)}
+        {match.status === 'scheduled' ? 'vs' : middleOf(match)}
       </span>
       <span className="flex min-w-0 items-center gap-2.5">
         <Crest team={match.away} className="size-9 text-[11px]" />

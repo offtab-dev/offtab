@@ -1,6 +1,9 @@
 import { Card } from '@offtab/app-sdk';
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { formatShortDay, formatTime } from './format-time.ts';
+import { MATCH_COLUMNS } from './match-columns.ts';
+import { MatchDetails } from './match-details.tsx';
 import type { Fixture, Team } from './matchday-api.ts';
 import { isTeamIn } from './sort-matches.ts';
 import type { MatchGroup } from './sort-matches.ts';
@@ -35,10 +38,8 @@ interface MatchRowProps {
   readonly label: ReactNode;
 }
 
-const MatchRow = ({ match, isFollowed, label }: MatchRowProps) => (
-  <li
-    className={`grid grid-cols-[minmax(0,1fr)_--spacing(18)_minmax(0,1fr)_--spacing(16)] items-center gap-3 border-t border-line px-3.5 py-2.5 first:border-t-0 ${isFollowed ? 'bg-accent-bg font-semibold' : 'font-medium'}`}
-  >
+const MatchCells = ({ match, label }: Omit<MatchRowProps, 'isFollowed'>) => (
+  <>
     <span className="flex min-w-0 items-center justify-end gap-2">
       <span className="truncate">{match.home.name}</span>
       <Crest team={match.home} className="size-6.5 text-[10px]" />
@@ -51,6 +52,58 @@ const MatchRow = ({ match, isFollowed, label }: MatchRowProps) => (
       <span className="truncate">{match.away.name}</span>
     </span>
     <span className="text-right text-xs font-normal text-muted">{label}</span>
+  </>
+);
+
+const Chevron = ({ isOpen }: { readonly isOpen: boolean }) => (
+  <svg
+    aria-hidden
+    viewBox="0 0 24 24"
+    className={`size-3.5 fill-none stroke-current stroke-2 ${isOpen ? 'rotate-180' : ''}`}
+  >
+    <path d="m6 9 6 6 6-6" />
+  </svg>
+);
+
+const ROW = `${MATCH_COLUMNS} items-center py-2.5`;
+
+/** A match that has started opens to show its goals. */
+const StartedMatch = ({ match, label }: Omit<MatchRowProps, 'isFollowed'>) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const labelWithChevron = (
+    <span className="flex items-center justify-end gap-1.5">
+      {label}
+      <Chevron isOpen={isOpen} />
+    </span>
+  );
+  return (
+    <>
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        className={`${ROW} w-full cursor-pointer text-left hover:bg-hover`}
+        onClick={() => {
+          setIsOpen(!isOpen);
+        }}
+      >
+        <MatchCells match={match} label={labelWithChevron} />
+      </button>
+      {isOpen && <MatchDetails match={match} />}
+    </>
+  );
+};
+
+const MatchRow = ({ match, isFollowed, label }: MatchRowProps) => (
+  <li
+    className={`border-t border-line first:border-t-0 ${isFollowed ? 'bg-accent-bg font-semibold' : 'font-medium'}`}
+  >
+    {match.status === 'scheduled' ? (
+      <div className={ROW}>
+        <MatchCells match={match} label={label} />
+      </div>
+    ) : (
+      <StartedMatch match={match} label={label} />
+    )}
   </li>
 );
 

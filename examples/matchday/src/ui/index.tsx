@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { FollowedMatch } from './followed-match.tsx';
 import { formatDay, formatTime } from './format-time.ts';
 import { MatchList } from './match-list.tsx';
-import { findMainMatch, groupByDay, groupByStatus } from './sort-matches.ts';
+import { findMainMatch, findNextMonth, groupByDay, groupByStatus } from './sort-matches.ts';
 import { Styles } from './styles.tsx';
 import { Tabs } from './tabs.tsx';
 import { useMatchday } from './use-matchday.ts';
@@ -24,9 +24,9 @@ const Scores = ({ fixtures, gameweek, settings }: Matchday) => (
 const labelGameweek = ({ gameweek }: { readonly gameweek: number | null }): string =>
   gameweek === null ? '' : `GW ${String(gameweek)}`;
 
-const Fixtures = ({ fixtures, settings }: Matchday) => {
-  const days = groupByDay(fixtures, formatDay);
-  if (days.length === 0) return <EmptyState title="No matches to come" />;
+const Fixtures = ({ fixtures, settings, updatedAt }: Matchday) => {
+  const days = groupByDay(findNextMonth(fixtures, updatedAt), formatDay);
+  if (days.length === 0) return <EmptyState title="No matches in the next month" />;
   return days.map((group) => (
     <MatchList key={group.title} group={group} team={settings.team} labelOf={labelGameweek} />
   ));

@@ -56,22 +56,36 @@ const readSide = (fixture, key, { teams }) => {
 
 const OTHER_SIDE = { home: 'away', away: 'home' };
 
-/** The goals in one of a fixture's lists, which count players by the side they play for. */
-const readGoalList = (fixture, identifier, { scorers }) => {
+/** One of a fixture's lists of players, with a player once for each goal or assist. */
+const readPlayers = (fixture, identifier, { scorers }) => {
   const list = read(fixture, 'stats', 'list').find((stat) => stat.identifier === identifier);
   if (!list) return [];
-  const isOwnGoal = identifier === 'own_goals';
-  const readPlayer = (playsFor, player) => {
-    const side = isOwnGoal ? OTHER_SIDE[playsFor] : playsFor;
-    const scorer = scorers.get(read(player, 'element', 'number')) ?? null;
-    const goal = { side, scorer, isOwnGoal };
-    return Array.from({ length: read(player, 'value', 'number') }, () => goal);
+  const readPlayer = (side, player) => {
+    const name = scorers.get(read(player, 'element', 'number')) ?? null;
+    return Array.from({ length: read(player, 'value', 'number') }, () => ({ side, name }));
   };
   return [
     ...read(list, 'h', 'list').flatMap((player) => readPlayer('home', player)),
     ...read(list, 'a', 'list').flatMap((player) => readPlayer('away', player)),
   ];
 };
+
+const readGoals = (fixture, season) => [
+  ...readPlayers(fixture, 'goals_scored', season).map(({ side, name }) => ({
+    side,
+    scorer: name,
+    isOwnGoal: false,
+  })),
+  // Listed by the side the player is on, but they count for the other one.
+  ...readPlayers(fixture, 'own_goals', season).map(({ side, name }) => ({
+    side: OTHER_SIDE[side],
+    scorer: name,
+    isOwnGoal: true,
+  })),
+];
+
+const readAssists = (fixture, season) =>
+  readPlayers(fixture, 'assists', season).map(({ side, name }) => ({ side, player: name }));
 
 const readFixture = (fixture, season) => {
   const status = readStatus(fixture);
@@ -83,10 +97,8 @@ const readFixture = (fixture, season) => {
     minute: status === 'scheduled' ? null : read(fixture, 'minutes', 'number'),
     home: readSide(fixture, 'team_h', season),
     away: readSide(fixture, 'team_a', season),
-    goals: [
-      ...readGoalList(fixture, 'goals_scored', season),
-      ...readGoalList(fixture, 'own_goals', season),
-    ],
+    goals: readGoals(fixture, season),
+    assists: readAssists(fixture, season),
   };
 };
 

@@ -46,7 +46,11 @@ test("matchday's alerts open its page, and its backend only answers Offtab", asy
 
   const main = window.getByRole('main');
   await expect(main.getByRole('heading', { level: 1 })).toHaveText('Matchday');
-  await expect(main.getByRole('region', { name: 'Your team' })).toContainText('Following Everton');
+  const card = main.getByRole('region', { name: 'Your team' });
+  await expect(card).toContainText(
+    /Next match - [A-Z][a-z]+ \d+(st|nd|rd|th) [A-Z][a-z]+ - \d\d:\d\d/,
+  );
+  await expect(card.getByText('vs', { exact: true })).toBeVisible();
   await expect(main.getByRole('region', { name: 'Still to play' })).toContainText('Liverpool');
   await main.getByRole('tab', { name: 'Scores' }).press('ArrowRight');
   await expect(main.getByRole('tab', { name: 'Fixtures' })).toBeFocused();
@@ -64,6 +68,7 @@ const answerWith = (window: Page, score: readonly [number, number], minute: numb
   window.evaluate(
     ({ home, away, clock }) => {
       const goals = [{ side: 'home', scorer: 'Beto', isOwnGoal: false }].slice(0, home);
+      const assists = [{ side: 'home', player: 'Branthwaite' }].slice(0, home);
       const match = {
         id: 1,
         gameweek: 15,
@@ -73,6 +78,7 @@ const answerWith = (window: Page, score: readonly [number, number], minute: numb
         home: { id: 11, name: 'Everton', shortName: 'EVE', score: home },
         away: { id: 14, name: 'Liverpool', shortName: 'LIV', score: away },
         goals,
+        assists,
       };
       globalThis.fetch = (input) => {
         const url = input instanceof Request ? input.url : input.toString();
@@ -99,7 +105,13 @@ test("matchday's page follows a live match without reloading", async ({ home, wi
   await window.clock.runFor(30_000);
   await expect(card).toContainText('1 – 0');
   await expect(card).toContainText('Beto');
-  await expect(window.getByRole('region', { name: 'Live' })).toContainText('11′');
+  const live = window.getByRole('region', { name: 'Live' });
+  await expect(live).toContainText('11′');
+
+  await live.getByRole('button', { name: 'Everton' }).click();
+  await expect(live).toContainText('Branthwaite');
+  await live.getByRole('button', { name: 'Everton' }).click();
+  await expect(live).not.toContainText('Branthwaite');
 });
 
 test("matchday's settings change what it follows straight away", async ({ app, home, window }) => {
@@ -127,7 +139,5 @@ test("matchday's settings change what it follows straight away", async ({ app, h
     .toMatchObject({ team: 14, minutesBefore: 15, goals: false, startingSoon: false });
 
   await sidebarLink(window, 'Matches').click();
-  await expect(main.getByRole('region', { name: 'Your team' })).toContainText(
-    'Following Liverpool',
-  );
+  await expect(main.getByRole('region', { name: 'Your team' })).toContainText('Liverpool');
 });

@@ -58,6 +58,10 @@ it('reads finished, live and upcoming matches, by kick-off', async () => {
       { side: 'away', scorer: 'Sadiki', isOwnGoal: false },
       { side: 'away', scorer: 'N.Angulo', isOwnGoal: false },
     ],
+    assists: [
+      { side: 'away', player: "O'Nien" },
+      { side: 'away', player: 'Tutierov' },
+    ],
   });
   const goal = { side: 'away', scorer: 'João Pedro', isOwnGoal: false };
   expect(await findMatch('Coventry City')).toMatchObject({
@@ -75,12 +79,13 @@ it('reads finished, live and upcoming matches, by kick-off', async () => {
 });
 
 it('counts an own goal for the other side', async () => {
-  const { home, goals } = await findMatch('Aston Villa');
+  const { home, goals, assists } = await findMatch('Aston Villa');
   expect(home.score).toBe(2);
   expect(goals).toEqual([
     { side: 'home', scorer: 'N.Jackson', isOwnGoal: false },
     { side: 'home', scorer: 'Gruev', isOwnGoal: true },
   ]);
+  expect(assists).toEqual([{ side: 'home', player: 'Manzambi' }]);
 });
 
 it('copes with a match that has no date, and a scorer it has not heard of', async () => {

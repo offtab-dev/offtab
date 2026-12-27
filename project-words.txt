@@ -2,6 +2,7 @@ allister
 angulo
 appimage
 beto
+branthwaite
 cmdk
 commitlint
 corkboard
@@ -17,12 +18,15 @@ getpid
 gruev
 hmac
 importmap
+iroegbunam
 kickoff
 lefthook
+manzambi
 matchday
 menuitemcheckbox
 menuitemradio
 meteo
+nien
 nosniff
 nott'm
 nvmrc
@@ -46,6 +50,7 @@ taskkill
 timezone
 tmpfs
 tunables
+tutierov
 udcff
 unmaximize
 userns

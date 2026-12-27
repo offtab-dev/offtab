@@ -33,9 +33,9 @@ const statusAt = (elapsed) => {
 const fixtureAt = (now, kickOff) => {
   const elapsed = ((now - kickOff) * SPEED) / MINUTE_MS;
   const status = statusAt(elapsed);
-  const goals = MATCH.goals
-    .filter((goal) => elapsedAtGoal(goal) <= elapsed)
-    .map(({ side, scorer }) => ({ side, scorer, isOwnGoal: false }));
+  const scored = MATCH.goals.filter((goal) => elapsedAtGoal(goal) <= elapsed);
+  const goals = scored.map(({ side, scorer }) => ({ side, scorer, isOwnGoal: false }));
+  const assists = scored.map(({ side, assist }) => ({ side, player: assist }));
   const hasStarted = status !== 'scheduled';
   const scoreOf = (side) => (hasStarted ? goals.filter((goal) => goal.side === side).length : null);
   return {
@@ -48,6 +48,7 @@ const fixtureAt = (now, kickOff) => {
     home: { ...MATCH.home, score: scoreOf('home') },
     away: { ...MATCH.away, score: scoreOf('away') },
     goals,
+    assists,
   };
 };
 

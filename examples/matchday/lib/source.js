@@ -15,6 +15,10 @@ import { createFplSource } from './fpl-source.js';
  * @property {string | null} scorer `null` when the source doesn't know yet.
  * @property {boolean} isOwnGoal
  *
+ * @typedef {object} Assist
+ * @property {'home' | 'away'} side
+ * @property {string | null} player `null` when the source doesn't know yet.
+ *
  * @typedef {object} Fixture
  * @property {number} id
  * @property {number | null} gameweek `null` when it has no date yet.
@@ -24,6 +28,7 @@ import { createFplSource } from './fpl-source.js';
  * @property {Team & { score: number | null }} home
  * @property {Team & { score: number | null }} away
  * @property {Goal[]} goals Can be behind the score, and in any order.
+ * @property {Assist[]} assists In any order. The source doesn't say which goal each was for.
  *
  * @typedef {object} Source
  * @property {() => Promise<Team[]>} getTeams
