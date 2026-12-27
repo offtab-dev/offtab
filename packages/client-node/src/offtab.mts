@@ -95,9 +95,12 @@ export const ackNotifications = async (ids?: readonly string[]): Promise<void> =
   await callOfftab('app.ackNotifications', { ids });
 };
 
-/** Shows a number beside the app in the sidebar, until the app changes it. 0 removes it. */
-export const setBadge = async (count: number): Promise<void> => {
-  await callOfftab('app.setBadge', { count });
+/**
+ * Shows a number, or a short word such as "Live", beside the app in the sidebar, until the app
+ * changes it. 0 or empty text removes it.
+ */
+export const setBadge = async (badge: number | string): Promise<void> => {
+  await callOfftab('app.setBadge', { badge });
 };
 
 /** The app's settings, with the defaults from `setup.configSchema` in `app.json`. */

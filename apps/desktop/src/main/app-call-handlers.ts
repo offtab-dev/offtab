@@ -66,8 +66,8 @@ export const handleAppCalls = (
     const chosen = unread.map(({ id }) => id).filter((id) => ids?.includes(id) ?? true);
     if (chosen.length > 0) notifications.markRead(chosen);
   });
-  dispatcher.handle('app.setBadge', ({ count }, caller) => {
-    badges.set(appNameOf(caller), count);
+  dispatcher.handle('app.setBadge', ({ badge }, caller) => {
+    badges.set(appNameOf(caller), badge);
   });
   handleAppStorage(dispatcher, storage);
   handleAppSecrets(dispatcher, secrets);

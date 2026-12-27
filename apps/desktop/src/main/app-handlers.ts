@@ -50,8 +50,8 @@ export const handleApps = (
     badges.clear(name);
   });
   dispatcher.handle('badges.list', () => ({ badges: Object.fromEntries(badges.getAll()) }));
-  dispatcher.handle('badges.set', ({ name, count }) => {
-    badges.set(name, count);
+  dispatcher.handle('badges.set', ({ name, badge }) => {
+    badges.set(name, badge);
   });
   dispatcher.handle('apps.setDevMode', ({ name, isOn }) => {
     const app = installedApps.getAll().get(name);

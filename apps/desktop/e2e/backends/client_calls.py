@@ -37,7 +37,7 @@ offtab.ack_notifications([sent[1]["id"], "unknown"])
 flags.append(read_flags())
 offtab.ack_notifications()
 flags.append(read_flags())
-offtab.set_badge(3)
+offtab.set_badge("Live")
 
 configs = [offtab.get_app_config()]
 offtab.set_app_config({"minutes": 5})

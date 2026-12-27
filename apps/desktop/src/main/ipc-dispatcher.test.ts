@@ -72,7 +72,7 @@ describe('IpcDispatcher', () => {
     const handler = vi.fn();
     dispatcher.handle('badges.set', handler);
 
-    const request = { name: 'hello', count: 1 };
+    const request = { name: 'hello', badge: 1 };
     expect(await dispatcher.dispatch(CALLER, 'badges.set', request)).toEqual({
       ok: false,
       error: { code: 'PERMISSION_DENIED', message: 'Ask first.' },

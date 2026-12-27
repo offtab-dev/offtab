@@ -20,8 +20,11 @@ export interface AppContext extends AppNotifications, AppStorage, AppSecrets, Ap
   readonly onThemeChange: (listener: (theme: Theme) => void) => () => void;
   /** Opens another of the app's pages, such as `/settings`. */
   readonly navigate: (route: string) => void;
-  /** Shows a number beside the app in the sidebar, until the app changes it. 0 removes it. */
-  readonly setNavBadge: (count: number) => void;
+  /**
+   * Shows a number, or a short word such as "Live", beside the app in the sidebar, until the app
+   * changes it. 0 or empty text removes it.
+   */
+  readonly setNavBadge: (badge: number | string) => void;
   /** Where to put menus and dialogs, so an isolated app's styles reach them. */
   readonly portalContainer: HTMLElement;
 }

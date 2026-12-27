@@ -27,15 +27,15 @@ const PageLinks = ({ app }: { readonly app: SidebarApp }) => {
 };
 
 /** The badge an app sets for itself, or else how many of its notifications are unread. */
-const useBadgeCount = (name: string): number => {
-  const ownCount = useNavBadgeStore((state) => state.badges.get(name));
+const useBadge = (name: string): number | string => {
+  const ownBadge = useNavBadgeStore((state) => state.badges.get(name));
   const unreadCount = useNotificationsStore((state) => unreadIds(state.notifications, name).length);
-  return ownCount ?? unreadCount;
+  return ownBadge ?? unreadCount;
 };
 
-/** An app's link, with its unread count and how its backend is doing. */
+/** An app's link, with its badge and how its backend is doing. */
 export const AppRow = ({ app, isCollapsed }: AppRowProps) => {
-  const count = useBadgeCount(app.name);
+  const badge = useBadge(app.name);
   const { displayName, icon } = app.summary;
 
   return (
@@ -47,7 +47,7 @@ export const AppRow = ({ app, isCollapsed }: AppRowProps) => {
         isCollapsed={isCollapsed}
         badge={
           <>
-            {count > 0 && <NavBadge count={count} isCollapsed={isCollapsed} />}
+            {badge !== 0 && <NavBadge badge={badge} isCollapsed={isCollapsed} />}
             <BackendDot
               appName={app.name}
               className={isCollapsed ? 'absolute right-1 bottom-1' : ''}

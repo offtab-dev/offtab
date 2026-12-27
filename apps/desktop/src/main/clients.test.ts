@@ -120,7 +120,7 @@ it.each([
     ],
     dataDir: join(folder, 'hello'),
   });
-  expect([...badges.getAll()]).toEqual([['hello', 3]]);
+  expect([...badges.getAll()]).toEqual([['hello', 'Live']]);
   const unread = notifications.getAll().filter(({ isRead }) => !isRead);
   expect(unread.map(({ app }) => app)).toEqual(['other']);
 });

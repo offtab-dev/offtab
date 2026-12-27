@@ -44,7 +44,7 @@ await ackNotifications([sent[1]?.id ?? '', 'unknown']);
 read.push(await readFlags());
 await ackNotifications();
 read.push(await readFlags());
-await setBadge(3);
+await setBadge('Live');
 
 const configs = [await getAppConfig()];
 await setAppConfig({ minutes: 5 });

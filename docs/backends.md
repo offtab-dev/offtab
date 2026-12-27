@@ -163,22 +163,22 @@ offtab.notify("Goal", "Everton 1-0", route="/scores")
 offtab.set_badge(3)
 ```
 
-| In Node                                | In Python                                    | What it does                                                           |
-| -------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------- |
-| `notify({ title, body, link, route })` | `notify(title, body, link=None, route=None)` | Sends a notification                                                   |
-| `listNotifications()`                  | `list_notifications()`                       | Gets your app's notifications, oldest first                            |
-| `ackNotifications(ids)`                | `ack_notifications(ids)`                     | Marks these notifications read, or all of your app's without `ids`     |
-| `setBadge(count)`                      | `set_badge(count)`                           | Shows a number beside your app in the sidebar; 0 clears it             |
-| `getAppConfig()`                       | `get_app_config()`                           | Gets your app's settings                                               |
-| `setAppConfig(config)`                 | `set_app_config(config)`                     | Replaces all of your app's settings                                    |
-| `getData(key)`                         | `get_data(key)`                              | Gets what you saved with this key; `null` or `None` if there's nothing |
-| `setData(key, value)`                  | `set_data(key, value)`                       | Saves a JSON value                                                     |
-| `deleteData(key)`                      | `delete_data(key)`                           | Deletes it                                                             |
-| `getSecret(key)`                       | `get_secret(key)`                            | Gets a secret; `null` or `None` if there's nothing                     |
-| `setSecret(key, value)`                | `set_secret(key, value)`                     | Saves some text encrypted                                              |
-| `deleteSecret(key)`                    | `delete_secret(key)`                         | Deletes it                                                             |
-| `getDataDir()`                         | `get_data_dir()`                             | The folder for your app's data                                         |
-| `getOfftabInfo()`                      | `get_offtab_info()`                          | Offtab's `version`, and the `platform` it runs on                      |
+| In Node                                | In Python                                    | What it does                                                                                                 |
+| -------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `notify({ title, body, link, route })` | `notify(title, body, link=None, route=None)` | Sends a notification                                                                                         |
+| `listNotifications()`                  | `list_notifications()`                       | Gets your app's notifications, oldest first                                                                  |
+| `ackNotifications(ids)`                | `ack_notifications(ids)`                     | Marks these notifications read, or all of your app's without `ids`                                           |
+| `setBadge(badge)`                      | `set_badge(badge)`                           | Shows a number or a [short word](app-sdk.md#hooks-and-functions) beside your app in the sidebar; 0 clears it |
+| `getAppConfig()`                       | `get_app_config()`                           | Gets your app's settings                                                                                     |
+| `setAppConfig(config)`                 | `set_app_config(config)`                     | Replaces all of your app's settings                                                                          |
+| `getData(key)`                         | `get_data(key)`                              | Gets what you saved with this key; `null` or `None` if there's nothing                                       |
+| `setData(key, value)`                  | `set_data(key, value)`                       | Saves a JSON value                                                                                           |
+| `deleteData(key)`                      | `delete_data(key)`                           | Deletes it                                                                                                   |
+| `getSecret(key)`                       | `get_secret(key)`                            | Gets a secret; `null` or `None` if there's nothing                                                           |
+| `setSecret(key, value)`                | `set_secret(key, value)`                     | Saves some text encrypted                                                                                    |
+| `deleteSecret(key)`                    | `delete_secret(key)`                         | Deletes it                                                                                                   |
+| `getDataDir()`                         | `get_data_dir()`                             | The folder for your app's data                                                                               |
+| `getOfftabInfo()`                      | `get_offtab_info()`                          | Offtab's `version`, and the `platform` it runs on                                                            |
 
 - [Notifications](app-sdk.md#notifications) follow the same rules as your page's. In Python, each one
   in the list has `created_at` and `is_read`, and `link` and `route` are `None` when they aren't set.
@@ -220,7 +220,7 @@ Connect to `OFFTAB_SOCKET`. It's a Unix socket on Linux and macOS, and a named p
 one line of JSON, in UTF-8, that ends with a line break:
 
 ```json
-{ "version": 1, "id": 1, "token": "...", "method": "app.setBadge", "params": { "count": 3 } }
+{ "version": 1, "id": 1, "token": "...", "method": "app.setBadge", "params": { "badge": 3 } }
 ```
 
 `token` is `OFFTAB_TOKEN`. `id` is any number. Offtab answers with one line that has the same `id`,
@@ -238,7 +238,7 @@ You can send several calls on one connection. The answers may come in a differen
 | `app.notify`            | `title`, `body`, `link` or `route` | `null`                                                                       |
 | `app.listNotifications` | Leave it out                       | A list with `id`, `title`, `body`, `link`, `route`, `createdAt` and `isRead` |
 | `app.ackNotifications`  | `ids`, or `{}` for all             | `null`                                                                       |
-| `app.setBadge`          | `count`                            | `null`                                                                       |
+| `app.setBadge`          | `badge`                            | `null`                                                                       |
 | `app.getConfig`         | Leave it out                       | The settings                                                                 |
 | `app.setConfig`         | `config`                           | `null`                                                                       |
 | `app.getData`           | `key`                              | The value, or `null`                                                         |

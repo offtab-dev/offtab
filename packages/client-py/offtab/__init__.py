@@ -118,9 +118,12 @@ def ack_notifications(ids: Sequence[str] | None = None) -> None:
     call_offtab("app.ackNotifications", {} if ids is None else {"ids": list(ids)})
 
 
-def set_badge(count: int) -> None:
-    """Shows a number beside the app in the sidebar, until the app changes it. 0 removes it."""
-    call_offtab("app.setBadge", {"count": count})
+def set_badge(badge: int | str) -> None:
+    """Shows a number, or a short word such as "Live", beside the app in the sidebar.
+
+    It stays until the app changes it. 0 or empty text removes it.
+    """
+    call_offtab("app.setBadge", {"badge": badge})
 
 
 def get_app_config() -> dict[str, Any]:

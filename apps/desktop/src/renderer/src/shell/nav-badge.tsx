@@ -1,13 +1,18 @@
 const MAX_COUNT = 99;
 
 interface NavBadgeProps {
-  readonly count: number;
+  readonly badge: number | string;
   readonly isCollapsed: boolean;
 }
 
-/** An app's count. The collapsed sidebar only has room for a dot. */
-export const NavBadge = ({ count, isCollapsed }: NavBadgeProps) => {
-  const text = count > MAX_COUNT ? `${String(MAX_COUNT)}+` : String(count);
+const textOf = (badge: number | string): string => {
+  if (typeof badge === 'string') return badge;
+  return badge > MAX_COUNT ? `${String(MAX_COUNT)}+` : String(badge);
+};
+
+/** A count or a word beside an app. The collapsed sidebar only has room for a dot. */
+export const NavBadge = ({ badge, isCollapsed }: NavBadgeProps) => {
+  const text = textOf(badge);
   if (isCollapsed) {
     return (
       <span className="absolute top-1 right-1 size-2 rounded-full bg-accent">

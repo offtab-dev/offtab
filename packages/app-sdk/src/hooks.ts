@@ -18,12 +18,15 @@ export const useTheme = (): Theme => {
 /** A function that opens another of the app's pages, such as `/settings`. */
 export const useNavigate = (): AppContext['navigate'] => useAppContext().navigate;
 
-/** Shows a number beside the app in the sidebar. It stays after the page closes. 0 removes it. */
-export const useNavBadge = (count: number): void => {
+/**
+ * Shows a number, or a short word such as "Live", beside the app in the sidebar. It stays after the
+ * page closes. 0 or empty text removes it.
+ */
+export const useNavBadge = (badge: number | string): void => {
   const { setNavBadge } = useAppContext();
   useEffect(() => {
-    setNavBadge(count);
-  }, [setNavBadge, count]);
+    setNavBadge(badge);
+  }, [setNavBadge, badge]);
 };
 
 /** `notify` and the other notification calls. They stay the same between renders. */

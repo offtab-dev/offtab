@@ -10,6 +10,8 @@ import { SANDBOX_LEVELS } from './sandbox-level';
 import { THEME_CHOICES } from './theme';
 import { webAnswerSchema, webRequestSchema } from './web-request';
 
+/** A number, or a word or two such as "Live". */
+const badgeSchema = z.union([z.number(), z.string()]);
 const nameSchema = z.object({ name: z.string() });
 const nameAndKeySchema = nameSchema.extend({ key: z.string() });
 const configSchema = z.record(z.string(), z.json());
@@ -35,7 +37,7 @@ export const ipcContract = {
     request: z.object({ ids: z.array(z.string()).optional() }),
     response: z.undefined(),
   },
-  'app.setBadge': { request: z.object({ count: z.number() }), response: z.undefined() },
+  'app.setBadge': { request: z.object({ badge: badgeSchema }), response: z.undefined() },
   'app.getConfig': { request: z.undefined(), response: savedConfigSchema },
   'app.setConfig': { request: z.object({ config: configSchema }), response: z.undefined() },
   /** `null` when nothing is saved with this key. */
@@ -167,14 +169,14 @@ export const ipcContract = {
   'notifications.getLimits': { request: z.undefined(), response: notificationLimitsSchema },
   /** Removes older notifications straight away. */
   'notifications.setLimits': { request: notificationLimitsSchema, response: z.undefined() },
-  /** The number each app shows in the sidebar, by app name. Apps without one aren't in it. */
+  /** What each app shows beside its name in the sidebar, by app name. Apps without one aren't in it. */
   'badges.list': {
     request: z.undefined(),
-    response: z.object({ badges: z.record(z.string(), z.number()) }),
+    response: z.object({ badges: z.record(z.string(), badgeSchema) }),
   },
-  /** 0 removes it. */
+  /** 0 or empty text removes it. */
   'badges.set': {
-    request: z.object({ name: z.string(), count: z.number() }),
+    request: z.object({ name: z.string(), badge: badgeSchema }),
     response: z.undefined(),
   },
   /** The same as `app.getConfig` and the rest, for apps' pages. */

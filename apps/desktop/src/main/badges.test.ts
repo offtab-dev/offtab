@@ -10,11 +10,15 @@ it.each([
   [0.5, undefined],
   [0, undefined],
   [-1, undefined],
-])('turns the count %d into the badge %s', (count, badge) => {
+  ['Live', 'Live'],
+  [' 18m ', '18m'],
+  ['1234 to go', '1234 to'],
+  [' ', undefined],
+])('turns %j into the badge %j', (badge, shown) => {
   const badges = createBadges({ list: listOf(true) });
   badges.set('hello', 1);
-  badges.set('hello', count);
-  expect(badges.getAll().get('hello')).toBe(badge);
+  badges.set('hello', badge);
+  expect(badges.getAll().get('hello')).toBe(shown);
 });
 
 it("refuses an app that's off", () => {

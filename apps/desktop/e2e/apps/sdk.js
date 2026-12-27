@@ -19,7 +19,7 @@ export const mountPlain = (element, context) => {
     element.textContent = describe(context.app, context.getTheme());
   };
   show();
-  context.setNavBadge(3);
+  context.setNavBadge('Live');
   return context.onThemeChange(show);
 };
 

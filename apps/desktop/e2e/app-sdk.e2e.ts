@@ -42,7 +42,7 @@ test('hooks and plain functions give an app its details, theme, pages and badge'
   await main.getByRole('button').click();
   await expect(window).toHaveURL(/#\/apps\/hello\/plain$/);
   await expect(main).toHaveText('Hello 1.0.0 is light');
-  await expect(row).toHaveText('Hello3');
+  await expect(row).toHaveText('HelloLive');
   await window.emulateMedia({ colorScheme: 'dark' });
   await expect(main).toHaveText('Hello 1.0.0 is dark');
 

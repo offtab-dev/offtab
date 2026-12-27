@@ -20,7 +20,7 @@ npm install --save-dev ../offtab/packages/app-sdk
 | `useTheme()`           | `context.getTheme()`              | `"dark"` or `"light"`                                                                      |
 |                        | `context.onThemeChange(listener)` | Calls `listener(theme)`; returns a function that stops it                                  |
 | `useNavigate()`        | `context.navigate(route)`         | Opens another of your pages, such as `/settings`                                           |
-| `useNavBadge(count)`   | `context.setNavBadge(count)`      | Shows a number beside your app in the sidebar; 0 clears it                                 |
+| `useNavBadge(badge)`   | `context.setNavBadge(badge)`      | Shows a number or short word beside your app in the sidebar; 0 clears it                   |
 | `useNotifications()`   | `context`                         | [Sends and reads notifications](#notifications)                                            |
 | `useStorage()`         | `context`                         | [Saves settings and data](#settings-and-data)                                              |
 | `useSecrets()`         | `context`                         | [Saves passwords and tokens](#secrets)                                                     |
@@ -28,7 +28,8 @@ npm install --save-dev ../offtab/packages/app-sdk
 | `usePortalContainer()` | `context.portalContainer`         | Where to put menus and dialogs in an [isolated app](styling.md#give-your-app-its-own-look) |
 | `loadFonts(fonts)`     | `loadFonts(fonts)`                | Loads [fonts](styling.md#fonts) from your app's files                                      |
 
-Your [backend](backends.md#call-offtab) can set the same badge. A badge stays after your page closes.
+A badge can be a whole number, or up to 8 characters, such as "Live". Offtab cuts longer text. Your
+[backend](backends.md#call-offtab) can set the same badge. A badge stays after your page closes.
 It goes when your app is turned off or Offtab restarts. Without a badge, your app shows how many of
 its notifications are unread.
 
@@ -400,7 +401,7 @@ Notifications, storage, secrets and the internet each need a
 
 ## SDK level
 
-`SDK_LEVEL` is a number that goes up when Offtab adds something. It's 8 now. Check it before you use
+`SDK_LEVEL` is a number that goes up when Offtab adds something. It's 9 now. Check it before you use
 something newer.
 
 | Level | What it added                                               |
@@ -413,3 +414,4 @@ something newer.
 | 6     | `useSecrets()` and the secret functions                     |
 | 7     | The settings components                                     |
 | 8     | `useNetwork()` and `fetch`                                  |
+| 9     | Text in badges                                              |

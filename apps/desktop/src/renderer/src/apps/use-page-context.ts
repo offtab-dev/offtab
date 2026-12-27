@@ -25,8 +25,8 @@ export const usePageContext = (app: AppSummary, portalContainer: HTMLElement): A
           if (theme !== previous.theme) listener(theme);
         }),
       navigate: (route) => void navigate(appPagePath(name, route)),
-      setNavBadge: (count) => {
-        void useNavBadgeStore.getState().setBadge(name, count);
+      setNavBadge: (badge) => {
+        void useNavBadgeStore.getState().setBadge(name, badge);
       },
       portalContainer,
       ...createAppNotifications(name),

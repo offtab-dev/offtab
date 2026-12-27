@@ -22,7 +22,7 @@ export const NotificationsButton = ({ isCollapsed }: { readonly isCollapsed: boo
           icon={<Bell size={ICON_SIZE} aria-hidden="true" />}
           isCollapsed={isCollapsed}
           isActive={isOpen}
-          badge={unreadCount > 0 && <NavBadge count={unreadCount} isCollapsed={isCollapsed} />}
+          badge={unreadCount > 0 && <NavBadge badge={unreadCount} isCollapsed={isCollapsed} />}
         />
       </DialogPrimitive.Trigger>
       <DialogPrimitive.Portal>
