@@ -2,10 +2,11 @@
   "name": "matchday",
   "version": "1.0.0",
   "displayName": "Matchday",
-  "description": "Premier League scores and fixtures.",
+  "description": "Premier League scores, fixtures and match alerts.",
   "license": "MIT",
   "permissions": {
     "backend": true,
+    "notifications": true,
     "storage": true,
     "network": ["fantasy.premierleague.com"]
   },
@@ -16,7 +17,13 @@
     "configSchema": {
       "type": "object",
       "properties": {
-        "source": { "enum": ["fpl", "demo"], "default": "fpl" }
+        "source": { "enum": ["fpl", "demo"], "default": "fpl" },
+        "team": { "type": "integer", "default": 11 },
+        "startingSoon": { "type": "boolean", "default": true },
+        "minutesBefore": { "type": "integer", "minimum": 5, "maximum": 60, "default": 30 },
+        "kickOff": { "type": "boolean", "default": true },
+        "goals": { "type": "boolean", "default": true },
+        "fullTime": { "type": "boolean", "default": true }
       }
     }
   }

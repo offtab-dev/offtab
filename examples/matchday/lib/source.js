@@ -30,6 +30,7 @@ import { createFplSource } from './fpl-source.js';
  * @property {(options?: { gameweek?: number }) => Promise<Fixture[]>} getFixtures By kick-off. The
  *   whole season without a gameweek.
  * @property {() => Promise<number>} getCurrentGameweek
+ * @property {number} speed How fast its matches are played. 1 is real time.
  */
 
 const SOURCES = { fpl: createFplSource, demo: createDemoSource };

@@ -59,6 +59,7 @@ const fixtureAt = (now, kickOff) => {
 export const createDemoSource = ({ now = Date.now } = {}) => {
   const kickOff = now() + KICK_OFF_DELAY_MS;
   return {
+    speed: SPEED,
     getTeams: async () => [MATCH.home, MATCH.away],
     getFixtures: async ({ gameweek = MATCH.gameweek } = {}) =>
       gameweek === MATCH.gameweek ? [fixtureAt(now(), kickOff)] : [],

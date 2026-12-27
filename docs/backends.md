@@ -294,6 +294,8 @@ threading.Thread(target=check_forever, daemon=True).start()
 
 - Each check starts after the last one ends, so they never overlap.
 - Catch errors, as above. Otherwise one failed check can stop your backend.
+- A timer can stop while the computer sleeps, so a long one may end late. To avoid that, look at the
+  clock every minute, as [Matchday](../examples/matchday/lib/check-forever.js) does.
 - Nothing runs while Offtab is closed or the computer sleeps. Save what you last saw
   with `setData`, and work out what has changed since.
 

@@ -122,10 +122,8 @@ for (const [name, displayName] of [
   });
 }
 
-test("matchday's backend gives pages the demo match, and only answers Offtab", async ({
-  home,
-  window,
-}) => {
+test("matchday's backend sends alerts, and only answers Offtab", async ({ app, home, window }) => {
+  await recordPopups(app);
   const dataFolder = join(home.dir, '.offtab', 'data', 'matchday');
   await mkdir(dataFolder, { recursive: true });
   // The other source needs the internet.
@@ -138,6 +136,9 @@ test("matchday's backend gives pages the demo match, and only answers Offtab", a
   await window.getByRole('button', { name: 'Turn on' }).click();
   const running = window.getByRole('listitem').getByTitle('Backend running');
   await expect(running).toBeVisible({ timeout: 15_000 });
+
+  // The demo kicks off a minute after it starts.
+  await expect.poll(() => popupTitles(app)).toEqual(['Matchday: Starting soon']);
 
   const ask = (path: string) =>
     window.evaluate(async (url) => {

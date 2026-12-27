@@ -62,6 +62,8 @@ export const createFplSource = ({ now = Date.now } = {}) => {
   };
 
   return {
+    speed: 1,
+
     getTeams: async () => [...(await getSeason()).teams.values()],
 
     getFixtures: async ({ gameweek } = {}) => {
