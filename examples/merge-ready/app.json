@@ -1,0 +1,26 @@
+{
+  "name": "merge-ready",
+  "version": "1.0.0",
+  "displayName": "Merge Ready",
+  "description": "Says when your pull requests can be merged.",
+  "license": "MIT",
+  "permissions": {
+    "backend": true,
+    "notifications": true,
+    "secrets": true,
+    "storage": true,
+    "network": ["api.github.com"]
+  },
+  "backend": {
+    "entryPoint": "server.js"
+  },
+  "setup": {
+    "configSchema": {
+      "type": "object",
+      "properties": {
+        "minutesBetweenChecks": { "enum": [3, 5, 10, 15], "default": 3 },
+        "hasAlerts": { "type": "boolean", "default": true }
+      }
+    }
+  }
+}

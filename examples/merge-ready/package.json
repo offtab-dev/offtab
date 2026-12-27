@@ -9,6 +9,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
+    "offtab": "workspace:*",
     "vitest": "5.1.2"
   }
 }
