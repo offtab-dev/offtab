@@ -7,10 +7,12 @@ import { startAppCallServer } from './app-call-server';
 import type { AppCallServer } from './app-call-server';
 import { createAppLogs } from './app-log';
 import { writeClientFiles } from './client-files';
+import type { ClientFiles } from './client-files';
 import { CommandRunner } from './command-runner';
 import { HookRunner } from './hook-runner';
 import type { HookRun } from './hook-runner';
 import { IpcDispatcher } from './ipc-dispatcher';
+import { findPython } from './machine-python';
 import { writeNodeShim } from './node-shim';
 
 const isWindows = process.platform === 'win32';
@@ -26,12 +28,15 @@ let folder: string;
 let commands: CommandRunner;
 let runner: HookRunner;
 let callServer: AppCallServer;
+let clients: ClientFiles;
 
 beforeEach(async () => {
   folder = await mkdtemp(join(tmpdir(), "offtab-hook's-"));
   commands = new CommandRunner(createAppLogs(join(folder, 'logs')));
   callServer = await startAppCallServer(logger, folder);
-  runner = new HookRunner(commands, join(folder, 'bin'), callServer);
+  // The space becomes `%20` in the URL that the `node` shim passes on.
+  clients = await writeClientFiles(join(folder, 'my lib'));
+  runner = new HookRunner({ commands, binDir: join(folder, 'bin'), clients, callServer });
 });
 
 afterEach(async () => {
@@ -124,19 +129,22 @@ it("puts Offtab's node first on the PATH", async () => {
   expect(await readLog()).toContain('from offtab hello');
 });
 
-it('lets a hook call Offtab as its app, until it ends', async () => {
+const pythonCommand = async (): Promise<string> =>
+  `${isWindows ? '& ' : ''}"${(await findPython()).path}"`;
+
+it.each([
+  ['ask-offtab.ts', () => 'node'],
+  ['ask_offtab.py', pythonCommand],
+])('lets a hook call Offtab as its app with %s, until it ends', async (file, findProgram) => {
   const dispatcher = new IpcDispatcher();
   const getInfo = vi.fn(() => ({ name: 'Offtab', version: '1.0.0', platform: 'linux' }));
   dispatcher.handle('app.getInfo', getInfo);
   callServer.serve(dispatcher);
   const admit = vi.spyOn(callServer, 'admit');
-  // The space becomes `%20` in the URL that the shim passes on.
-  const clients = await writeClientFiles(join(folder, 'my lib'));
   await writeNodeShim(clients, process.execPath, join(folder, 'bin'));
-  const script = join(import.meta.dirname, '../../e2e/backends/ask-offtab.ts');
-  await copyFile(script, join(folder, 'ask-offtab.ts'));
+  await copyFile(join(import.meta.dirname, '../../e2e/backends', file), join(folder, file));
 
-  expect(await run('node ask-offtab.ts')).toEqual({ outcome: 'ok' });
+  expect(await run(`${await findProgram()} ${file}`)).toEqual({ outcome: 'ok' });
   expect(await readLog()).toContain('called Offtab');
   expect(getInfo).toHaveBeenCalledWith(undefined, { kind: 'app', name: 'hello' });
 

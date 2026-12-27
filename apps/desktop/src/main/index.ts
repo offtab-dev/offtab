@@ -114,7 +114,7 @@ const startApps = async (
     backends: appBackends,
     catalogue,
     installedApps,
-    hooks: new HookRunner(commands, binDir, callServer),
+    hooks: new HookRunner({ commands, binDir, clients, callServer }),
     deleteData: deleteAppData,
     logger: appsLogger,
   });

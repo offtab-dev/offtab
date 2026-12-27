@@ -1,13 +1,15 @@
-"""What Offtab gives to Python backends. Needs Python 3.10 or newer, and nothing else."""
+"""What Offtab gives to apps' Python programs. Needs Python 3.10 or newer, and nothing else."""
 
 import hashlib
 import hmac
 import os
 import re
 import time
-from typing import Any, Protocol
+from typing import Any, Protocol, TypedDict, cast
 
-__all__ = ["is_from_offtab"]
+from ._call import OfftabError, call_offtab
+
+__all__ = ["OfftabError", "OfftabInfo", "get_offtab_info", "is_from_offtab"]
 
 _MAX_AGE_SECONDS = 60
 # {timestamp}:{signature}
@@ -37,3 +39,15 @@ def is_from_offtab(method: str, path: str, headers: _Headers, body: bytes = b"")
     data = message.encode("utf-8", "surrogatepass")
     expected = hmac.new(secret.encode(), data, hashlib.sha256).hexdigest()
     return hmac.compare_digest(expected, signature)
+
+
+class OfftabInfo(TypedDict):
+    name: str
+    version: str
+    platform: str
+    """Node's name for the system: `linux`, `darwin` or `win32`."""
+
+
+def get_offtab_info() -> OfftabInfo:
+    """Which Offtab this is. Like every call, it raises an `OfftabError` if it fails."""
+    return cast(OfftabInfo, call_offtab("app.getInfo"))

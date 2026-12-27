@@ -6,6 +6,7 @@
   "homepage": "https://offtab.org",
   "license": "MIT",
   "exports": {
-    "./offtab.py": "./offtab/__init__.py"
+    "./offtab.py": "./offtab/__init__.py",
+    "./call.py": "./offtab/_call.py"
   }
 }

@@ -142,7 +142,7 @@ Both hashes are lowercase hex.
 
 ## Call Offtab
 
-In Node, `offtab` can call Offtab too. So far, it can tell you which version is running:
+`offtab` can call Offtab too. So far, it can tell you which version is running. In Node:
 
 ```js
 import { getOfftabInfo } from 'offtab';
@@ -150,8 +150,16 @@ import { getOfftabInfo } from 'offtab';
 const { version, platform } = await getOfftabInfo();
 ```
 
-This works in your backend, and in `setup` commands that run `node`. A call that fails throws an
-`OfftabError`. Its `code` says why:
+In Python:
+
+```python
+import offtab
+
+version = offtab.get_offtab_info()["version"]
+```
+
+This works in your backend, and in `setup` commands that run Node or Python. A call that fails gives
+an `OfftabError`. Its `code` says why:
 
 | Code                 | What it means                         |
 | -------------------- | ------------------------------------- |
@@ -159,28 +167,35 @@ This works in your backend, and in `setup` commands that run `node`. A call that
 | `OFFTAB_UNREACHABLE` | Offtab didn't answer                  |
 | `WRONG_TOKEN`        | The `setup` command has already ended |
 
-## Try a Node backend in a terminal
+## Try your backend in a terminal
 
 Offtab provides `offtab` when it runs your app. To start your backend yourself, such as in a test,
-install it as a package. This also gives your editor the types. It isn't on npm yet, so install it
-from a copy of Offtab's source, after `pnpm install` there:
+your terminal needs to find it too. So does your editor, to show its types.
+
+In Node, install it as a package. It isn't on npm yet, so install it from a copy of Offtab's source,
+after `pnpm install` there:
 
 ```sh
 npm install --save-dev ../offtab/packages/client-node
 ```
 
+In Python, there's nothing to install. Offtab keeps the module in `~/.offtab/lib/python`. Add that
+folder to your editor's Python paths. In VS Code, that's `python.analysis.extraPaths`, with the
+folder's full path.
+
 Then start your backend with the variables it uses. On Linux and macOS:
 
 ```sh
 PORT=4000 OFFTAB_DATA_DIR=/tmp node server.js
+PORT=4000 OFFTAB_DATA_DIR=/tmp PYTHONPATH=~/.offtab/lib/python python3 server.py
 ```
 
 Offtab isn't choosing a port here, so pick any free one.
 
 Two things are different there:
 
-- Calls to Offtab throw `NOT_IN_OFFTAB`.
-- `isFromOfftab` is always false, because nothing signs the requests.
+- Calls to Offtab fail with `NOT_IN_OFFTAB`.
+- `isFromOfftab` and `is_from_offtab` are always false, because nothing signs the requests.
 
 To answer unsigned requests while you test, skip the check when there's no secret. Offtab always
 sets one:
