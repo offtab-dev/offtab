@@ -57,7 +57,7 @@ afterEach(() => {
 
 it('says everything once, in order, in a replay of the demo', async () => {
   config.source = 'demo';
-  void checkForever(start());
+  checkForever(start());
   await vi.advanceTimersByTimeAsync(12 * MINUTE_MS);
   expect(sent).toEqual([
     'Starting soon: Everton v Liverpool kicks off in 1 minute.',
@@ -129,7 +129,7 @@ it('leaves matches that ended long ago alone', async () => {
 it('logs a check that fails, and tries again', async () => {
   const log = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
   const check = vi.fn().mockRejectedValueOnce(new Error('No answer.')).mockResolvedValue(HOUR_MS);
-  void checkForever(check);
+  checkForever(check);
   await vi.advanceTimersByTimeAsync(2 * MINUTE_MS);
   expect(log).toHaveBeenCalledWith("Couldn't check for alerts: No answer.\n");
   expect(check).toHaveBeenCalledTimes(2);
@@ -139,9 +139,32 @@ it('logs a check that fails, and tries again', async () => {
   expect(check).toHaveBeenCalledTimes(3);
 });
 
+it('checks straight away when asked, and once more if it was already checking', async () => {
+  const check = vi.fn().mockResolvedValue(HOUR_MS);
+  const checkNow = checkForever(check);
+  await vi.advanceTimersByTimeAsync(5 * MINUTE_MS);
+  expect(check).toHaveBeenCalledTimes(1);
+  checkNow();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(check).toHaveBeenCalledTimes(2);
+
+  let finish;
+  check.mockImplementationOnce(() => new Promise((resolve) => (finish = resolve)));
+  checkNow();
+  await vi.advanceTimersByTimeAsync(0);
+  checkNow();
+  await vi.advanceTimersByTimeAsync(MINUTE_MS);
+  expect(check).toHaveBeenCalledTimes(3);
+  finish(HOUR_MS);
+  await vi.advanceTimersByTimeAsync(0);
+  expect(check).toHaveBeenCalledTimes(4);
+  await vi.advanceTimersByTimeAsync(HOUR_MS - 1);
+  expect(check).toHaveBeenCalledTimes(4);
+});
+
 it('checks soon after the computer wakes up', async () => {
   const check = vi.fn().mockResolvedValue(HOUR_MS);
-  void checkForever(check);
+  checkForever(check);
   await vi.advanceTimersByTimeAsync(5 * MINUTE_MS);
   vi.setSystemTime(Date.now() + 8 * HOUR_MS);
   await vi.advanceTimersByTimeAsync(MINUTE_MS);

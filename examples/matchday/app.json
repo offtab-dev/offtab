@@ -11,7 +11,15 @@
     "network": ["fantasy.premierleague.com"]
   },
   "ui": {
-    "pages": [{ "route": "/", "label": "Matches", "icon": "Goal", "entryPoint": "ui/index.js" }]
+    "pages": [
+      { "route": "/", "label": "Matches", "icon": "Goal", "entryPoint": "ui/index.js" },
+      {
+        "route": "/settings",
+        "label": "Settings",
+        "entryPoint": "ui/settings.js",
+        "settings": true
+      }
+    ]
   },
   "backend": {
     "entryPoint": "server.js"

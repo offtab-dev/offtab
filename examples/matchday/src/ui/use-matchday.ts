@@ -2,18 +2,10 @@ import { useStorage } from '@offtab/app-sdk';
 import { useCallback, useEffect, useState } from 'react';
 import { ApiError, getFixtures, getStatus } from './matchday-api.ts';
 import type { Fixture, Status } from './matchday-api.ts';
+import type { Settings } from './use-settings.ts';
 
 const REFRESH_MS = 30_000;
 const RETRY_MS = 1000;
-
-/** These match `configSchema` in `app.json`, which has the defaults. */
-export interface Settings {
-  readonly team: number;
-  readonly startingSoon: boolean;
-  readonly kickOff: boolean;
-  readonly goals: boolean;
-  readonly fullTime: boolean;
-}
 
 export interface Matchday extends Status {
   readonly fixtures: readonly Fixture[];

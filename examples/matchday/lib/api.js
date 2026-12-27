@@ -23,20 +23,25 @@ const getFixtures = async ({ source }, query) => {
 };
 
 const ROUTES = new Map([
-  ['/api/status', getStatus],
-  ['/api/teams', getTeams],
-  ['/api/fixtures', getFixtures],
+  ['GET /api/status', getStatus],
+  ['GET /api/teams', getTeams],
+  ['GET /api/fixtures', getFixtures],
 ]);
 
 /**
- * What the page can ask for. Gives a status and a JSON body, which has a `message` when something
+ * What the page can ask for. `POST /api/check` calls `checkNow`, for after a setting changes. Gives a status and a JSON body, which has a `message` when something
  * is wrong.
  */
 export const createApi =
-  ({ pickSource }) =>
-  async (url) => {
+  ({ pickSource, checkNow }) =>
+  async ({ method, url }) => {
     const { pathname, searchParams } = new URL(url, 'http://localhost');
-    const route = ROUTES.get(pathname);
+    const name = `${method} ${pathname}`;
+    if (name === 'POST /api/check') {
+      checkNow();
+      return { status: OK, body: null };
+    }
+    const route = ROUTES.get(name);
     if (!route) return { status: NOT_FOUND, body: { message: "There's nothing here." } };
     try {
       return await route(await pickSource(), searchParams);

@@ -8,7 +8,6 @@ import { createSourcePicker } from './lib/source-picker.js';
 const UNAUTHORISED = 401;
 
 const pickSource = createSourcePicker({ getAppConfig });
-const api = createApi({ pickSource });
 const checkMatches = createMatchCheck({
   pickSource,
   getAppConfig,
@@ -17,14 +16,15 @@ const checkMatches = createMatchCheck({
   setBadge,
   notify,
 });
+const checkNow = checkForever(checkMatches);
+const api = createApi({ pickSource, checkNow });
 
 const server = createServer(async (request, response) => {
   if (request.url === '/health') return response.end('ok');
   // The page sends no body. A request with a body would need it checked here too.
   if (!isFromOfftab(request)) return response.writeHead(UNAUTHORISED).end();
-  const { status, body } = await api(request.url);
+  const { status, body } = await api(request);
   response.writeHead(status, { 'Content-Type': 'application/json' });
   response.end(JSON.stringify(body));
 });
 server.listen(Number(process.env.PORT), '127.0.0.1');
-void checkForever(checkMatches);

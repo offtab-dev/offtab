@@ -5,10 +5,14 @@ import { createSourcePicker } from './source-picker.js';
 
 let config;
 let api;
+let checkNow;
 
 beforeEach(() => {
   config = { source: 'demo' };
-  api = createApi({ pickSource: createSourcePicker({ getAppConfig: async () => config }) });
+  checkNow = vi.fn();
+  const pickSource = createSourcePicker({ getAppConfig: async () => config });
+  const answer = createApi({ pickSource, checkNow });
+  api = (url, method = 'GET') => answer({ method, url });
   vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-27T15:30:00Z') });
   vi.stubGlobal('fetch', async (url) => {
     const name = url.includes('/fixtures/') ? 'fixtures' : 'bootstrap-static';
@@ -42,6 +46,13 @@ it.each(['', '0', '1.5', '100', '1&event=2x', 'next'])(
 
 it("says when there's nothing at a path", async () => {
   expect((await api('/api/players')).status).toBe(404);
+});
+
+it('checks for alerts when asked', async () => {
+  expect((await api('/api/check')).status).toBe(404);
+  expect(checkNow).not.toHaveBeenCalled();
+  expect((await api('/api/check', 'POST')).status).toBe(200);
+  expect(checkNow).toHaveBeenCalledOnce();
 });
 
 it('changes source with the settings, and starts a new demo match each time', async () => {

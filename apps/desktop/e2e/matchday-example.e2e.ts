@@ -1,9 +1,9 @@
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
-import { basename, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { build } from 'vite';
 import { expect, test } from './fixtures';
-import { sidebarLink } from './links';
+import { openDetails, sidebarLink } from './links';
 import { clickLastPopup, popupTitles, recordPopups } from './matchday';
 import { APP_DIR } from './test-home';
 import type { TestHome } from './test-home';
@@ -11,11 +11,15 @@ import type { TestHome } from './test-home';
 const SOURCE = join(APP_DIR, '../../examples/matchday');
 const NOT_COPIED = ['node_modules', 'ui'];
 
-/** Turns on the example with its demo match, because the other source needs the internet. */
-const turnOnMatchday = async (home: TestHome, window: Page): Promise<void> => {
-  const dataFolder = join(home.dir, '.offtab', 'data', 'matchday');
-  await mkdir(dataFolder, { recursive: true });
-  await writeFile(join(dataFolder, 'config.json'), JSON.stringify({ source: 'demo' }));
+/** The demo match, because the other source needs the internet. */
+const DEMO = { source: 'demo' };
+
+const configFile = (home: TestHome): string =>
+  join(home.dir, '.offtab', 'data', 'matchday', 'config.json');
+
+const turnOnMatchday = async (home: TestHome, window: Page, config: object = DEMO) => {
+  await mkdir(dirname(configFile(home)), { recursive: true });
+  await writeFile(configFile(home), JSON.stringify(config));
   const folder = join(home.dir, 'offtab-apps', 'matchday');
   await cp(SOURCE, folder, {
     recursive: true,
@@ -96,4 +100,34 @@ test("matchday's page follows a live match without reloading", async ({ home, wi
   await expect(card).toContainText('1 – 0');
   await expect(card).toContainText('Beto');
   await expect(window.getByRole('region', { name: 'Live' })).toContainText('11′');
+});
+
+test("matchday's settings change what it follows straight away", async ({ app, home, window }) => {
+  await recordPopups(app);
+  await turnOnMatchday(home, window, { source: 'demo', team: 1 });
+  await openDetails(window, 'Matchday');
+  await window.getByRole('link', { name: "Open Matchday's settings" }).click();
+  const main = window.getByRole('main');
+  const team = main.getByLabel('Team');
+  await expect(team.locator('option')).toHaveText(['Choose a team', 'Everton', 'Liverpool']);
+  expect(await popupTitles(app)).toEqual([]);
+
+  await team.selectOption('Liverpool');
+  await expect.poll(() => popupTitles(app)).toEqual(['Matchday: Starting soon']);
+  await expect(team.locator('option')).toHaveText(['Everton', 'Liverpool']);
+
+  await main.getByLabel('Minutes before kick-off').fill('15');
+  await main.getByRole('switch', { name: 'Goals' }).click();
+  await main.getByRole('switch', { name: 'Starting soon' }).click();
+  await expect(main.getByLabel('Minutes before kick-off')).toBeDisabled();
+  const readConfig = async () =>
+    JSON.parse(await readFile(configFile(home), 'utf8')) as Record<string, unknown>;
+  await expect
+    .poll(readConfig)
+    .toMatchObject({ team: 14, minutesBefore: 15, goals: false, startingSoon: false });
+
+  await sidebarLink(window, 'Matches').click();
+  await expect(main.getByRole('region', { name: 'Your team' })).toContainText(
+    'Following Liverpool',
+  );
 });

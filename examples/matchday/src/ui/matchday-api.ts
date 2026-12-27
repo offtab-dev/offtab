@@ -19,8 +19,8 @@ export class ApiError extends Error {
   }
 }
 
-const ask = async (path: string): Promise<unknown> => {
-  const response = await fetch(`offtab://apps/matchday/api${path}`);
+const ask = async (path: string, method = 'GET'): Promise<unknown> => {
+  const response = await fetch(`offtab://apps/matchday/api${path}`, { method });
   const answer: unknown = await response.json();
   if (response.ok) return answer;
   const { message } = answer as { message: string };
@@ -28,6 +28,11 @@ const ask = async (path: string): Promise<unknown> => {
 };
 
 export const getStatus = async () => (await ask('/status')) as Status;
+
+export const getTeams = async () => (await ask('/teams')) as readonly Team[];
+
+/** Has the backend look for alerts now, instead of when it next would. */
+export const checkNow = () => ask('/check', 'POST');
 
 /** The whole season's, by kick-off. */
 export const getFixtures = async () => (await ask('/fixtures')) as readonly Fixture[];

@@ -3,7 +3,7 @@ import { formatDay } from './format-time.ts';
 import { Crest, middleOf } from './match-list.tsx';
 import type { Fixture } from './matchday-api.ts';
 import { listScorers } from './sort-matches.ts';
-import type { Settings } from './use-matchday.ts';
+import type { Settings } from './use-settings.ts';
 
 const StatusLabel = ({ match }: { readonly match: Fixture }) => {
   if (match.status === 'live') {

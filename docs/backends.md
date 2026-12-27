@@ -4,7 +4,8 @@ A backend is a program that runs while your app is on, even when its page is clo
 JavaScript, TypeScript or Python, or use any program that runs on the computer.
 
 To start from a whole app, copy [Hello Node](../examples/hello-node) or
-[Hello Python](../examples/hello-python).
+[Hello Python](../examples/hello-python). [Matchday](../examples/matchday) is bigger, with a timer and
+notifications.
 
 ## Say what to run
 

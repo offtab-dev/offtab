@@ -7,7 +7,7 @@ export default defineConfig({
   build: {
     outDir: 'ui',
     lib: {
-      entry: { index: 'src/ui/index.tsx' },
+      entry: { index: 'src/ui/index.tsx', settings: 'src/ui/settings.tsx' },
       formats: ['es'],
       cssFileName: 'index',
     },
