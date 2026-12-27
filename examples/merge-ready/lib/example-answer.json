@@ -1,0 +1,141 @@
+{
+  "data": {
+    "viewer": {
+      "login": "dev-sam"
+    },
+    "search": {
+      "nodes": [
+        {
+          "id": "PR_214",
+          "url": "https://github.com/dev-sam/shop-api/pull/214",
+          "number": 214,
+          "title": "Fix checkout bug when basket is empty",
+          "isDraft": false,
+          "mergeStateStatus": "CLEAN",
+          "reviewDecision": "APPROVED",
+          "repository": {
+            "name": "shop-api"
+          },
+          "latestOpinionatedReviews": {
+            "nodes": [
+              {
+                "state": "APPROVED"
+              },
+              {
+                "state": "APPROVED"
+              }
+            ]
+          },
+          "statusCheckRollup": {
+            "state": "SUCCESS"
+          }
+        },
+        {
+          "id": "PR_482",
+          "url": "https://github.com/dev-sam/web-app/pull/482",
+          "number": 482,
+          "title": "Add dark mode to settings page",
+          "isDraft": false,
+          "mergeStateStatus": "BLOCKED",
+          "reviewDecision": "REVIEW_REQUIRED",
+          "repository": {
+            "name": "web-app"
+          },
+          "latestOpinionatedReviews": {
+            "nodes": [
+              {
+                "state": "APPROVED"
+              }
+            ]
+          },
+          "statusCheckRollup": {
+            "state": "SUCCESS"
+          }
+        },
+        {
+          "id": "PR_318",
+          "url": "https://github.com/dev-sam/payments/pull/318",
+          "number": 318,
+          "title": "Retry failed webhooks with backoff",
+          "isDraft": false,
+          "mergeStateStatus": "BLOCKED",
+          "reviewDecision": "APPROVED",
+          "repository": {
+            "name": "payments"
+          },
+          "latestOpinionatedReviews": {
+            "nodes": [
+              {
+                "state": "APPROVED"
+              },
+              {
+                "state": "APPROVED"
+              }
+            ]
+          },
+          "statusCheckRollup": {
+            "state": "FAILURE"
+          }
+        },
+        {
+          "id": "PR_77",
+          "url": "https://github.com/dev-sam/storefront/pull/77",
+          "number": 77,
+          "title": "Cache product images at the edge",
+          "isDraft": false,
+          "mergeStateStatus": "BLOCKED",
+          "reviewDecision": "CHANGES_REQUESTED",
+          "repository": {
+            "name": "storefront"
+          },
+          "latestOpinionatedReviews": {
+            "nodes": [
+              {
+                "state": "CHANGES_REQUESTED"
+              }
+            ]
+          },
+          "statusCheckRollup": {
+            "state": "SUCCESS"
+          }
+        },
+        {
+          "id": "PR_209",
+          "url": "https://github.com/dev-sam/shop-api/pull/209",
+          "number": 209,
+          "title": "Bump eslint to v10",
+          "isDraft": true,
+          "mergeStateStatus": "BLOCKED",
+          "reviewDecision": "REVIEW_REQUIRED",
+          "repository": {
+            "name": "shop-api"
+          },
+          "latestOpinionatedReviews": {
+            "nodes": []
+          },
+          "statusCheckRollup": null
+        },
+        {
+          "id": "PR_12",
+          "url": "https://github.com/dev-sam/notes/pull/12",
+          "number": 12,
+          "title": "Add a search box",
+          "isDraft": false,
+          "mergeStateStatus": "CLEAN",
+          "reviewDecision": null,
+          "repository": {
+            "name": "notes"
+          },
+          "latestOpinionatedReviews": {
+            "nodes": [
+              {
+                "state": "APPROVED"
+              }
+            ]
+          },
+          "statusCheckRollup": null
+        }
+      ]
+    }
+  }
+}

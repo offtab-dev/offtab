@@ -23,7 +23,7 @@
     "test:e2e": "pnpm -r --if-present test:e2e",
     "docs:reference": "pnpm --filter @offtab/manifest docs:reference",
     "licences": "node scripts/check-licences.ts",
-    "spell": "cspell --no-progress --dot \"**/*.{ts,tsx,js,md,json,yml,yaml,css,html}\"",
+    "spell": "cspell --no-progress --dot \"**/*.{ts,tsx,js,md,json,yml,yaml,css,html,graphql}\"",
     "check": "pnpm lint && pnpm format:check && pnpm typecheck"
   },
   "devDependencies": {

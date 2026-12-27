@@ -1,0 +1,33 @@
+query PullRequests {
+  viewer {
+    login
+  }
+  search(
+    query: "is:pr is:open author:@me archived:false sort:updated-desc"
+    type: ISSUE
+    first: 100
+  ) {
+    nodes {
+      ... on PullRequest {
+        id
+        url
+        number
+        title
+        isDraft
+        mergeStateStatus
+        reviewDecision
+        repository {
+          name
+        }
+        latestOpinionatedReviews(first: 100, writersOnly: true) {
+          nodes {
+            state
+          }
+        }
+        statusCheckRollup {
+          state
+        }
+      }
+    }
+  }
+}
