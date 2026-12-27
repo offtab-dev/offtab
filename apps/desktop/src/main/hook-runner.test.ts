@@ -14,6 +14,7 @@ import type { HookRun } from './hook-runner';
 import { IpcDispatcher } from './ipc-dispatcher';
 import { findPython } from './machine-python';
 import { writeNodeShim } from './node-shim';
+import { createSandbox } from './sandbox';
 
 const isWindows = process.platform === 'win32';
 /** Long enough for PowerShell and two Node processes to start. */
@@ -32,7 +33,8 @@ let clients: ClientFiles;
 
 beforeEach(async () => {
   folder = await mkdtemp(join(tmpdir(), "offtab-hook's-"));
-  commands = new CommandRunner(createAppLogs(join(folder, 'logs')));
+  const sandbox = createSandbox({ folders: [], logger });
+  commands = new CommandRunner(createAppLogs(join(folder, 'logs')), sandbox);
   callServer = await startAppCallServer(logger, folder);
   // The space becomes `%20` in the URL that the `node` shim passes on.
   clients = await writeClientFiles(join(folder, 'my lib'));

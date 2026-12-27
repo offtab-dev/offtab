@@ -6,6 +6,7 @@ import type { Backends } from './backends';
 import type { Badges } from './badges';
 import type { InstalledApps } from './installed-apps';
 import type { IpcDispatcher } from './ipc-dispatcher';
+import type { Sandbox } from './sandbox';
 import { stampUiFolder } from './ui-stamp';
 import { OfftabError } from '../shared/errors';
 
@@ -17,6 +18,7 @@ export interface Apps {
   readonly backends: Pick<Backends, 'connectionTo'>;
   readonly appBackends: AppBackends;
   readonly logFileOf: (appName: string) => string;
+  readonly sandbox: Pick<Sandbox, 'isAvailable'>;
 }
 
 const handleApprovals = (dispatcher: IpcDispatcher, lifecycle: AppLifecycle): void => {

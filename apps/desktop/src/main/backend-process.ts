@@ -11,6 +11,7 @@ import type { BackendConfig } from './backend-command';
 import type { BackendKeeper } from './backend-keeper';
 import type { ClientFiles } from './client-files';
 import { stopTree, TREE_OPTIONS } from './process-tree';
+import type { Sandbox } from './sandbox';
 
 const STOP_GRACE_MS = 5000;
 const LAST_OUTPUT_MS = 1000;
@@ -39,6 +40,7 @@ export interface BackendDeps {
   readonly binDir: string;
   readonly clients: ClientFiles;
   readonly keeper: BackendKeeper;
+  readonly sandbox: Pick<Sandbox, 'wrap'>;
   /** Lets a backend call Offtab. */
   readonly callServer: Pick<AppCallServer, 'admit'>;
 }
@@ -86,11 +88,12 @@ export const startBackendProcess = async (
 ): Promise<BackendProcess> => {
   const findPython = () => deps.findPython(app, stopping);
   const command = await backendCommand(app.config, app.path, findPython, deps.clients);
+  const { program, args } = await deps.sandbox.wrap(command);
   const appEnv = await environmentFor(app, connection, deps);
   stopping.throwIfAborted();
 
   const access = deps.callServer.admit(app.name);
-  const child = spawn(command.program, command.args, {
+  const child = spawn(program, args, {
     ...TREE_OPTIONS,
     cwd: app.path,
     env: { ...process.env, ...appEnv, ...access.env, ...command.env },

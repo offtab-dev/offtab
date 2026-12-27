@@ -26,6 +26,7 @@ socketserver
 surrogatepass
 taskkill
 timezone
+tmpfs
 udcff
 unmaximize
 userns

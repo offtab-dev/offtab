@@ -2,15 +2,14 @@ import { spawn } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
 import type { OpenAppLog } from './app-log';
 import { killTree, TREE_OPTIONS } from './process-tree';
+import type { Program, Sandbox } from './sandbox';
 
-export interface CommandRun {
+export interface CommandRun extends Program {
   readonly appName: string;
   /** What the log calls it, such as `onInstall`. */
   readonly label: string;
   /** The command, as the log shows it. */
   readonly description: string;
-  readonly program: string;
-  readonly args: readonly string[];
   /** The app's folder. */
   readonly cwd: string;
   readonly timeoutMs: number;
@@ -31,18 +30,25 @@ const describeResult = (result: CommandResult): string => {
   return result.outcome;
 };
 
-/** Runs commands for apps, with their output in each app's log. */
+/** Runs commands for apps in the sandbox, with their output in each app's log. */
 export class CommandRunner {
   private readonly running = new Set<ChildProcess>();
 
-  constructor(private readonly openLog: OpenAppLog) {}
+  constructor(
+    private readonly openLog: OpenAppLog,
+    private readonly sandbox: Pick<Sandbox, 'wrap'>,
+  ) {}
 
   async run(command: CommandRun): Promise<CommandResult> {
+    const program = await this.sandbox.wrap(command);
     command.signal?.throwIfAborted();
     const log = this.openLog(command.appName);
     try {
       log.note(command.label, command.description);
-      const result = await this.waitFor(this.start(command, log.getFile()), command);
+      const result = await this.waitFor(
+        this.start({ ...command, ...program }, log.getFile()),
+        command,
+      );
       log.note(command.label, describeResult(result));
       return result;
     } finally {

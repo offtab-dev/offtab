@@ -7,6 +7,7 @@ import { createPythonFinder, isSupported } from './machine-python';
 import { ensurePackages, hasRequirements } from './python-packages';
 import { probePython } from './python-probe';
 import type { Python } from './python-probe';
+import type { Sandbox } from './sandbox';
 
 /** How to run an app's Python files. */
 export interface AppPython {
@@ -19,17 +20,23 @@ export interface AppPython {
 interface AppPythonDeps {
   readonly commands: Pick<CommandRunner, 'run'>;
   readonly logger: Logger;
+  readonly sandbox: Pick<Sandbox, 'wrap'>;
   readonly findPython?: () => Promise<Python>;
   /** Holds a folder for each app's data. */
   readonly dataRoot?: string;
 }
 
 /** The Python in the app's `.venv`, if it works. A half-made venv may run the computer's instead. */
-const findVenvPython = async (appFolder: string): Promise<string | undefined> => {
+const findVenvPython = async (
+  appFolder: string,
+  sandbox: AppPythonDeps['sandbox'],
+): Promise<string | undefined> => {
   const venv = join(appFolder, '.venv');
   const file = process.platform === 'win32' ? ['Scripts', 'python.exe'] : ['bin', 'python3'];
   const path = join(venv, ...file);
-  const python = await probePython([path]);
+  // The app could have put any program there.
+  const { program, args } = await sandbox.wrap({ program: path, args: [] });
+  const python = await probePython([program, ...args]);
   if (!python || !isSupported(python)) return undefined;
   try {
     return (await realpath(python.prefix)) === (await realpath(venv)) ? path : undefined;
@@ -45,6 +52,7 @@ const findVenvPython = async (appFolder: string): Promise<string | undefined> =>
 export const createAppPythonResolver = ({
   commands,
   logger,
+  sandbox,
   findPython = createPythonFinder(),
   dataRoot = APP_DATA_DIR,
 }: AppPythonDeps) => {
@@ -56,7 +64,7 @@ export const createAppPythonResolver = ({
       const packages = await ensurePackages(request, { commands, logger });
       return { path: python.path, env: { PYTHONPATH: packages } };
     }
-    const venvPython = await findVenvPython(appFolder);
+    const venvPython = await findVenvPython(appFolder, sandbox);
     return { path: venvPython ?? (await findPython()).path, env: {} };
   };
 };

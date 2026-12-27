@@ -349,6 +349,19 @@ Any program or web page on the computer can then call your backend, so stop it w
 - If you add a backend to an app that's already on, choose **Review permissions** on its page in
   **Manage apps**. The backend starts once you approve it.
 
+## Folders it can't see
+
+On Linux, some folders look empty to your backend, your setup commands and anything they start:
+
+- `~/.gnupg`, `~/.docker`, `~/.azure` and `~/.config/gcloud`
+- `~/.offtab/secrets`, where Offtab keeps every app's [secrets](app-sdk.md#secrets)
+
+Everything else is there as usual, such as `~/.ssh` and `~/.aws`. Your programs run as the user, but
+`sudo` and other programs that need more rights don't work.
+
+This needs user namespaces, which some systems turn off, such as Ubuntu 24.04. Your app still works
+there, and on macOS and Windows, but nothing is hidden. Its page in **Manage apps** says so.
+
 ## Python
 
 Python 3.10 or newer must be installed. Offtab uses the first of these that fits:

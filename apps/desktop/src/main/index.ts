@@ -7,7 +7,7 @@ import type { AppCallServer } from './app-call-server';
 import { appLogFile, createAppLogs } from './app-log';
 import { setAppMenu } from './app-menu';
 import { createAppCatalogue, keepRefreshing } from './app-catalogue';
-import { APP_DATA_DIR, deleteAppData } from './app-data';
+import { APP_DATA_DIR, deleteAppData, ensureSecretsFolder } from './app-data';
 import type { Apps } from './app-handlers';
 import { AppLifecycle } from './app-lifecycle';
 import { createAppPythonResolver } from './app-python';
@@ -36,6 +36,7 @@ import { createNotifier } from './notifier';
 import type { Notifier } from './notifier';
 import { showPopup } from './popup';
 import { handleOfftabProtocol, registerSchemePrivileges } from './protocol';
+import { createSandbox, HIDDEN_FOLDERS } from './sandbox';
 import { createTray, showUnread } from './tray';
 import { canShowTrayIcon } from './tray-support';
 import { siteOf, UI_ENTRY_URL } from './ui-url';
@@ -87,6 +88,17 @@ const stopAppsOnQuit = (commands: CommandRunner, backends: Backends): void => {
   });
 };
 
+const lookForApps = async ({
+  catalogue,
+  lifecycle,
+  appBackends,
+}: Pick<Apps, 'catalogue' | 'lifecycle' | 'appBackends'>): Promise<void> => {
+  await catalogue.refresh();
+  // Not awaited: a slow onUpdate mustn't stop Offtab noticing other changes.
+  void lifecycle.updateChanged();
+  appBackends.sync();
+};
+
 const startApps = async (
   appsDirectory: AppsDirectory,
   callServer: AppCallServer,
@@ -95,10 +107,12 @@ const startApps = async (
   const installedApps = await loadInstalledApps(appsLogger);
   const catalogue = createAppCatalogue({ appsDirectory, installedApps, logger: appsLogger });
   const openLog = createAppLogs(APP_LOG_DIR);
-  const commands = new CommandRunner(openLog);
+  await ensureSecretsFolder();
+  const sandbox = createSandbox({ folders: HIDDEN_FOLDERS, logger: appsLogger });
+  const commands = new CommandRunner(openLog, sandbox);
   const clients = await writeClientFiles();
   const binDir = await writeNodeShim(clients);
-  const resolvePython = createAppPythonResolver({ commands, logger: appsLogger });
+  const resolvePython = createAppPythonResolver({ commands, sandbox, logger: appsLogger });
   const backends = createBackends({
     findPython: ({ name, path }, signal) => resolvePython(name, path, signal),
     openLog,
@@ -106,6 +120,7 @@ const startApps = async (
     binDir,
     clients,
     keeper: await createBackendKeeper(appsLogger),
+    sandbox,
     callServer,
   });
   stopAppsOnQuit(commands, backends);
@@ -118,15 +133,9 @@ const startApps = async (
     deleteData: deleteAppData,
     logger: appsLogger,
   });
-  const lookForApps = async (): Promise<void> => {
-    await catalogue.refresh();
-    // Not awaited: a slow onUpdate mustn't stop Offtab noticing other changes.
-    void lifecycle.updateChanged();
-    appBackends.sync();
-  };
-  await keepRefreshing(lookForApps, appsLogger);
+  await keepRefreshing(() => lookForApps({ catalogue, lifecycle, appBackends }), appsLogger);
   const logFileOf = (name: string): string => appLogFile(APP_LOG_DIR, name);
-  return { catalogue, lifecycle, installedApps, backends, appBackends, logFileOf };
+  return { catalogue, lifecycle, installedApps, backends, appBackends, logFileOf, sandbox };
 };
 
 const startNotifier = (

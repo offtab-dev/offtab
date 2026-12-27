@@ -17,6 +17,11 @@ export const ensureAppFolder = async (name: string, dataRoot: string): Promise<s
 /** Holds a file for each app's secrets, apart from its data, so it can be hidden from apps. */
 export const APP_SECRETS_DIR = join(DATA_DIR, 'secrets');
 
+/** Made at the start, because an app's programs could see it if it was made after they started. */
+export const ensureSecretsFolder = async (): Promise<void> => {
+  await mkdir(APP_SECRETS_DIR, { recursive: true, mode: OWNER_ONLY });
+};
+
 export const secretsFileOf = (name: string, secretsRoot: string): string =>
   join(secretsRoot, `${name}.json`);
 

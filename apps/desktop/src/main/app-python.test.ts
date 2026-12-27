@@ -11,6 +11,8 @@ import { createAppLogs } from './app-log';
 import { CommandRunner } from './command-runner';
 import { findPython } from './machine-python';
 import type { Python } from './python-probe';
+import { createSandbox } from './sandbox';
+import type { Sandbox } from './sandbox';
 
 const execute = promisify(execFile);
 const TEST_APPS = join(import.meta.dirname, '../../e2e/apps');
@@ -26,6 +28,7 @@ let folder: string;
 let appFolder: string;
 let dataFolder: string;
 let commands: CommandRunner;
+let sandbox: Sandbox;
 let runCommand: MockInstance<CommandRunner['run']>;
 const logger = { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() };
 
@@ -39,7 +42,8 @@ beforeEach(async () => {
   appFolder = join(folder, 'app');
   dataFolder = join(folder, 'data', 'hello');
   await mkdir(appFolder);
-  commands = new CommandRunner(createAppLogs(join(folder, 'logs')));
+  sandbox = createSandbox({ folders: [], logger });
+  commands = new CommandRunner(createAppLogs(join(folder, 'logs')), sandbox);
   runCommand = vi.spyOn(commands, 'run');
   // pip looks for packages in the app's folder, not on the internet.
   vi.stubEnv('PIP_NO_INDEX', '1');
@@ -53,7 +57,7 @@ afterEach(async () => {
 });
 
 const resolve = (machinePython = python): Promise<AppPython> => {
-  const deps = { commands, logger, dataRoot: join(folder, 'data') };
+  const deps = { commands, sandbox, logger, dataRoot: join(folder, 'data') };
   const findMachinePython = () => Promise.resolve(machinePython);
   return createAppPythonResolver({ ...deps, findPython: findMachinePython })('hello', appFolder);
 };

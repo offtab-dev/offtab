@@ -122,6 +122,11 @@ export const ipcContract = {
   /** Stops it until it's started, its app is turned off and on, or Offtab restarts. */
   'backends.stop': { request: nameSchema, response: z.undefined() },
   'backends.restart': { request: nameSchema, response: z.undefined() },
+  /** Whether Offtab can hide credentials from apps' programs on this computer. */
+  'sandbox.getStatus': {
+    request: z.undefined(),
+    response: z.object({ isAvailable: z.boolean() }),
+  },
   'appsDirectory.getStatus': {
     request: z.undefined(),
     /** `path` is the saved directory, or the suggested one when none has been chosen. */

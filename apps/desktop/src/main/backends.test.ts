@@ -16,6 +16,7 @@ import { createBackends } from './backends';
 import type { Backends } from './backends';
 import { writeClientFiles } from './client-files';
 import { findPython } from './machine-python';
+import { createSandbox } from './sandbox';
 
 const isWindows = process.platform === 'win32';
 const TEST_BACKENDS = join(import.meta.dirname, '../../e2e/backends');
@@ -40,6 +41,7 @@ beforeEach(async () => {
     binDir: join(folder, 'bin'),
     clients: await writeClientFiles(join(folder, 'lib')),
     keeper: await createBackendKeeper(logger, join(folder, 'lib')),
+    sandbox: createSandbox({ folders: [], logger }),
     callServer: { admit: () => ({ env: {}, revoke: () => undefined }) },
   });
 });

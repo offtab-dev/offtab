@@ -10,6 +10,7 @@ import { Commands } from './approval-sections';
 import { useAppsStore } from './apps-store';
 import { PermissionSettings } from './permission-settings';
 import { ReviewNotice } from './review-notice';
+import { SandboxWarning } from './sandbox-warning';
 import { useApproval } from './use-approval';
 
 const ICON_SIZE = 14;
@@ -72,6 +73,7 @@ const Approval = ({ app }: AppProps) => {
   return (
     <>
       <PermissionSettings app={app} grants={grants} />
+      <SandboxWarning grants={grants} />
       <Card>
         <Commands hooks={grants.hooks} />
       </Card>

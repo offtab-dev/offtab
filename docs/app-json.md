@@ -18,7 +18,8 @@ Offtab checks every field below, but doesn't use all of them yet:
 - **`network`** lists the hosts your pages can [call](app-sdk.md#websites-and-apis). It doesn't limit
   your backend or setup commands, which can connect to anything.
 - **`backend`** is explained in [Add a backend](backends.md).
-- **`setup`** commands run with full access to your files. Offtab asks you to review them first.
+- **`setup`** commands can use your files, apart from [a few folders](backends.md#folders-it-cant-see).
+  Offtab asks you to review them first.
 - **`setup.onUninstall`** doesn't run when someone deletes your app's folder, because its files have
   gone.
 
