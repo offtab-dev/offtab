@@ -24,6 +24,7 @@
     "examples/corkboard/ui",
     ".vale",
     "pnpm-lock.yaml",
+    "apps/desktop/electron-builder.yml",
     "project-words.txt",
     "**/*.png",
     "**/*.svg",

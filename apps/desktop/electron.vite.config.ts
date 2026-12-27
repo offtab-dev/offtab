@@ -4,7 +4,10 @@ import { defineConfig } from 'electron-vite';
 import { sharedModulesPlugin } from './shared-modules-plugin';
 
 export default defineConfig({
-  main: {},
+  main: {
+    // Bundles packages too, so the installed app has no `node_modules`.
+    build: { externalizeDeps: false, license: { fileName: 'licences.md' } },
+  },
   preload: {
     build: {
       // Sandboxed preload scripts must be CommonJS.
@@ -12,6 +15,7 @@ export default defineConfig({
     },
   },
   renderer: {
+    build: { license: { fileName: 'licences.md' } },
     plugins: [react(), tailwindcss(), sharedModulesPlugin()],
   },
 });

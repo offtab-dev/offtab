@@ -6,3 +6,5 @@ packages:
 # lefthook's install script only fetches its binary; `pnpm prepare` installs the hooks instead.
 ignoredBuiltDependencies:
   - lefthook
+  # Only for a Windows installer that Offtab doesn't make.
+  - electron-winstaller

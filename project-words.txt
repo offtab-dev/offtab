@@ -1,5 +1,6 @@
 allister
 angulo
+appimage
 beto
 cmdk
 commitlint
@@ -35,6 +36,7 @@ pythonpath
 pythonunbuffered
 pyvenv
 rollup
+rpmbuild
 sadiki
 socketserver
 storefront
@@ -43,6 +45,7 @@ tarkowski
 taskkill
 timezone
 tmpfs
+tunables
 udcff
 unmaximize
 userns
@@ -50,3 +53,4 @@ venv
 virtualenv
 wfile
 wght
+winstaller

@@ -1,6 +1,7 @@
 import { BrowserWindow, dialog, screen } from 'electron';
 import type { BrowserWindowConstructorOptions } from 'electron';
 import type { AppState, AppStateStore } from './app-state';
+import { resourcePath } from './resources';
 import { fitToScreens } from './window-bounds';
 
 const DEFAULT_SIZE = { width: 1200, height: 800 };
@@ -90,6 +91,8 @@ export const createMainWindow = (
     minHeight: 480,
     show: false,
     backgroundColor: options.backgroundColor,
+    // For Linux, where an AppImage has no menu entry to take one from. The others use the app's own.
+    ...(process.platform === 'linux' && { icon: resourcePath('icon.png') }),
     webPreferences: {
       preload: options.preloadPath,
       contextIsolation: true,

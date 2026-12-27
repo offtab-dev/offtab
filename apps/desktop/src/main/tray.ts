@@ -1,7 +1,5 @@
-import { join } from 'node:path';
 import { Menu, nativeImage, Tray } from 'electron';
-
-const RESOURCES_DIR = join(import.meta.dirname, '../../resources');
+import { resourcePath } from './resources';
 
 interface TrayActions {
   readonly open: () => void;
@@ -12,7 +10,7 @@ const trayIcon = (hasUnread: boolean): Electron.NativeImage => {
   const name = hasUnread ? 'trayUnread' : 'tray';
   // macOS uses a black "template" image so it adapts to light and dark menu bars.
   const file = process.platform === 'darwin' ? `${name}Template.png` : `${name}.png`;
-  return nativeImage.createFromPath(join(RESOURCES_DIR, file));
+  return nativeImage.createFromPath(resourcePath(file));
 };
 
 export const createTray = ({ open, quit }: TrayActions): Tray => {

@@ -5,7 +5,8 @@
 Offtab runs your own web apps in one desktop window. Apps can send notifications, and have a backend
 that keeps working while their page is closed. It works on Linux, macOS and Windows.
 
-Offtab is in early development. There's no installer yet, but you can run it from the source.
+Offtab is in early development. There's no release yet, but you can run it from the source or
+[make an installer](CONTRIBUTING.md#make-an-installer).
 
 ## Make an app
 
@@ -31,6 +32,7 @@ pnpm dev
 | ------------------- | ------------------------------------------------------ |
 | `pnpm dev`          | Start the desktop app with hot reload                  |
 | `pnpm build`        | Build every package                                    |
+| `pnpm package`      | Make installers for the system you're on               |
 | `pnpm lint`         | Lint every package with ESLint                         |
 | `pnpm format`       | Format every file with Prettier                        |
 | `pnpm format:check` | Check formatting without changing files                |

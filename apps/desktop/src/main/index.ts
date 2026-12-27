@@ -18,6 +18,7 @@ import type { AppsDirectory } from './apps-directory';
 import { createBackendKeeper } from './backend-keeper';
 import { createBackends } from './backends';
 import type { Backends } from './backends';
+import { explainSandbox, isSandboxOff } from './chromium-sandbox';
 import { writeClientFiles } from './client-files';
 import { CommandRunner } from './command-runner';
 import { devCsp } from './content-security-policy';
@@ -44,6 +45,8 @@ import { siteOf, UI_ENTRY_URL } from './ui-url';
 import { watchUnread } from './watch-unread';
 import { applyTheme, currentBackground, keepBackgroundCurrent } from './window-theme';
 
+/** The `appId` in `electron-builder.yml`. */
+const APP_ID = 'org.offtab.desktop';
 const PRELOAD_PATH = join(import.meta.dirname, '../preload/index.cjs');
 const UI_ROOT = join(import.meta.dirname, '../renderer');
 const APP_LOG_DIR = join(LOG_DIR, 'apps');
@@ -209,8 +212,6 @@ const serveFiles = ({ catalogue, backends }: Apps): void => {
 };
 
 const start = async (): Promise<void> => {
-  await ensureDataDir();
-  setUpLogging();
   logger.info('Offtab started', { version: app.getVersion(), platform: process.platform });
   const store = createAppStateStore(await loadAppState(), logger);
   const [appsDirectory, notifications, hasTray] = await Promise.all([
@@ -256,8 +257,10 @@ const main = async (): Promise<void> => {
     return;
   }
 
-  // Windows needs an ID to show pop-ups. The installer sets it for the packaged app.
-  if (process.platform === 'win32' && !app.isPackaged) app.setAppUserModelId(process.execPath);
+  // Windows needs an ID to show pop-ups. The installer gives the Start menu's shortcut the same one.
+  if (process.platform === 'win32') {
+    app.setAppUserModelId(app.isPackaged ? APP_ID : process.execPath);
+  }
   registerSchemePrivileges();
   guardNavigation(isOfftabUrl);
   app.on('before-quit', () => {
@@ -266,6 +269,14 @@ const main = async (): Promise<void> => {
   });
   try {
     await app.whenReady();
+    await ensureDataDir();
+    setUpLogging();
+    if (isSandboxOff()) {
+      logger.error("Offtab won't start without Chromium's sandbox");
+      await explainSandbox();
+      app.quit();
+      return;
+    }
     await start();
   } catch (error) {
     logger.error("Offtab couldn't start", error);

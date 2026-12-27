@@ -143,6 +143,22 @@ or remove a failing test; don't leave it failing.
 No code inside strings. Put test apps and scripts in real files, such as in
 `apps/desktop/e2e/apps`, so they're highlighted, formatted and checked.
 
+## Make an installer
+
+`pnpm package` makes the installers for the system you're on, in `apps/desktop/dist`. On Linux, the
+`.rpm` needs `rpmbuild`, which is in the `rpm` package on Ubuntu. To make only one, add its name:
+
+```sh
+pnpm package AppImage
+```
+
+- The settings are in `apps/desktop/electron-builder.yml`.
+- The app icon is `build/icon.svg`, and `build/icon-mac.svg` with macOS's margin. After a change, export
+  the PNG files again. `resources/icon.png` is the 512-pixel one.
+- Packages from npm are bundled into the app, with their licences. Add the licence of a new font to
+  `extraResources`.
+- Never use `--no-sandbox`. See [Install Offtab](docs/install.md#if-the-appimage-doesnt-start).
+
 ## Dependencies
 
 Prefer what Node, Electron and the browser already provide. A new runtime dependency needs a
