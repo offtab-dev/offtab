@@ -94,7 +94,7 @@ export default defineConfig(
   },
   {
     // Constants are named at the top of a file; tests, config and copied-in UI components are exempt.
-    files: ['**/*.test.ts', '**/e2e/**', '**/*.config.{js,ts}', '**/components/ui/**'],
+    files: ['**/*.test.{js,ts}', '**/e2e/**', '**/*.config.{js,ts}', '**/components/ui/**'],
     rules: {
       'max-lines-per-function': 'off',
       'max-lines': 'off',

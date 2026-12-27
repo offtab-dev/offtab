@@ -1,0 +1,14 @@
+{
+  "name": "matchday",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An example Offtab app that follows a football team.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "gameweek": 15,
+  "home": { "id": 11, "name": "Everton", "shortName": "EVE" },
+  "away": { "id": 14, "name": "Liverpool", "shortName": "LIV" },
+  "firstHalfMinutes": 47,
+  "secondHalfMinutes": 57,
+  "goals": [
+    { "half": 1, "minute": 11, "side": "home", "scorer": "Beto" },
+    { "half": 1, "minute": 16, "side": "away", "scorer": "Mac Allister" },
+    { "half": 2, "minute": 73, "side": "away", "scorer": "Salah" },
+    { "half": 2, "minute": 98, "side": "home", "scorer": "Tarkowski" }
+  ]
+}

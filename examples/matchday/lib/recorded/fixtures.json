@@ -1,0 +1,507 @@
+[
+  {
+    "code": 2645355,
+    "event": 17,
+    "finished": false,
+    "finished_provisional": true,
+    "id": 161,
+    "kickoff_time": "2026-12-26T12:30:00Z",
+    "minutes": 90,
+    "provisional_start_time": false,
+    "started": true,
+    "team_a": 13,
+    "team_a_score": 0,
+    "team_h": 2,
+    "team_h_score": 2,
+    "stats": [
+      {
+        "identifier": "goals_scored",
+        "a": [],
+        "h": [
+          {
+            "value": 1,
+            "element": 166
+          }
+        ]
+      },
+      {
+        "identifier": "own_goals",
+        "a": [
+          {
+            "value": 1,
+            "element": 344
+          }
+        ],
+        "h": []
+      },
+      {
+        "identifier": "yellow_cards",
+        "a": [
+          {
+            "value": 1,
+            "element": 336
+          },
+          {
+            "value": 1,
+            "element": 641
+          }
+        ],
+        "h": [
+          {
+            "value": 1,
+            "element": 32
+          },
+          {
+            "value": 1,
+            "element": 46
+          },
+          {
+            "value": 1,
+            "element": 47
+          }
+        ]
+      }
+    ],
+    "team_h_difficulty": 3,
+    "team_a_difficulty": 3,
+    "pulse_id": 0
+  },
+  {
+    "code": 2645358,
+    "event": 17,
+    "finished": false,
+    "finished_provisional": true,
+    "id": 164,
+    "kickoff_time": "2026-12-26T15:00:00Z",
+    "minutes": 90,
+    "provisional_start_time": false,
+    "started": true,
+    "team_a": 20,
+    "team_a_score": 2,
+    "team_h": 9,
+    "team_h_score": 0,
+    "stats": [
+      {
+        "identifier": "goals_scored",
+        "a": [
+          {
+            "value": 1,
+            "element": 545
+          },
+          {
+            "value": 1,
+            "element": 551
+          }
+        ],
+        "h": []
+      },
+      {
+        "identifier": "own_goals",
+        "a": [],
+        "h": []
+      },
+      {
+        "identifier": "yellow_cards",
+        "a": [
+          {
+            "value": 1,
+            "element": 534
+          },
+          {
+            "value": 1,
+            "element": 551
+          }
+        ],
+        "h": [
+          {
+            "value": 1,
+            "element": 229
+          },
+          {
+            "value": 1,
+            "element": 232
+          },
+          {
+            "value": 1,
+            "element": 238
+          }
+        ]
+      }
+    ],
+    "team_h_difficulty": 2,
+    "team_a_difficulty": 3,
+    "pulse_id": 0
+  },
+  {
+    "code": 2645359,
+    "event": 17,
+    "finished": false,
+    "finished_provisional": true,
+    "id": 165,
+    "kickoff_time": "2026-12-26T15:00:00Z",
+    "minutes": 90,
+    "provisional_start_time": false,
+    "started": true,
+    "team_a": 5,
+    "team_a_score": 4,
+    "team_h": 10,
+    "team_h_score": 0,
+    "stats": [
+      {
+        "identifier": "goals_scored",
+        "a": [
+          {
+            "value": 2,
+            "element": 123
+          },
+          {
+            "value": 1,
+            "element": 129
+          },
+          {
+            "value": 1,
+            "element": 138
+          }
+        ],
+        "h": []
+      },
+      {
+        "identifier": "own_goals",
+        "a": [],
+        "h": []
+      },
+      {
+        "identifier": "yellow_cards",
+        "a": [
+          {
+            "value": 1,
+            "element": 127
+          },
+          {
+            "value": 1,
+            "element": 130
+          },
+          {
+            "value": 1,
+            "element": 639
+          }
+        ],
+        "h": [
+          {
+            "value": 1,
+            "element": 257
+          },
+          {
+            "value": 1,
+            "element": 271
+          },
+          {
+            "value": 1,
+            "element": 569
+          }
+        ]
+      }
+    ],
+    "team_h_difficulty": 4,
+    "team_a_difficulty": 2,
+    "pulse_id": 0
+  },
+  {
+    "code": 2645361,
+    "event": 17,
+    "finished": false,
+    "finished_provisional": true,
+    "id": 167,
+    "kickoff_time": "2026-12-26T15:00:00Z",
+    "minutes": 90,
+    "provisional_start_time": false,
+    "started": true,
+    "team_a": 4,
+    "team_a_score": 0,
+    "team_h": 12,
+    "team_h_score": 0,
+    "stats": [
+      {
+        "identifier": "goals_scored",
+        "a": [],
+        "h": []
+      },
+      {
+        "identifier": "own_goals",
+        "a": [],
+        "h": []
+      },
+      {
+        "identifier": "yellow_cards",
+        "a": [],
+        "h": [
+          {
+            "value": 1,
+            "element": 305
+          }
+        ]
+      }
+    ],
+    "team_h_difficulty": 3,
+    "team_a_difficulty": 2,
+    "pulse_id": 0
+  },
+  {
+    "code": 2645364,
+    "event": 17,
+    "finished": false,
+    "finished_provisional": true,
+    "id": 170,
+    "kickoff_time": "2026-12-26T15:00:00Z",
+    "minutes": 90,
+    "provisional_start_time": false,
+    "started": true,
+    "team_a": 3,
+    "team_a_score": 0,
+    "team_h": 19,
+    "team_h_score": 1,
+    "stats": [
+      {
+        "identifier": "goals_scored",
+        "a": [],
+        "h": [
+          {
+            "value": 1,
+            "element": 515
+          }
+        ]
+      },
+      {
+        "identifier": "own_goals",
+        "a": [],
+        "h": []
+      },
+      {
+        "identifier": "yellow_cards",
+        "a": [
+          {
+            "value": 1,
+            "element": 61
+          },
+          {
+            "value": 1,
+            "element": 77
+          }
+        ],
+        "h": [
+          {
+            "value": 1,
+            "element": 455
+          },
+          {
+            "value": 1,
+            "element": 499
+          }
+        ]
+      }
+    ],
+    "team_h_difficulty": 3,
+    "team_a_difficulty": 3,
+    "pulse_id": 0
+  },
+  {
+    "code": 2645360,
+    "event": 17,
+    "finished": false,
+    "finished_provisional": true,
+    "id": 166,
+    "kickoff_time": "2026-12-26T17:30:00Z",
+    "minutes": 90,
+    "provisional_start_time": false,
+    "started": true,
+    "team_a": 14,
+    "team_a_score": 1,
+    "team_h": 11,
+    "team_h_score": 1,
+    "stats": [
+      {
+        "identifier": "goals_scored",
+        "a": [
+          {
+            "value": 1,
+            "element": 372
+          }
+        ],
+        "h": [
+          {
+            "value": 1,
+            "element": 277
+          }
+        ]
+      },
+      {
+        "identifier": "own_goals",
+        "a": [],
+        "h": []
+      },
+      {
+        "identifier": "yellow_cards",
+        "a": [
+          {
+            "value": 1,
+            "element": 358
+          }
+        ],
+        "h": [
+          {
+            "value": 1,
+            "element": 290
+          },
+          {
+            "value": 1,
+            "element": 589
+          },
+          {
+            "value": 1,
+            "element": 638
+          }
+        ]
+      }
+    ],
+    "team_h_difficulty": 4,
+    "team_a_difficulty": 3,
+    "pulse_id": 0
+  },
+  {
+    "code": 2645363,
+    "event": 17,
+    "finished": false,
+    "finished_provisional": true,
+    "id": 169,
+    "kickoff_time": "2026-12-26T20:00:00Z",
+    "minutes": 90,
+    "provisional_start_time": false,
+    "started": true,
+    "team_a": 15,
+    "team_a_score": 2,
+    "team_h": 17,
+    "team_h_score": 1,
+    "stats": [
+      {
+        "identifier": "goals_scored",
+        "a": [
+          {
+            "value": 1,
+            "element": 400
+          },
+          {
+            "value": 1,
+            "element": 411
+          }
+        ],
+        "h": [
+          {
+            "value": 1,
+            "element": 457
+          }
+        ]
+      },
+      {
+        "identifier": "own_goals",
+        "a": [],
+        "h": []
+      },
+      {
+        "identifier": "yellow_cards",
+        "a": [
+          {
+            "value": 1,
+            "element": 399
+          }
+        ],
+        "h": []
+      }
+    ],
+    "team_h_difficulty": 4,
+    "team_a_difficulty": 3,
+    "pulse_id": 0
+  },
+  {
+    "code": 2645356,
+    "event": 17,
+    "finished": false,
+    "finished_provisional": false,
+    "id": 162,
+    "kickoff_time": "2026-12-27T14:00:00Z",
+    "minutes": 70,
+    "provisional_start_time": false,
+    "started": true,
+    "team_a": 6,
+    "team_a_score": 3,
+    "team_h": 7,
+    "team_h_score": 0,
+    "stats": [
+      {
+        "identifier": "goals_scored",
+        "a": [
+          {
+            "value": 3,
+            "element": 165
+          }
+        ],
+        "h": []
+      },
+      {
+        "identifier": "own_goals",
+        "a": [],
+        "h": []
+      },
+      {
+        "identifier": "yellow_cards",
+        "a": [
+          {
+            "value": 1,
+            "element": 144
+          }
+        ],
+        "h": []
+      }
+    ],
+    "team_h_difficulty": 3,
+    "team_a_difficulty": 2,
+    "pulse_id": 0
+  },
+  {
+    "code": 2645362,
+    "event": 17,
+    "finished": false,
+    "finished_provisional": false,
+    "id": 168,
+    "kickoff_time": "2026-12-27T16:30:00Z",
+    "minutes": 0,
+    "provisional_start_time": false,
+    "started": false,
+    "team_a": 18,
+    "team_a_score": null,
+    "team_h": 16,
+    "team_h_score": null,
+    "stats": [],
+    "team_h_difficulty": 2,
+    "team_a_difficulty": 3,
+    "pulse_id": 0
+  },
+  {
+    "code": 2645357,
+    "event": 17,
+    "finished": false,
+    "finished_provisional": false,
+    "id": 163,
+    "kickoff_time": "2026-12-27T19:00:00Z",
+    "minutes": 0,
+    "provisional_start_time": false,
+    "started": false,
+    "team_a": 1,
+    "team_a_score": null,
+    "team_h": 8,
+    "team_h_score": null,
+    "stats": [],
+    "team_h_difficulty": 4,
+    "team_a_difficulty": 2,
+    "pulse_id": 0
+  }
+]

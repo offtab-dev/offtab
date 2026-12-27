@@ -18,6 +18,7 @@
     "**/test-results/**",
     "plans",
     "examples/hello-react/ui",
+    "examples/matchday/lib/recorded",
     ".vale",
     "pnpm-lock.yaml",
     "project-words.txt",
