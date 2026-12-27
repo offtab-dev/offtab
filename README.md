@@ -2,8 +2,8 @@
 
 [![CI](https://github.com/offtab-dev/offtab/actions/workflows/ci.yml/badge.svg)](https://github.com/offtab-dev/offtab/actions/workflows/ci.yml)
 
-Offtab runs your own web apps in one desktop window. Apps can have a backend, run jobs on a
-schedule and send notifications. It works on Linux, macOS and Windows.
+Offtab runs your own web apps in one desktop window. Apps can send notifications, and have a backend
+that keeps working while their page is closed. It works on Linux, macOS and Windows.
 
 Offtab is in early development. There's no installer yet, but you can run it from the source.
 

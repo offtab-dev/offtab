@@ -9,9 +9,8 @@ New to this? Start with [Make your first app](first-app.md).
 
 Offtab checks every field below, but doesn't use all of them yet:
 
-- **Not used yet:** `crons`, `ui.pages[].settings`,
-  `setup.configSchema`, `minOfftabVersion`, `author`, `license`, `tags`, `highlights`,
-  and the screenshot and hero images.
+- **Not used yet:** `ui.pages[].settings`, `setup.configSchema`, `minOfftabVersion`, `author`,
+  `license`, `tags`, `highlights`, and the screenshot and hero images.
 - **`iconPath`** is only used in pop-up notifications. Use a PNG or JPEG.
 - **`permissions`** are shown when you turn an app on, but Offtab doesn't enforce them. An app with a
   `backend` always asks to run one.
@@ -28,27 +27,26 @@ folder. Files for pages must be inside `ui/`.
 
 ## Top level
 
-| Field              | Type            | Default      | What it does                                        |
-| ------------------ | --------------- | ------------ | --------------------------------------------------- |
-| `name`             | text            | **required** | Identifies the app. Never change it.                |
-| `version`          | text            | **required** | Such as "1.0.0". Changing it runs `setup.onUpdate`. |
-| `displayName`      | text            | **required** | The name people see.                                |
-| `description`      | text            | **required** | One short sentence, shown on Manage apps.           |
-| `author`           | text            |              | Who made the app.                                   |
-| `license`          | text            |              | Such as "MIT".                                      |
-| `tags`             | list of text    | `[]`         | Words that describe the app.                        |
-| `minOfftabVersion` | text            |              | The oldest Offtab the app works with.               |
-| `ui`               | object          |              | The app's pages.                                    |
-| `backend`          | object          |              | A program that runs in the background.              |
-| `crons`            | list of objects | `[]`         | Jobs that run on a schedule.                        |
-| `permissions`      | object          |              | What the app needs to use.                          |
-| `setup`            | object          |              | Shell commands that run in the app folder.          |
-| `iconPath`         | text            |              | An image for the app's icon.                        |
-| `highlights`       | list of text    | `[]`         | Short lines about what the app does.                |
-| `screenshots`      | list of text    | `[]`         | Images of the app.                                  |
-| `screenshotsDark`  | list of text    | `[]`         | The same, in the dark theme.                        |
-| `heroImage`        | text            |              | A large image of the app.                           |
-| `heroImageDark`    | text            |              | The same, in the dark theme.                        |
+| Field              | Type         | Default      | What it does                                        |
+| ------------------ | ------------ | ------------ | --------------------------------------------------- |
+| `name`             | text         | **required** | Identifies the app. Never change it.                |
+| `version`          | text         | **required** | Such as "1.0.0". Changing it runs `setup.onUpdate`. |
+| `displayName`      | text         | **required** | The name people see.                                |
+| `description`      | text         | **required** | One short sentence, shown on Manage apps.           |
+| `author`           | text         |              | Who made the app.                                   |
+| `license`          | text         |              | Such as "MIT".                                      |
+| `tags`             | list of text | `[]`         | Words that describe the app.                        |
+| `minOfftabVersion` | text         |              | The oldest Offtab the app works with.               |
+| `ui`               | object       |              | The app's pages.                                    |
+| `backend`          | object       |              | A program that runs in the background.              |
+| `permissions`      | object       |              | What the app needs to use.                          |
+| `setup`            | object       |              | Shell commands that run in the app folder.          |
+| `iconPath`         | text         |              | An image for the app's icon.                        |
+| `highlights`       | list of text | `[]`         | Short lines about what the app does.                |
+| `screenshots`      | list of text | `[]`         | Images of the app.                                  |
+| `screenshotsDark`  | list of text | `[]`         | The same, in the dark theme.                        |
+| `heroImage`        | text         |              | A large image of the app.                           |
+| `heroImageDark`    | text         |              | The same, in the dark theme.                        |
 
 ## `ui`
 
@@ -87,21 +85,6 @@ folder. Files for pages must be inside `ui/`.
 | `port`        | text or whole number           | `"auto"`     | "auto" picks a free port.                            |
 | `healthCheck` | text                           | `"/health"`  | The path Offtab asks to see if the backend is ready. |
 
-## `crons[]`
-
-| Field                       | Type          | Default      | What it does                                                             |
-| --------------------------- | ------------- | ------------ | ------------------------------------------------------------------------ |
-| `name`                      | text          | **required** | Unique within the app.                                                   |
-| `every`                     | whole number  |              | Seconds between runs. Use this or `cron_expr`.                           |
-| `cron_expr`                 | text          |              | When to run, such as "0 9 * * 1-5". Use this or `every`.                 |
-| `script`                    | text          |              | A file and function, such as "jobs/check.js:run". Use this or `command`. |
-| `command`                   | text          |              | A shell command. Use this or `script`.                                   |
-| `timezone`                  | text          |              | Defaults to the computer's timezone.                                     |
-| `timeout`                   | whole number  | `1800`       | Seconds a run may take.                                                  |
-| `enabled`                   | true or false | `true`       | False adds the job paused.                                               |
-| `silent`                    | true or false | `false`      | True notifies only on failure, or when the job calls notify().           |
-| `auto_pause_after_failures` | whole number  | `5`          | Failed runs in a row before the job pauses. 0 means never.               |
-
 ## `permissions`
 
 | Field           | Type          | Default | What it does                                         |
@@ -109,7 +92,6 @@ folder. Files for pages must be inside `ui/`.
 | `notifications` | true or false | `false` | Send notifications.                                  |
 | `storage`       | true or false | `false` | Save data on the computer.                           |
 | `secrets`       | true or false | `false` | Store secrets, such as access tokens.                |
-| `schedules`     | true or false | `false` | Run jobs on a schedule.                              |
 | `backend`       | true or false | `false` | Run a program in the background.                     |
 | `network`       | list of text  | `[]`    | Hosts the app connects to, such as "api.github.com". |
 

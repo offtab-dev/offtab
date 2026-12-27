@@ -2,7 +2,6 @@ const DESCRIPTIONS: Readonly<Record<string, string>> = {
   notifications: 'Send you notifications',
   storage: 'Save data on this computer',
   secrets: 'Store secrets, such as access tokens',
-  schedules: 'Run jobs on a schedule, even when its page is closed',
   backend: 'Run a program in the background',
 };
 

@@ -1,6 +1,6 @@
 # Offtab
 
-Electron desktop app that runs developers' own web apps in one window, with schedules and
+Electron desktop app that runs developers' own web apps in one window, with backends and
 notifications. `CONTRIBUTING.md` has the full standards; this is the short version.
 
 ## Commands

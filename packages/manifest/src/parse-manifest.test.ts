@@ -7,7 +7,6 @@ const MINIMAL = {
   displayName: 'Rain check',
   description: 'Tells you when rain is due.',
 };
-const JOB = { name: 'check', every: 180, script: 'jobs/check.js:run' };
 const PAGE = { route: '/', label: 'Home' };
 
 const parse = (fields: object) => parseManifest(JSON.stringify({ ...MINIMAL, ...fields }));
@@ -20,7 +19,7 @@ describe('parseManifest', () => {
   it('accepts the smallest manifest and fills in defaults', () => {
     expect(parse({})).toMatchObject({
       ok: true,
-      manifest: { ...MINIMAL, crons: [], permissions: { notifications: false, network: [] } },
+      manifest: { ...MINIMAL, permissions: { notifications: false, network: [] } },
     });
   });
 
@@ -33,10 +32,6 @@ describe('parseManifest', () => {
         styles: ['ui/style.css'],
       },
       backend: { entryPoint: 'backend/index.js' },
-      crons: [
-        { ...JOB, silent: true },
-        { name: 'tidy', cron_expr: '0 9 * * 1-5', command: 'echo hi', timezone: 'Europe/London' },
-      ],
       permissions: { notifications: true, network: ['api.github.com'] },
       setup: { onInstall: 'node setup.js', configSchema: { type: 'object' } },
       iconPath: 'assets/icon.png',
@@ -46,7 +41,6 @@ describe('parseManifest', () => {
       manifest: {
         ui: { sidebar: { section: 'Apps', order: 10 } },
         backend: { port: 'auto', healthCheck: '/health' },
-        crons: [{ timeout: 1800, enabled: true, auto_pause_after_failures: 5 }, {}],
         setup: { onEnableTimeout: 30 },
       },
     });
@@ -67,6 +61,7 @@ describe('parseManifest', () => {
     [{ displayName: 5 }, 'displayName: must be text in quotes'],
     [{ tags: 'one' }, 'tags: must be a list'],
     [{ ui: { entry: 'ui/index.js' } }, 'ui.pages: is required'],
+    [{ ui: { entry: 'ui/index.js', pages: [null] } }, 'ui.pages[0]: must be an object'],
     [{ ui: { pages: [PAGE] } }, 'ui: needs "entry"'],
     [{ ui: { entry: 'index.js', pages: [PAGE] } }, 'ui.entry: must be inside the "ui" folder'],
     [
@@ -79,16 +74,10 @@ describe('parseManifest', () => {
     ],
     [{ backend: { entryPoint: 'a.js', port: 80 } }, 'backend.port: must be at least 1024'],
     [{ backend: { entryPoint: 'a.js', port: 'any' } }, 'backend.port: must be "auto" or a number'],
-    [{ crons: [null] }, 'crons[0]: must be an object'],
-    [{ crons: ['check'] }, 'crons[0]: must be an object'],
     [{ permissions: { network: ['https://a.com/x'] } }, 'permissions.network[0]: must be a host'],
     [{ setup: { onEnableTimeout: 301 } }, 'setup.onEnableTimeout: must be at most 300'],
-    [{ crons: [{ ...JOB, every: 0 }] }, 'crons[0].every: must be more than 0'],
-    [{ crons: [{ ...JOB, every: 1.5 }] }, 'crons[0].every: must be a whole number'],
-    [{ crons: [{ ...JOB, timezone: 'Mars/One' }] }, 'crons[0].timezone: must be an IANA timezone'],
-    [{ crons: [{ ...JOB, script: 'jobs/check.js' }] }, 'crons[0].script: must be a .js'],
-    [{ crons: [{ ...JOB, script: '../check.js:run' }] }, 'crons[0].script: must be a .js'],
-    [{ crons: [JOB, JOB] }, 'crons: must not use the same job name twice'],
+    [{ setup: { onEnableTimeout: 0 } }, 'setup.onEnableTimeout: must be more than 0'],
+    [{ setup: { onEnableTimeout: 1.5 } }, 'setup.onEnableTimeout: must be a whole number'],
   ])('explains what is wrong with %j', (fields, problem) => {
     const problems = problemsOf(fields);
     expect(problems).toHaveLength(1);
@@ -110,16 +99,6 @@ describe('parseManifest', () => {
 
   it.each(['icon.png', './icon.png', 'assets/a..b.png'])('accepts the path %s', (iconPath) => {
     expect(problemsOf({ iconPath })).toEqual([]);
-  });
-
-  it('needs exactly one schedule and one thing to run in each job', () => {
-    expect(problemsOf({ crons: [{ name: 'none' }] })).toEqual([
-      'crons[0]: needs exactly one of "every" and "cron_expr"',
-      'crons[0]: needs exactly one of "script" and "command"',
-    ]);
-    expect(problemsOf({ crons: [{ ...JOB, cron_expr: '* * * * *', command: 'ls' }] })).toHaveLength(
-      2,
-    );
   });
 
   it('reports every problem at once', () => {

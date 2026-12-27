@@ -35,7 +35,7 @@ reading, then make it as short as it can be while staying clear.
   deep, and no `else` after a `return`.
 - **Small functions and files.** A function does one thing, usually in under 40 lines. A file stays
   under about 300 lines.
-- **Clear names.** Write `jobRunner`, not `jr`. Booleans read as questions: `isEnabled`,
+- **Clear names.** Write `appLog`, not `al`. Booleans read as questions: `isEnabled`,
   `hasToken`. Use one-letter names only in tiny scopes.
 - **No clever code.** No nested ternaries, and no one-liners that need decoding. Name your numbers:
   `const MATCH_POLL_SECONDS = 120`.
@@ -61,8 +61,8 @@ reason: function and file length, complexity, magic numbers and short names.
   Class methods are the only exception. Arrow functions aren't hoisted, so define helpers before
   code that calls them as the module loads.
 - Use `import type` for types.
-- Name files in kebab-case, for example `job-runner.ts`. Put tests next to the code:
-  `job-runner.test.ts`.
+- Name files in kebab-case, for example `app-log.ts`. Put tests next to the code:
+  `app-log.test.ts`.
 - Use named exports. Don't add barrel files (an `index.ts` that re-exports a folder).
 
 ## React
@@ -119,7 +119,7 @@ Vale checks the Markdown and cspell checks spelling. Both report warnings in CI 
 ## Tests
 
 Tests are light. Write them where they're clearly needed. That means logic that's easy to get
-wrong, such as schedules, signing and permissions, and bug fixes that could come back. `pnpm test` runs the unit
+wrong, such as signing, permissions and restarts, and bug fixes that could come back. `pnpm test` runs the unit
 tests and `pnpm test:e2e` runs the end-to-end tests. Tests run in CI but don't block a merge. Fix
 or remove a failing test; don't leave it failing.
 
@@ -134,9 +134,9 @@ one-line reason in its pull request. Licences must be MIT-compatible: MIT, ISC, 
 ## Commits and pull requests
 
 - Work on a short-lived branch named `{type}/{short-description}`, for example
-  `feat/scheduler-engine`.
+  `feat/command-palette`.
 - Use [Conventional Commits](https://www.conventionalcommits.org/) for commits and pull request
-  titles: `feat(scheduler): pause a job after 5 failures`.
+  titles: `feat(desktop): add the command palette`.
   - Types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`, `build` and `perf`.
   - Scopes are optional: `desktop`, `sdk`, `client-node`, `client-py`, `manifest`, `examples`
     and `docs`.

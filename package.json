@@ -1,7 +1,7 @@
 {
   "name": "@offtab/monorepo",
   "private": true,
-  "description": "Run your own web apps in one desktop window, with schedules and notifications.",
+  "description": "Run your own web apps in one desktop window, with backends and notifications.",
   "homepage": "https://offtab.org",
   "license": "MIT",
   "type": "module",

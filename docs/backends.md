@@ -222,6 +222,52 @@ You can send several calls on one connection. The answers may come in a differen
 
 Leave out a `link`, `route` or `ids` that you don't need. Don't send `null`.
 
+## Do something regularly
+
+Offtab has no scheduler, so use a timer in your backend. It keeps running while your page is closed
+and while Offtab is in the tray. In Node:
+
+```js
+const CHECK_EVERY_MS = 10 * 60 * 1000;
+
+const checkForever = async () => {
+  try {
+    await check();
+  } catch (error) {
+    console.error(error);
+  }
+  setTimeout(checkForever, CHECK_EVERY_MS);
+};
+checkForever();
+```
+
+In Python:
+
+```python
+import threading
+import time
+import traceback
+
+CHECK_EVERY_SECONDS = 10 * 60
+
+
+def check_forever():
+    while True:
+        try:
+            check()
+        except Exception:
+            traceback.print_exc()
+        time.sleep(CHECK_EVERY_SECONDS)
+
+
+threading.Thread(target=check_forever, daemon=True).start()
+```
+
+- Each check starts after the last one ends, so they never overlap.
+- Catch errors, as above. Otherwise one failed check can stop your backend.
+- Nothing runs while Offtab is closed or the computer sleeps. Save what you last saw in
+  your data folder, and work out what has changed since.
+
 ## Try your backend in a terminal
 
 Offtab provides `offtab` when it runs your app. To start your backend yourself, such as in a test,

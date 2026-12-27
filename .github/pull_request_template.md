@@ -1,4 +1,4 @@
-<!-- Title: a Conventional Commit, for example "feat(scheduler): pause a job after 5 failures". -->
+<!-- Title: a Conventional Commit, for example "feat(desktop): add the command palette". -->
 
 Ticket: <!-- for example 01-04 -->
 

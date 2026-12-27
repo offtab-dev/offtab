@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { appPathSchema } from './app-path.ts';
-import { jobSchema } from './job-schema.ts';
 import { uiSchema } from './ui-schema.ts';
 
 const MAX_NAME_LENGTH = 64;
@@ -45,7 +44,6 @@ const permissionsSchema = z.looseObject({
   notifications: z.boolean().default(false).describe('Send notifications.'),
   storage: z.boolean().default(false).describe('Save data on the computer.'),
   secrets: z.boolean().default(false).describe('Store secrets, such as access tokens.'),
-  schedules: z.boolean().default(false).describe('Run jobs on a schedule.'),
   backend: z.boolean().default(false).describe('Run a program in the background.'),
   network: z
     .array(z.string().regex(HOST_NAME, 'must be a host name only, such as "api.github.com"'))
@@ -67,11 +65,6 @@ const setupSchema = z.looseObject({
     .describe("A JSON Schema for the app's config."),
 });
 
-type Job = z.infer<typeof jobSchema>;
-
-const hasUniqueNames = (jobs: readonly Job[]): boolean =>
-  new Set(jobs.map((job) => job.name)).size === jobs.length;
-
 /** `app.json`, version 1. Unknown fields are kept, so newer manifests still load. */
 export const manifestSchema = z.looseObject({
   name: z
@@ -92,11 +85,6 @@ export const manifestSchema = z.looseObject({
 
   ui: uiSchema.optional().describe("The app's pages."),
   backend: backendSchema.optional().describe('A program that runs in the background.'),
-  crons: z
-    .array(jobSchema)
-    .refine(hasUniqueNames, 'must not use the same job name twice')
-    .default([])
-    .describe('Jobs that run on a schedule.'),
   permissions: permissionsSchema.prefault({}).describe('What the app needs to use.'),
   setup: setupSchema.optional().describe('Shell commands that run in the app folder.'),
 

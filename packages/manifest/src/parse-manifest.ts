@@ -37,7 +37,7 @@ const describeIssue: z.core.$ZodErrorMap = (issue) => {
   return undefined;
 };
 
-/** Writes a path the way it looks in code: `crons[0].every`. */
+/** Writes a path the way it looks in code: `ui.pages[0].route`. */
 const formatPath = (path: readonly PropertyKey[]): string =>
   path
     .map((key) => (typeof key === 'number' ? `[${String(key)}]` : `.${String(key)}`))
