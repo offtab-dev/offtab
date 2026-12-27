@@ -50,6 +50,7 @@ const PermissionRow = ({
 /** What an app may do. The user can turn off each one, without turning off the app. */
 export const PermissionSettings = ({ app, grants }: PermissionSettingsProps) => {
   const permissions = describePermissions(grants.permissions);
+  const note = permissionsNote(permissions);
   return (
     <SettingsSection title="Permissions">
       {permissions.length > 0 && (
@@ -64,7 +65,7 @@ export const PermissionSettings = ({ app, grants }: PermissionSettingsProps) => 
           ))}
         </SettingsCard>
       )}
-      <p className="m-0 text-xs text-muted">{permissionsNote(permissions)}</p>
+      {note !== undefined && <p className="m-0 text-xs text-muted">{note}</p>}
     </SettingsSection>
   );
 };

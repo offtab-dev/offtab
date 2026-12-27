@@ -9,6 +9,7 @@ import { useAppSwitchStore } from './app-switch-store';
 import { Commands } from './approval-sections';
 import { useAppsStore } from './apps-store';
 import { PermissionSettings } from './permission-settings';
+import { ReviewNotice } from './review-notice';
 import { useApproval } from './use-approval';
 
 const ICON_SIZE = 14;
@@ -85,6 +86,7 @@ const Details = ({ app }: AppProps) => (
       Manage apps
     </Link>
     <Header app={app} />
+    <ReviewNotice app={app} />
     <OwnSettingsLink app={app} />
     {app.problems.length > 0 && <Problems problems={app.problems} />}
     <AppSettings app={app} />

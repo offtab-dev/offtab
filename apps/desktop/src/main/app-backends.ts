@@ -19,7 +19,7 @@ const createReviewWarning = (logger: Logger) => {
     if (isApproved) warned.delete(name);
     if (isApproved || warned.has(name)) return;
     warned.add(name);
-    logger.warn("A backend can't run until its app is reviewed. Turn the app off and on.", {
+    logger.warn("A backend can't run until its app is reviewed. Go to its page in Manage apps.", {
       app: name,
     });
   };

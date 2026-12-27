@@ -97,13 +97,8 @@ test('an app with no pages has its backend on its tile, and its logs in the pale
 
   await addApp(home, WITH_BACKEND);
   await expect(window.getByText('Needs review', { exact: true })).toBeVisible();
-  await expect(window.getByRole('main')).toContainText('Turn the app off and on');
-
-  const toggle = window.getByRole('switch', { name: 'Enable Hello' });
-  await toggle.click();
-  await expect(toggle).not.toBeChecked();
-  await toggle.click();
-  await window.getByRole('dialog').getByRole('button', { name: 'Turn on' }).click();
+  await window.getByRole('button', { name: 'Review permissions' }).click();
+  await window.getByRole('dialog').getByRole('button', { name: 'Approve' }).click();
   await expect(window.getByText('Running', { exact: true })).toBeVisible(READY);
   await window.getByRole('main').getByRole('link', { name: 'Manage apps' }).click();
   await expect(window.getByRole('listitem').getByTitle('Backend running')).toBeVisible();

@@ -2,6 +2,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import type { Manifest } from '@offtab/manifest/manifest-schema';
 import type { AppPageSummary, AppSummary } from '../shared/app-summary';
+import { approvalFor, isCovered } from './app-approval';
 import type { ScannedApp } from './app-scanner';
 import { shortenHome } from './apps-directory';
 import type { InstalledApp } from './installed-apps';
@@ -27,6 +28,12 @@ const groupFolders = (scanned: readonly ScannedApp[]): ReadonlyMap<string, reado
 const savedStateOf = (app: InstalledApp | undefined): 'new' | 'enabled' | 'disabled' => {
   if (!app?.approved) return 'new';
   return app.isEnabled ? 'enabled' : 'disabled';
+};
+
+/** Only for an app that's on. Any other is reviewed when it's turned on. */
+const asksForMore = (app: InstalledApp | undefined, manifest: Manifest): boolean => {
+  if (!app?.isEnabled || !app.approved) return false;
+  return !isCovered(app.approved, approvalFor(manifest));
 };
 
 const uiFileUrl = (name: string, path: string): string => {
@@ -70,7 +77,7 @@ const summariseInvalid = (
   const saved = lastManifest && installed.get(lastManifest.name);
   if (lastManifest && saved?.folder === folder) {
     const { isEnabled, isDevMode } = saved;
-    return { ...broken, ...describe(lastManifest), isEnabled, isDevMode };
+    return { ...broken, ...describe(lastManifest), isEnabled, isDevMode, needsReview: false };
   }
   const unknown = {
     name: null,
@@ -82,7 +89,8 @@ const summariseInvalid = (
     isIsolated: false,
     styles: [],
   };
-  return { ...broken, ...unknown, displayName: folder, isEnabled: false, isDevMode: false };
+  const off = { isEnabled: false, isDevMode: false, needsReview: false };
+  return { ...broken, ...unknown, ...off, displayName: folder };
 };
 
 const summariseFound = (
@@ -101,10 +109,12 @@ const summariseFound = (
   const others = (foldersByName.get(name) ?? []).filter((each) => each !== folder);
   if (others.length > 0) {
     const problem = `Another folder has an app with the same name, "${name}": ${others.join(', ')}`;
-    return { ...summary, state: 'conflict', isEnabled: false, problems: [problem] };
+    const off = { isEnabled: false, needsReview: false };
+    return { ...summary, ...off, state: 'conflict', problems: [problem] };
   }
   const state = savedStateOf(saved);
-  return { ...summary, state, isEnabled: state === 'enabled', problems: [] };
+  const needsReview = asksForMore(saved, result.manifest);
+  return { ...summary, state, isEnabled: state === 'enabled', needsReview, problems: [] };
 };
 
 const summariseMissing = (name: string, app: InstalledApp, location: string): AppSummary => ({
@@ -122,6 +132,7 @@ const summariseMissing = (name: string, app: InstalledApp, location: string): Ap
   state: 'missing',
   isEnabled: false,
   isDevMode: false,
+  needsReview: false,
   problems: [],
 });
 

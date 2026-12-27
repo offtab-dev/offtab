@@ -2,7 +2,8 @@ import { manifestSchema } from '@offtab/manifest/manifest-schema';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { UsableApp } from './app-catalogue';
 import type { AppSummary } from '../shared/app-summary';
-import { AppLifecycle, approvalFor } from './app-lifecycle';
+import { approvalFor } from './app-approval';
+import { AppLifecycle } from './app-lifecycle';
 import type { CommandResult } from './command-runner';
 import type { HookRun } from './hook-runner';
 import type { InstalledApp } from './installed-apps';
@@ -92,6 +93,24 @@ describe('enable', () => {
     await lifecycle.disable('hello');
     await lifecycle.enable('hello');
     expect(commandsRun()).toEqual(['install', 'enable', 'disable', 'enable']);
+  });
+
+  it('approves a change to an app that is on, without turning it off', async () => {
+    await lifecycle.enable('hello', currentApproval());
+    setManifest({ ...ALL_HOOKS, onUpdate: 'new update' }, '2.0.0');
+    await expect(lifecycle.enable('hello')).rejects.toMatchObject({ code: 'APP_NEEDS_REVIEW' });
+    steps = [];
+    await lifecycle.enable('hello', currentApproval());
+    expect(steps).toEqual(['hold hello', 'new update', 'release hello']);
+    expect(saved.get('hello')).toMatchObject({ isEnabled: true, lastSeenVersion: '2.0.0' });
+  });
+
+  it('needs no review when an app asks for less', async () => {
+    await lifecycle.enable('hello', currentApproval());
+    await lifecycle.disable('hello');
+    setManifest({ onEnable: 'enable' });
+    await lifecycle.enable('hello');
+    expect(saved.get('hello')?.approved).toEqual(currentApproval());
   });
 
   it('lets the hooks use what was just agreed to, but only until they finish', async () => {
@@ -302,6 +321,7 @@ describe('forget', () => {
     state,
     isEnabled: state === 'enabled',
     isDevMode: false,
+    needsReview: false,
     problems: [],
   });
 

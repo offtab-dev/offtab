@@ -10,9 +10,11 @@ interface ReviewDialogProps {
   readonly onClose: () => void;
 }
 
-/** Shows what an app can do before it's turned on. Nothing runs until the user agrees. */
+/** Shows what an app asks for. Nothing new runs until the user agrees. */
 export const ReviewDialog = ({ app, name, onClose }: ReviewDialogProps) => {
   const { review, problem, isEnabling, approve } = useReview(name, onClose);
+
+  const agreeLabel = app.isEnabled ? 'Approve' : 'Turn on';
 
   const close = (): void => {
     if (!isEnabling) onClose();
@@ -34,7 +36,7 @@ export const ReviewDialog = ({ app, name, onClose }: ReviewDialogProps) => {
               if (review) void approve(review);
             }}
           >
-            {isEnabling ? 'Setting up…' : 'Turn on'}
+            {isEnabling ? 'Setting up…' : agreeLabel}
           </Button>
         </>
       }

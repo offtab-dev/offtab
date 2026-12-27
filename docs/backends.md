@@ -346,7 +346,8 @@ Any program or web page on the computer can then call your backend, so stop it w
 - It stops when your app is turned off or Offtab quits. On Linux and macOS it gets `SIGTERM`, then 5
   seconds to finish. On Windows it's stopped at once.
 - If Offtab crashes, your backend is stopped too. On Windows, programs it started may keep running.
-- If you add a backend to an app that's already on, turn the app off and on to review it.
+- If you add a backend to an app that's already on, choose **Review permissions** on its page in
+  **Manage apps**. The backend starts once you approve it.
 
 ## Python
 

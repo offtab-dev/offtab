@@ -65,9 +65,7 @@ export const createPermissionCheck = ({
     }
     if (approval.permissions[permission] === true) return;
     if (catalogue.find(name)?.manifest.permissions[permission] === true) {
-      refuse(
-        `The user hasn't agreed to "${permission}" yet. Turn the app off and on to review it.`,
-      );
+      refuse(`The user hasn't agreed to "${permission}" yet. Review the app in Manage apps.`);
     }
     refuse(`Add "${permission}": true to "permissions" in app.json.`);
   };

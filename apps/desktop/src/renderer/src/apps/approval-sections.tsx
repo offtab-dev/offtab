@@ -12,11 +12,12 @@ const HOOK_LABELS = {
 
 export const Permissions = ({ permissions }: Pick<AppApproval, 'permissions'>) => {
   const descriptions = describePermissions(permissions);
+  const note = permissionsNote(descriptions);
   return (
     <section>
       <h2 className="m-0 font-semibold">Permissions</h2>
-      <p className="mt-0.5 mb-2 text-xs text-muted">{permissionsNote(descriptions)}</p>
-      <ul className="m-0 flex list-disc flex-col gap-1 pl-5">
+      {note !== undefined && <p className="m-0 mt-0.5 text-xs text-muted">{note}</p>}
+      <ul className="m-0 mt-2 flex list-disc flex-col gap-1 pl-5">
         {descriptions.map(({ label, detail }) => (
           <li key={label} className="wrap-anywhere">
             {label}

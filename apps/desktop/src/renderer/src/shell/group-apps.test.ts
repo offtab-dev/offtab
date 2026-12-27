@@ -17,6 +17,7 @@ const appWith = (name: string, changes: Partial<AppSummary> = {}): AppSummary =>
   state: 'enabled',
   isEnabled: true,
   isDevMode: false,
+  needsReview: false,
   problems: [],
   ...changes,
 });

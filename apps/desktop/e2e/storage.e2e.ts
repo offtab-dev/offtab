@@ -2,6 +2,7 @@ import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { ElectronApplication, Page } from '@playwright/test';
 import type * as offtab from 'offtab';
+import type { OfftabApi } from '../src/preload';
 import { expect, quit, test } from './fixtures';
 import { openDetails, sidebarLink } from './links';
 import type { TestHome } from './test-home';
@@ -134,6 +135,49 @@ test('without the permission, neither the page nor the backend can use its data'
   await permission.click();
   await expect(permission).toBeChecked();
   expect(await askBackend(window)).toMatchObject([{ team: 'Everton' }, 'page']);
+});
+
+const notifyFrom = (window: Page): Promise<void> =>
+  window.evaluate(async () => {
+    const { offtab: api } = globalThis as unknown as { offtab: OfftabApi };
+    const notification = { app: 'hello', title: 'Goal', body: '', target: null };
+    await api.invoke('notifications.send', notification);
+  });
+
+test('an app that asks for more keeps what it had until the user approves', async ({
+  home,
+  window,
+}) => {
+  await installApp(home);
+  await turnOn(window);
+  await window.getByRole('button', { name: 'Notifications' }).click();
+  await window.getByRole('switch', { name: 'Do not disturb' }).click();
+  await window.keyboard.press('Escape');
+  await openPage(window);
+  const page = storageIn(window);
+  await openDetails(window, 'Hello');
+  const main = window.getByRole('main');
+  const review = main.getByRole('button', { name: 'Review permissions' });
+  await expect(main.getByText('Folder', { exact: true })).toBeVisible();
+  await expect(review).toBeHidden();
+
+  const permissions = { ...MANIFEST.permissions, notifications: true };
+  const manifest = JSON.stringify({ ...MANIFEST, permissions });
+  await writeFile(join(home.dir, 'offtab-apps', 'hello', 'app.json'), manifest);
+  await expect(review).toBeVisible();
+  await expect(main).not.toContainText('Send you notifications');
+  await page.saveData('kept');
+  expect(await askBackend(window)).toMatchObject([{}, 'kept']);
+  await expect(notifyFrom(window)).rejects.toThrow('hasn\'t agreed to "notifications" yet');
+
+  await review.click();
+  const dialog = window.getByRole('dialog', { name: 'Review Hello' });
+  await expect(dialog).toContainText('Send you notifications');
+  await dialog.getByRole('button', { name: 'Approve' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(review).toBeHidden();
+  await expect(main.getByRole('switch', { name: 'Send you notifications' })).toBeChecked();
+  await notifyFrom(window);
 });
 
 interface PageSecrets {

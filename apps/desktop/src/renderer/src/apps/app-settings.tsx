@@ -16,9 +16,8 @@ const BackendRow = ({ app }: AppProps) => {
   if (!status) return null;
 
   const { label, tone, actions } = STATUS_DESCRIPTIONS[status];
-  const review = 'Turn the app off and on to review its backend.';
   return (
-    <SettingsRow label="Backend" {...(status === 'needs-review' && { description: review })}>
+    <SettingsRow label="Backend">
       <Badge tone={tone}>{label}</Badge>
       {actions.map((action) => (
         <Button key={action} onClick={() => void control(app, action)}>

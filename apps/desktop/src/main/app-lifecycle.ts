@@ -2,9 +2,9 @@ import { isDeepStrictEqual } from 'node:util';
 import type { Manifest } from '@offtab/manifest/manifest-schema';
 import type { AppApproval, AppGrants } from '../shared/app-approval';
 import { OfftabError } from '../shared/errors';
-import { HOOK_NAMES } from '../shared/hook-names';
 import type { HookName } from '../shared/hook-names';
 import type { PermissionName } from '../shared/permissions';
+import { approvalFor, isCovered } from './app-approval';
 import type { AppBackends } from './app-backends';
 import type { AppCatalogue, UsableApp } from './app-catalogue';
 import type { CommandResult } from './command-runner';
@@ -33,17 +33,6 @@ const timeoutSecondsOf = (hook: HookName, { setup }: Manifest): number => {
   return INSTALL_TIMEOUT_SECONDS;
 };
 
-/** Everything the user must agree to before the app runs. */
-export const approvalFor = ({ permissions, backend, setup }: Manifest): AppApproval => {
-  const hooks: AppApproval['hooks'] = {};
-  for (const hook of HOOK_NAMES) {
-    const command = setup?.[hook];
-    if (command !== undefined) hooks[hook] = command;
-  }
-  // Asked for even if the app forgot to, because a backend can do anything a program can.
-  return { permissions: backend ? { ...permissions, backend: true } : permissions, hooks };
-};
-
 const failureMessage = (
   name: string,
   hook: HookName,
@@ -55,6 +44,18 @@ const failureMessage = (
     return `${hook} took longer than ${String(seconds)} seconds, so Offtab stopped it. ${log}`;
   }
   return `${hook} failed. ${log}`;
+};
+
+/** Whether the user agreed to what an app asks for, either just now or the last time. */
+const hasAgreed = (
+  asked: AppApproval,
+  justApproved: AppApproval | undefined,
+  lastApproved: AppApproval | null | undefined,
+): boolean => {
+  // It must match exactly, in case the app changed while the user was reading the review.
+  if (justApproved) return isDeepStrictEqual(justApproved, asked);
+  if (lastApproved) return isCovered(lastApproved, asked);
+  return false;
 };
 
 /** Turns apps on and off, and runs their setup hooks. Only runs commands the user approved. */
@@ -96,14 +97,15 @@ export class AppLifecycle {
 
   /**
    * Enables an app. `approval` is what the user just agreed to. It's needed for a new app, and
-   * when the permissions or hooks have changed since. If a hook fails, the app stays disabled.
+   * when the app asks for more than last time. If a hook fails, the app stays disabled. For an app
+   * that's already on, this only saves the new approval, and runs `onUpdate` if it's due.
    */
   async enable(name: string, approval?: AppApproval): Promise<void> {
     await this.exclusively(name, async () => {
       const app = await this.findApp(name);
       const current = approvalFor(app.manifest);
       const saved = this.deps.installedApps.getAll().get(name);
-      if (!isDeepStrictEqual(approval ?? saved?.approved, current)) {
+      if (!hasAgreed(current, approval, saved?.approved)) {
         throw new OfftabError('APP_NEEDS_REVIEW', 'Review this app before you enable it.');
       }
 
@@ -197,7 +199,10 @@ export class AppLifecycle {
     const { version } = app.manifest;
     // Saved only once the hook works, so a failed install is still a new app.
     if (!saved?.approved) await this.runOrThrow(app, 'onInstall', approved);
-    else if (saved.lastSeenVersion !== version) await this.runOrThrow(app, 'onUpdate', approved);
+    else if (saved.lastSeenVersion !== version) {
+      await this.deps.backends.hold(app.manifest.name);
+      await this.runOrThrow(app, 'onUpdate', approved);
+    }
     const installed: InstalledApp = {
       isEnabled: saved?.isEnabled ?? false,
       folder: app.folder,

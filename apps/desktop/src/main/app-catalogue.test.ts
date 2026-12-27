@@ -58,6 +58,20 @@ const statesByFolder = async (): Promise<Record<string, string>> => {
   return Object.fromEntries(catalogue.list().map(({ folder, state }) => [folder, state]));
 };
 
+it('says when an app that is on asks for more than was agreed to', async () => {
+  const needsReview = async (): Promise<boolean | undefined> => {
+    await catalogue.refresh();
+    return catalogue.list()[0]?.needsReview;
+  };
+  await addApp('one', manifestOf('one'));
+  install('one');
+  expect(await needsReview()).toBe(false);
+  await addApp('one', manifestOf('one', { permissions: { storage: true } }));
+  expect(await needsReview()).toBe(true);
+  install('one', { isEnabled: false });
+  expect(await needsReview()).toBe(false);
+});
+
 it('finds folders with an app.json, and shows them as new', async () => {
   await addApp('one', manifestOf('one'));
   await addApp('.hidden', manifestOf('hidden'));
