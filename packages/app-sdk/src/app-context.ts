@@ -1,3 +1,4 @@
+import type { AppNetwork } from './app-network.ts';
 import type { AppNotifications } from './app-notifications.ts';
 import type { AppSecrets } from './app-secrets.ts';
 import type { AppStorage } from './app-storage.ts';
@@ -12,7 +13,7 @@ export interface AppInfo {
 export type Theme = 'dark' | 'light';
 
 /** What Offtab gives each page. The React hooks read the same object. */
-export interface AppContext extends AppNotifications, AppStorage, AppSecrets {
+export interface AppContext extends AppNotifications, AppStorage, AppSecrets, AppNetwork {
   readonly app: AppInfo;
   readonly getTheme: () => Theme;
   /** Calls `listener` when the theme changes. Returns a function that stops it. */

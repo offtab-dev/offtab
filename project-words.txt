@@ -12,6 +12,7 @@ importmap
 lefthook
 matchday
 menuitemcheckbox
+meteo
 nosniff
 nvmrc
 offtab

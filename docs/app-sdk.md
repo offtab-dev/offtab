@@ -24,6 +24,7 @@ npm install --save-dev ../offtab/packages/app-sdk
 | `useNotifications()`   | `context`                         | [Sends and reads notifications](#notifications)                                            |
 | `useStorage()`         | `context`                         | [Saves settings and data](#settings-and-data)                                              |
 | `useSecrets()`         | `context`                         | [Saves passwords and tokens](#secrets)                                                     |
+| `useNetwork()`         | `context`                         | [Calls websites and APIs](#websites-and-apis)                                              |
 | `usePortalContainer()` | `context.portalContainer`         | Where to put menus and dialogs in an [isolated app](styling.md#give-your-app-its-own-look) |
 | `loadFonts(fonts)`     | `loadFonts(fonts)`                | Loads [fonts](styling.md#fonts) from your app's files                                      |
 
@@ -213,6 +214,58 @@ In React, [`SettingsSecret`](#settings-page) does all this for you.
   `SECRET_UNAVAILABLE`, so ask the user to enter it again.
 - Add `"secrets": true` to your [permissions](app-json.md#permissions).
 
+## Websites and APIs
+
+List the hosts your page calls in your [permissions](app-json.md#permissions):
+
+```json
+"permissions": { "network": ["api.open-meteo.com"] }
+```
+
+Then use Offtab's `fetch`. In React, get it from `useNetwork()`. In `mount(element, context)`, it's
+`context.fetch`.
+
+```jsx
+import { useNetwork } from '@offtab/app-sdk';
+import { useEffect, useState } from 'react';
+
+const FORECAST =
+  'https://api.open-meteo.com/v1/forecast?latitude=53.4&longitude=-3&current=temperature_2m';
+
+const Weather = () => {
+  const { fetch } = useNetwork();
+  const [forecast, setForecast] = useState(null);
+
+  useEffect(() => {
+    const load = async () => {
+      const response = await fetch(FORECAST);
+      setForecast(await response.json());
+    };
+    void load();
+  }, [fetch]);
+
+  if (!forecast) return null;
+  return <p>{forecast.current.temperature_2m}°C</p>;
+};
+
+export default Weather;
+```
+
+It works like the browser's `fetch`, with these differences:
+
+- It only connects to the hosts you list, on any port. `example.com` doesn't include
+  `api.example.com`. If a site redirects to a host you haven't listed, the call fails.
+- The site doesn't need to allow your page with CORS.
+- It doesn't send or save cookies.
+- The answer arrives all at once, so you can't stream it. Use your [backend](backends.md) for that.
+- If it can't connect, it fails with `NETWORK_ERROR`.
+
+The browser's own `fetch` can't reach the internet from a page. Offtab blocks it for every app. Images,
+styles and fonts from other sites are blocked too, so put those files in your app.
+
+Don't put a password or token in your page, because other apps' pages could read it. Call sites that
+need one from your backend.
+
 ## Components
 
 These React components look like Offtab and follow its theme:
@@ -336,18 +389,18 @@ The [Hello React example](../examples/hello-react) has a Settings page to copy f
 
 ## Permissions
 
-Notifications, storage and secrets each need a [permission](app-json.md#permissions) in `app.json`.
-Without it, a call fails with an error such as
+Notifications, storage, secrets and the internet each need a
+[permission](app-json.md#permissions) in `app.json`. Without it, a call fails with an error such as
 `PERMISSION_DENIED: Add "storage": true to "permissions" in app.json.`
 
 - The user can turn a permission off at any time in Manage apps. The next call then fails, so show the
   error or carry on without the feature.
-- Apps' pages share one window, so permissions can't stop a page that sets out to get around them.
-  Only turn on apps you trust.
+- Apps' pages share one window, so permissions can't stop a page that sets out to get around them. For
+  example, it could pretend to be another app, and call that app's hosts. Only turn on apps you trust.
 
 ## SDK level
 
-`SDK_LEVEL` is a number that goes up when Offtab adds something. It's 7 now. Check it before you use
+`SDK_LEVEL` is a number that goes up when Offtab adds something. It's 8 now. Check it before you use
 something newer.
 
 | Level | What it added                                               |
@@ -359,3 +412,4 @@ something newer.
 | 5     | `useStorage()`, and the settings and data functions         |
 | 6     | `useSecrets()` and the secret functions                     |
 | 7     | The settings components                                     |
+| 8     | `useNetwork()` and `fetch`                                  |

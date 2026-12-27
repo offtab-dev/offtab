@@ -3,7 +3,7 @@ import { beforeEach, expect, it } from 'vitest';
 import type { AppApproval } from '../shared/app-approval';
 import { ipcContract } from '../shared/ipc-contract';
 import type { IpcChannel } from '../shared/ipc-contract';
-import { CHANNEL_PERMISSIONS, createPermissionCheck } from './app-permissions';
+import { CHANNEL_PERMISSIONS, createHostCheck, createPermissionCheck } from './app-permissions';
 import type { InstalledApp } from './installed-apps';
 import type { IpcCaller } from './ipc-dispatcher';
 
@@ -19,7 +19,7 @@ const approvalOf = (permissions: AppApproval['permissions']): AppApproval => ({
   hooks: {},
 });
 
-const check = createPermissionCheck({
+const deps: Parameters<typeof createHostCheck>[0] = {
   catalogue: {
     find: (name) => {
       const details = { name, version: '1.0.0', displayName: 'Hello', description: 'Hi.' };
@@ -29,10 +29,16 @@ const check = createPermissionCheck({
   },
   installedApps: { getAll: () => new Map(app && [['hello', app]]) },
   findPending: () => pending,
-});
+};
+const check = createPermissionCheck(deps);
+const checkHost = createHostCheck(deps);
 
 const calling = (caller: IpcCaller, channel: IpcChannel, request?: unknown) => () => {
   check(caller, channel, request);
+};
+
+const connecting = (url: string) => () => {
+  checkHost('hello', new URL(url));
 };
 
 beforeEach(() => {
@@ -87,4 +93,23 @@ it('uses what was just agreed to while an app is set up', () => {
 
 it("refuses a page that doesn't say which app it is", () => {
   expect(calling(PAGE, 'app.setData', { key: 'a', value: 1 })).toThrow('Only an app');
+});
+
+it('allows only the hosts the user agreed to', () => {
+  if (app) app = { ...app, approved: approvalOf({ network: ['api.a.com'] }) };
+  expect(connecting('https://api.a.com/teams')).not.toThrow();
+  expect(connecting('http://API.a.com:8080')).not.toThrow();
+  const others = ['https://a.com', 'https://x.api.a.com', 'https://api.a.com.b.com'];
+  others.push('https://api.a.com@b.com', 'https://api.a.com.');
+  for (const url of others) expect(connecting(url)).toThrow(/^Add ".*" to "network"/);
+  expect(connecting('file:///etc/passwd')).toThrow('starts with https://');
+
+  asksFor = { network: ['api.a.com', 'b.com'] };
+  expect(connecting('https://b.com')).toThrow('hasn\'t agreed to "b.com" yet');
+  if (app) app = { ...app, revoked: ['network'] };
+  expect(connecting('https://api.a.com')).toThrow('turned off this app\'s "network"');
+});
+
+it('allows no hosts without the permission', () => {
+  expect(connecting('https://a.com')).toThrow('Add "a.com" to "network"');
 });

@@ -5,7 +5,8 @@ import { handleApps } from './app-handlers';
 import { handleBackends } from './backend-handlers';
 import type { Apps } from './app-handlers';
 import { APP_DATA_DIR, APP_SECRETS_DIR } from './app-data';
-import { createPermissionCheck } from './app-permissions';
+import { createAppFetch } from './app-fetch';
+import { createHostCheck, createPermissionCheck } from './app-permissions';
 import { createAppSecrets } from './app-secrets';
 import type { AppStateStore } from './app-state';
 import { createAppStorage } from './app-storage';
@@ -17,10 +18,12 @@ import { IpcDispatcher } from './ipc-dispatcher';
 import type { AccessCheck } from './ipc-dispatcher';
 import { showKeyringHintOnce } from './keyring-hint';
 import type { Logger } from './logger';
+import { handleNetwork } from './network-handlers';
 import { handleNotifications } from './notification-handlers';
 import type { NotificationStore } from './notification-store';
 import type { Notifier } from './notifier';
 import { secretCipher } from './secret-cipher';
+import { sendRequest } from './send-request';
 import { handleStorage } from './storage-handlers';
 import { applyTheme } from './window-theme';
 
@@ -90,10 +93,8 @@ export const createDispatcher = ({
   window,
   logger,
 }: HandlerDeps): IpcDispatcher => {
-  const dispatcher = createLoggingDispatcher(
-    createPermissionCheck({ ...apps, findPending: apps.lifecycle.findPending }),
-    logger,
-  );
+  const permissionDeps = { ...apps, findPending: apps.lifecycle.findPending };
+  const dispatcher = createLoggingDispatcher(createPermissionCheck(permissionDeps), logger);
   handleAppInfo(dispatcher);
   const badges = createBadges(apps.catalogue);
   handleApps(dispatcher, apps, badges);
@@ -107,6 +108,9 @@ export const createDispatcher = ({
   });
   handleAppCalls(dispatcher, { badges, notifications, notifier, secrets, storage });
   handleStorage(dispatcher, { storage, secrets, catalogue: apps.catalogue });
+  const checkHost = createHostCheck(permissionDeps);
+  const appFetch = createAppFetch({ checkHost, send: sendRequest });
+  handleNetwork(dispatcher, { appFetch, catalogue: apps.catalogue });
   handleBackends(dispatcher, apps);
   handleFolders(dispatcher, {
     appsDirectory,

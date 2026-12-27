@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import type { AppContext, AppInfo, Theme } from './app-context.ts';
+import type { AppNetwork } from './app-network.ts';
 import type { AppNotifications } from './app-notifications.ts';
 import type { AppSecrets } from './app-secrets.ts';
 import type { AppStorage } from './app-storage.ts';
@@ -33,6 +34,9 @@ export const useStorage = (): AppStorage => useAppContext();
 
 /** `hasSecret`, `setSecret` and `deleteSecret`. They stay the same between renders. */
 export const useSecrets = (): AppSecrets => useAppContext();
+
+/** `fetch`, for calling websites and APIs. It stays the same between renders. */
+export const useNetwork = (): AppNetwork => useAppContext();
 
 /** Where to put menus and dialogs, so an isolated app's styles reach them. */
 export const usePortalContainer = (): HTMLElement => useAppContext().portalContainer;

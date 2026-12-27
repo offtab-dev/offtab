@@ -5,6 +5,7 @@ import type { AppSummary } from '../../../shared/app-summary';
 import { useThemeStore } from '../theme/theme-store';
 import { appPagePath } from '../../../shared/app-page-path';
 import { createAppNotifications } from '../notifications/app-notifications';
+import { createAppNetwork } from './create-app-network';
 import { createAppStorage } from './create-app-storage';
 import { useNavBadgeStore } from './nav-badge-store';
 
@@ -30,6 +31,7 @@ export const usePageContext = (app: AppSummary, portalContainer: HTMLElement): A
       portalContainer,
       ...createAppNotifications(name),
       ...createAppStorage(name),
+      ...createAppNetwork(name),
     }),
     [name, displayName, version, navigate, portalContainer],
   );

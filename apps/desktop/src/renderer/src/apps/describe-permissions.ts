@@ -14,7 +14,7 @@ const DESCRIPTIONS: Readonly<Record<PermissionName, Omit<PermissionDescription, 
   secrets: { label: 'Store secrets', detail: 'Such as access tokens.' },
   backend: {
     label: 'Run a program in the background',
-    detail: 'It has full access to your files.',
+    detail: 'It has full access to your files and the internet.',
   },
   network: { label: 'Connect to the internet' },
 };
@@ -34,12 +34,3 @@ export const describePermissions = (
       const hosts = name === 'network' && Array.isArray(value) && { detail: value.join(', ') };
       return { name, ...DESCRIPTIONS[name], ...hosts };
     });
-
-/** What to say about the list. */
-export const permissionsNote = (
-  permissions: readonly PermissionDescription[],
-): string | undefined => {
-  if (permissions.length === 0) return 'None.';
-  const usesNetwork = permissions.some(({ name }) => name === 'network');
-  return usesNetwork ? "Offtab doesn't block internet access yet." : undefined;
-};

@@ -7,6 +7,7 @@ import { newNotificationSchema, notificationSchema } from './notification';
 import { notificationLimitsSchema } from './notification-limits';
 import { PERMISSION_NAMES } from './permissions';
 import { THEME_CHOICES } from './theme';
+import { webAnswerSchema, webRequestSchema } from './web-request';
 
 const nameSchema = z.object({ name: z.string() });
 const nameAndKeySchema = nameSchema.extend({ key: z.string() });
@@ -184,6 +185,11 @@ export const ipcContract = {
     response: z.undefined(),
   },
   'secrets.delete': { request: nameAndKeySchema, response: z.undefined() },
+  /** Checks the host itself, and any that the site redirects to. */
+  'network.fetch': {
+    request: nameSchema.extend({ request: webRequestSchema }),
+    response: webAnswerSchema,
+  },
   'ui.setDoNotDisturb': { request: z.object({ isOn: z.boolean() }), response: z.undefined() },
   'ui.setTheme': { request: z.object({ theme: z.enum(THEME_CHOICES) }), response: z.undefined() },
 } as const;

@@ -50,21 +50,27 @@ const refuse = (message: string): never => {
   throw new OfftabError('PERMISSION_DENIED', message);
 };
 
+/** What the user agreed to. Refuses if they turned this permission off since. */
+const findApproval = (
+  { installedApps, findPending }: PermissionDeps,
+  name: string,
+  permission: PermissionName,
+): AppApproval => {
+  const saved = installedApps.getAll().get(name);
+  const approval = findPending(name) ?? saved?.approved;
+  if (!approval) throw new OfftabError('APP_UNAVAILABLE', "That app isn't on.");
+  if (saved?.revoked.includes(permission)) {
+    refuse(`The user turned off this app's "${permission}" permission.`);
+  }
+  return approval;
+};
+
 /** Refuses calls that need a permission the app doesn't have. */
-export const createPermissionCheck = ({
-  catalogue,
-  installedApps,
-  findPending,
-}: PermissionDeps): AccessCheck => {
+export const createPermissionCheck = (deps: PermissionDeps): AccessCheck => {
   const check = (name: string, permission: PermissionName): void => {
-    const saved = installedApps.getAll().get(name);
-    const approval = findPending(name) ?? saved?.approved;
-    if (!approval) throw new OfftabError('APP_UNAVAILABLE', "That app isn't on.");
-    if (saved?.revoked.includes(permission)) {
-      refuse(`The user turned off this app's "${permission}" permission.`);
-    }
+    const approval = findApproval(deps, name, permission);
     if (approval.permissions[permission] === true) return;
-    if (catalogue.find(name)?.manifest.permissions[permission] === true) {
+    if (deps.catalogue.find(name)?.manifest.permissions[permission] === true) {
       refuse(`The user hasn't agreed to "${permission}" yet. Review the app in Manage apps.`);
     }
     refuse(`Add "${permission}": true to "permissions" in app.json.`);
@@ -75,3 +81,24 @@ export const createPermissionCheck = ({
     if (permission) check(callingApp(caller, request), permission);
   };
 };
+
+const WEB_PROTOCOLS = new Set(['https:', 'http:']);
+const hostsSchema = z.array(z.string()).catch([]);
+
+/** Throws an `OfftabError` if the app may not connect to this address. */
+export type HostCheck = (name: string, url: URL) => void;
+
+/** Allows the hosts in an app's `network` permission, on any port. */
+export const createHostCheck =
+  (deps: PermissionDeps): HostCheck =>
+  (name, { protocol, hostname }) => {
+    if (!WEB_PROTOCOLS.has(protocol)) {
+      throw new OfftabError('INVALID_URL', 'Use an address that starts with https:// or http://.');
+    }
+    const approval = findApproval(deps, name, 'network');
+    if (hostsSchema.parse(approval.permissions.network).includes(hostname)) return;
+    if (deps.catalogue.find(name)?.manifest.permissions.network.includes(hostname)) {
+      refuse(`The user hasn't agreed to "${hostname}" yet. Review the app in Manage apps.`);
+    }
+    refuse(`Add "${hostname}" to "network" in app.json's permissions.`);
+  };

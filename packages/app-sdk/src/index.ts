@@ -1,4 +1,5 @@
 export type { AppContext, AppInfo, Mount, Theme } from './app-context.ts';
+export type { AppNetwork } from './app-network.ts';
 export type { AppNotification, AppNotifications, NotifyOptions } from './app-notifications.ts';
 export type { AppSecrets } from './app-secrets.ts';
 export type { AppConfig, AppStorage } from './app-storage.ts';
@@ -34,6 +35,7 @@ export {
   useAppInfo,
   useNavBadge,
   useNavigate,
+  useNetwork,
   useNotifications,
   usePortalContainer,
   useSecrets,
