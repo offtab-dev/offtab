@@ -27,6 +27,7 @@ offs
 offtab
 popups
 prefault
+premierleague
 purelib
 pythonpath
 pythonunbuffered

@@ -1,5 +1,5 @@
-import { copyFile, cp, mkdir, readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { copyFile, cp, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { basename, join } from 'node:path';
 import type { ElectronApplication, Page } from '@playwright/test';
 import { build } from 'vite';
 import { expect, test } from './fixtures';
@@ -121,3 +121,37 @@ for (const [name, displayName] of [
     await expect(main).toContainText('Hellos so far: 1');
   });
 }
+
+test("matchday's backend gives pages the demo match, and only answers Offtab", async ({
+  home,
+  window,
+}) => {
+  const dataFolder = join(home.dir, '.offtab', 'data', 'matchday');
+  await mkdir(dataFolder, { recursive: true });
+  // The other source needs the internet.
+  await writeFile(join(dataFolder, 'config.json'), JSON.stringify({ source: 'demo' }));
+  await cp(join(EXAMPLES_DIR, 'matchday'), folderFor(home, 'matchday'), {
+    recursive: true,
+    filter: (path) => basename(path) !== 'node_modules',
+  });
+  await window.getByRole('switch', { name: 'Enable Matchday' }).click();
+  await window.getByRole('button', { name: 'Turn on' }).click();
+  const running = window.getByRole('listitem').getByTitle('Backend running');
+  await expect(running).toBeVisible({ timeout: 15_000 });
+
+  const ask = (path: string) =>
+    window.evaluate(async (url) => {
+      const response = await fetch(url);
+      return await response.json();
+    }, `offtab://apps/matchday${path}`);
+  expect(await ask('/api/status')).toEqual({ source: 'demo', gameweek: 15 });
+  expect(await ask('/api/teams')).toMatchObject([{ name: 'Everton' }, { name: 'Liverpool' }]);
+  expect(await ask('/api/fixtures?gameweek=15')).toMatchObject([
+    { home: { name: 'Everton' }, away: { name: 'Liverpool' } },
+  ]);
+
+  const [port = ''] = await readPorts(home, 'matchday');
+  const url = `http://127.0.0.1:${port}`;
+  expect((await fetch(`${url}/health`)).status).toBe(200);
+  expect((await fetch(`${url}/api/teams`)).status).toBe(401);
+});
