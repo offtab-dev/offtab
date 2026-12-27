@@ -356,11 +356,22 @@ Offtab hides some folders from your backend, your setup commands and anything th
 - `~/.gnupg`, `~/.docker`, `~/.azure` and `~/.config/gcloud`
 - `~/.offtab/secrets`, where Offtab keeps every app's [secrets](app-sdk.md#secrets)
 
-On Linux they look empty. On macOS, opening them fails with "Operation not permitted". Everything else
-is there as usual, such as `~/.ssh` and `~/.aws`.
+Everything else is there as usual, such as `~/.ssh` and `~/.aws`. The user can change this under
+**Sandbox** in Offtab's settings:
 
+| Level      | What it hides                                                                                    |
+| ---------- | ------------------------------------------------------------------------------------------------ |
+| **Auto**   | The folders above                                                                                |
+| **Strict** | Also `~/.ssh`, `~/.aws`, `~/.kube` and `~/.config/gh`, and on Linux the user's D-Bus and systemd |
+| **Off**    | Nothing                                                                                          |
+
+- On Linux, hidden folders look empty. Your programs can write to them, but the files go when the program
+  stops. On macOS, opening them fails with "Operation not permitted".
 - Your programs run as the user, but `sudo` and other programs that need more rights don't work.
-- On macOS, programs that use `sandbox-exec` themselves don't work either, such as `swift build`.
+- Docker Desktop is reached through a file in `~/.docker`, so your programs can only use it with the
+  sandbox **Off**.
+- On Linux, **Strict** also stops programs that use D-Bus, such as `notify-send` and the keyring.
+- On macOS, programs that use `sandbox-exec` themselves don't work, such as `swift build`.
 - Nothing is hidden on Windows, or on Linux systems that turn off user namespaces, such as Ubuntu
   24.04. Your app still works, and its page in **Manage apps** says so.
 - This keeps credentials out of the way, but a program that sets out to get round it can. Only turn on

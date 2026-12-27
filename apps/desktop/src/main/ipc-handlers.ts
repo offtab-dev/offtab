@@ -22,6 +22,7 @@ import { handleNetwork } from './network-handlers';
 import { handleNotifications } from './notification-handlers';
 import type { NotificationStore } from './notification-store';
 import type { Notifier } from './notifier';
+import { handleSandbox } from './sandbox-handlers';
 import { secretCipher } from './secret-cipher';
 import { sendRequest } from './send-request';
 import { handleStorage } from './storage-handlers';
@@ -112,6 +113,7 @@ export const createDispatcher = ({
   const appFetch = createAppFetch({ checkHost, send: sendRequest });
   handleNetwork(dispatcher, { appFetch, catalogue: apps.catalogue });
   handleBackends(dispatcher, apps);
+  handleSandbox(dispatcher, apps.sandbox, store);
   handleFolders(dispatcher, {
     appsDirectory,
     changeAppsDirectory: (path) => changeAppsDirectory(path, { appsDirectory, badges, ...apps }),

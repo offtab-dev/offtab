@@ -41,7 +41,11 @@ beforeEach(async () => {
     binDir: join(folder, 'bin'),
     clients: await writeClientFiles(join(folder, 'lib')),
     keeper: await createBackendKeeper(logger, join(folder, 'lib')),
-    sandbox: createSandbox({ folders: [], logger }),
+    sandbox: createSandbox({
+      hiddenPaths: { auto: [], strict: [] },
+      getLevel: () => 'auto',
+      logger,
+    }),
     callServer: { admit: () => ({ env: {}, revoke: () => undefined }) },
   });
 });

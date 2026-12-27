@@ -33,7 +33,11 @@ let clients: ClientFiles;
 
 beforeEach(async () => {
   folder = await mkdtemp(join(tmpdir(), "offtab-hook's-"));
-  const sandbox = createSandbox({ folders: [], logger });
+  const sandbox = createSandbox({
+    hiddenPaths: { auto: [], strict: [] },
+    getLevel: () => 'auto',
+    logger,
+  });
   commands = new CommandRunner(createAppLogs(join(folder, 'logs')), sandbox);
   callServer = await startAppCallServer(logger, folder);
   // The space becomes `%20` in the URL that the `node` shim passes on.

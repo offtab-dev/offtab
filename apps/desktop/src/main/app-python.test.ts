@@ -42,7 +42,11 @@ beforeEach(async () => {
   appFolder = join(folder, 'app');
   dataFolder = join(folder, 'data', 'hello');
   await mkdir(appFolder);
-  sandbox = createSandbox({ folders: [], logger });
+  sandbox = createSandbox({
+    hiddenPaths: { auto: [], strict: [] },
+    getLevel: () => 'auto',
+    logger,
+  });
   commands = new CommandRunner(createAppLogs(join(folder, 'logs')), sandbox);
   runCommand = vi.spyOn(commands, 'run');
   // pip looks for packages in the app's folder, not on the internet.

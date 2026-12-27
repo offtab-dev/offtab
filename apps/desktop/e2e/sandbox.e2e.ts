@@ -2,7 +2,7 @@ import { copyFile, mkdir, readFile, symlink, writeFile } from 'node:fs/promises'
 import { delimiter, join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { openDetails } from './links';
+import { openDetails, sidebarLink } from './links';
 import type { TestHome } from './test-home';
 
 const WARNING = "Offtab can't hide your saved credentials from this app on this computer.";
@@ -54,6 +54,25 @@ test("hides credentials from an app's hooks and backend", async ({ home, window 
   await expect(window.getByText(WARNING)).toBeHidden();
 });
 
+test('the strict level hides more, once a program starts again', async ({ home, window }) => {
+  test.skip(process.platform === 'win32', "There's no sandbox on Windows");
+  await installApp(home);
+  await turnOn(window);
+  expect(await readLog(home)).toContain('backend sees .ssh: [key]');
+
+  await sidebarLink(window, 'Settings').click();
+  const setting = window.getByLabel('Sandbox');
+  await expect(setting).toHaveValue('auto');
+  await setting.selectOption('Strict');
+  await expect(window.getByText('Programs that are running keep the old level.')).toBeVisible();
+  await openDetails(window, 'Hello');
+  await window.getByRole('button', { name: 'Restart' }).click();
+  await expect.poll(() => readLog(home), READY).toContain(`backend sees .ssh: ${HIDDEN}`);
+
+  await sidebarLink(window, 'Settings').click();
+  await expect(setting).toHaveValue('strict');
+});
+
 test('without a sandbox, the app still works and its page has a warning', async ({
   home,
   launchApp,
@@ -70,4 +89,8 @@ test('without a sandbox, the app still works and its page has a warning', async 
   await turnOn(window);
   await expect(window.getByText(WARNING)).toBeVisible();
   expect(await readLog(home)).toContain('backend sees .gnupg: [key]');
+
+  await sidebarLink(window, 'Settings').click();
+  await expect(window.getByLabel('Sandbox')).toBeDisabled();
+  await expect(window.getByRole('main')).toContainText('Not available on this computer.');
 });

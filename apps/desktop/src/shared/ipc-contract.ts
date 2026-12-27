@@ -6,6 +6,7 @@ import { BACKEND_STATUSES } from './backend-status';
 import { newNotificationSchema, notificationSchema } from './notification';
 import { notificationLimitsSchema } from './notification-limits';
 import { PERMISSION_NAMES } from './permissions';
+import { SANDBOX_LEVELS } from './sandbox-level';
 import { THEME_CHOICES } from './theme';
 import { webAnswerSchema, webRequestSchema } from './web-request';
 
@@ -122,10 +123,15 @@ export const ipcContract = {
   /** Stops it until it's started, its app is turned off and on, or Offtab restarts. */
   'backends.stop': { request: nameSchema, response: z.undefined() },
   'backends.restart': { request: nameSchema, response: z.undefined() },
-  /** Whether Offtab can hide credentials from apps' programs on this computer. */
+  /** `isAvailable` says whether the sandbox works on this computer, whatever the level is. */
   'sandbox.getStatus': {
     request: z.undefined(),
-    response: z.object({ isAvailable: z.boolean() }),
+    response: z.object({ isAvailable: z.boolean(), level: z.enum(SANDBOX_LEVELS) }),
+  },
+  /** For programs that start from now on. */
+  'sandbox.setLevel': {
+    request: z.object({ level: z.enum(SANDBOX_LEVELS) }),
+    response: z.undefined(),
   },
   'appsDirectory.getStatus': {
     request: z.undefined(),

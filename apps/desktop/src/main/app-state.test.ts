@@ -11,6 +11,7 @@ const INITIAL = {
   sidebarCollapsed: false,
   isDoNotDisturb: false,
   notificationLimits: DEFAULT_NOTIFICATION_LIMITS,
+  sandboxLevel: 'auto',
   theme: 'dark',
 } as const;
 

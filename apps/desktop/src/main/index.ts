@@ -22,6 +22,7 @@ import { writeClientFiles } from './client-files';
 import { CommandRunner } from './command-runner';
 import { devCsp } from './content-security-policy';
 import { ensureDataDir } from './data-folder';
+import { findHiddenPaths } from './hidden-paths';
 import { HookRunner } from './hook-runner';
 import { loadInstalledApps } from './installed-apps';
 import { registerIpc } from './ipc';
@@ -36,7 +37,7 @@ import { createNotifier } from './notifier';
 import type { Notifier } from './notifier';
 import { showPopup } from './popup';
 import { handleOfftabProtocol, registerSchemePrivileges } from './protocol';
-import { createSandbox, HIDDEN_FOLDERS } from './sandbox';
+import { createSandbox } from './sandbox';
 import { createTray, showUnread } from './tray';
 import { canShowTrayIcon } from './tray-support';
 import { siteOf, UI_ENTRY_URL } from './ui-url';
@@ -102,13 +103,15 @@ const lookForApps = async ({
 const startApps = async (
   appsDirectory: AppsDirectory,
   callServer: AppCallServer,
+  store: AppStateStore,
 ): Promise<Apps> => {
   const appsLogger = createLogger('apps');
   const installedApps = await loadInstalledApps(appsLogger);
   const catalogue = createAppCatalogue({ appsDirectory, installedApps, logger: appsLogger });
   const openLog = createAppLogs(APP_LOG_DIR);
   await ensureSecretsFolder();
-  const sandbox = createSandbox({ folders: HIDDEN_FOLDERS, logger: appsLogger });
+  const getLevel = () => store.get().sandboxLevel;
+  const sandbox = createSandbox({ hiddenPaths: findHiddenPaths(), getLevel, logger: appsLogger });
   const commands = new CommandRunner(openLog, sandbox);
   const clients = await writeClientFiles();
   const binDir = await writeNodeShim(clients);
@@ -217,7 +220,7 @@ const start = async (): Promise<void> => {
   ]);
   const callServer = await startAppCallServer(createLogger('app-calls'));
   app.on('quit', callServer.close);
-  const apps = await startApps(appsDirectory, callServer);
+  const apps = await startApps(appsDirectory, callServer, store);
 
   setAppMenu();
   serveFiles(apps);

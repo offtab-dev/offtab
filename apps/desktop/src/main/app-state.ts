@@ -4,6 +4,7 @@ import {
   DEFAULT_NOTIFICATION_LIMITS,
   notificationLimitsSchema,
 } from '../shared/notification-limits';
+import { DEFAULT_SANDBOX_LEVEL, SANDBOX_LEVELS } from '../shared/sandbox-level';
 import { DEFAULT_THEME, THEME_CHOICES } from '../shared/theme';
 import { DATA_DIR } from './data-folder';
 import { readJsonFile, writeJsonFileSync } from './json-file';
@@ -26,6 +27,7 @@ const appStateSchema = z.object({
   sidebarCollapsed: z.boolean().default(false),
   isDoNotDisturb: z.boolean().default(false),
   notificationLimits: notificationLimitsSchema.default(DEFAULT_NOTIFICATION_LIMITS),
+  sandboxLevel: z.enum(SANDBOX_LEVELS).default(DEFAULT_SANDBOX_LEVEL),
   theme: z.enum(THEME_CHOICES).default(DEFAULT_THEME),
 });
 

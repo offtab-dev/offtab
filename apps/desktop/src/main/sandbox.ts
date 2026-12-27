@@ -1,8 +1,7 @@
 import { execFile } from 'node:child_process';
-import { homedir } from 'node:os';
-import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { APP_SECRETS_DIR } from './app-data';
+import type { SandboxLevel } from '../shared/sandbox-level';
+import type { HiddenPaths } from './hidden-paths';
 import { hideOnLinux } from './hide-on-linux';
 import { hideOnMac } from './hide-on-mac';
 import type { Logger } from './logger';
@@ -10,47 +9,45 @@ import type { Logger } from './logger';
 const execute = promisify(execFile);
 const TEST_TIMEOUT_MS = 10_000;
 
-/** Other programs' credentials, and Offtab's. Common tools still need `~/.ssh` and `~/.aws`. */
-export const HIDDEN_FOLDERS = [
-  ...['.gnupg', '.docker', '.azure', '.config/gcloud'].map((path) => join(homedir(), path)),
-  APP_SECRETS_DIR,
-];
-
 export interface Program {
   readonly program: string;
   readonly args: readonly string[];
 }
 
 /**
- * Hides folders from the programs that apps run, on Linux and macOS. It isn't a wall: a program can
- * still ask the system to start another one outside it, such as with `systemd-run` or `launchctl`.
+ * Hides credentials from the programs that apps run, on Linux and macOS. It isn't a wall: a program
+ * can ask the system to start another one outside it, such as with `systemd-run` or `launchctl`.
+ * `strict` stops that on Linux.
  */
 export interface Sandbox {
+  /** Whether it works on this computer, even if the user has turned it off. */
   readonly isAvailable: () => Promise<boolean>;
   /** How to run a program in the sandbox, or as it is if there's no sandbox. Keeps its process id. */
   readonly wrap: (program: Program) => Promise<Program>;
 }
 
 interface SandboxDeps {
-  readonly folders: readonly string[];
+  readonly hiddenPaths: HiddenPaths;
+  /** Read each time a program starts. */
+  readonly getLevel: () => SandboxLevel;
   readonly logger: Logger;
 }
 
-type HideFolders = (folders: readonly string[], program: Program) => Promise<Program>;
+type HidePaths = (paths: readonly string[], program: Program) => Promise<Program>;
 
-const HIDE_FOLDERS: Readonly<Partial<Record<NodeJS.Platform, HideFolders>>> = {
+const HIDE_PATHS: Readonly<Partial<Record<NodeJS.Platform, HidePaths>>> = {
   linux: hideOnLinux,
   darwin: hideOnMac,
 };
 
-export const createSandbox = ({ folders, logger }: SandboxDeps): Sandbox => {
-  const hideFolders = HIDE_FOLDERS[process.platform];
+export const createSandbox = ({ hiddenPaths, getLevel, logger }: SandboxDeps): Sandbox => {
+  const hidePaths = HIDE_PATHS[process.platform];
 
   /** Some Linux systems turn namespaces off, or only let them do part of this. */
   const tryOut = async (): Promise<boolean> => {
-    if (!hideFolders) return false;
+    if (!hidePaths) return false;
     try {
-      const { program, args } = await hideFolders(folders, { program: 'true', args: [] });
+      const { program, args } = await hidePaths(hiddenPaths.auto, { program: 'true', args: [] });
       await execute(program, args, { timeout: TEST_TIMEOUT_MS });
       return true;
     } catch (error) {
@@ -65,8 +62,10 @@ export const createSandbox = ({ folders, logger }: SandboxDeps): Sandbox => {
   return {
     isAvailable,
     wrap: async (program) => {
-      if (!hideFolders || !(await isAvailable())) return program;
-      return hideFolders(folders, program);
+      const level = getLevel();
+      if (!hidePaths || level === 'off') return program;
+      if (!(await isAvailable())) return program;
+      return hidePaths(hiddenPaths[level], program);
     },
   };
 };

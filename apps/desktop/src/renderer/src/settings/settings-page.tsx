@@ -5,24 +5,25 @@ import { FolderSettings } from './folder-settings';
 import { NotificationSettings } from './notification-settings';
 
 export const settingsLoader = async () => {
-  const [info, limits, dataFolder] = await Promise.all([
+  const [info, limits, dataFolder, sandbox] = await Promise.all([
     window.offtab.invoke('app.getInfo'),
     window.offtab.invoke('notifications.getLimits'),
     window.offtab.invoke('dataFolder.getPath'),
+    window.offtab.invoke('sandbox.getStatus'),
   ]);
-  return { info, limits, dataFolder: dataFolder.path };
+  return { info, limits, dataFolder: dataFolder.path, sandbox };
 };
 
 /** Offtab's own settings. Each app has its own page for its settings. */
 export const SettingsPage = () => {
-  const { info, limits, dataFolder } = useLoaderData<typeof settingsLoader>();
+  const { info, limits, dataFolder, sandbox } = useLoaderData<typeof settingsLoader>();
 
   return (
     <div className="flex max-w-190 flex-col gap-5 px-7 py-6">
       <PageHeader title="Settings" />
       <AppearanceSettings />
       <NotificationSettings savedLimits={limits} />
-      <FolderSettings dataFolder={dataFolder} />
+      <FolderSettings dataFolder={dataFolder} sandbox={sandbox} />
       <SettingsSection title="About">
         <SettingsCard>
           <SettingsRow label={`${info.name} ${info.version}`} />

@@ -2,6 +2,7 @@ cmdk
 commitlint
 corkboard
 cpython
+dbus
 dialog
 dialogs
 fontsource
