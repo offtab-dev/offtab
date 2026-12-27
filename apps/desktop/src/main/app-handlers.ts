@@ -19,6 +19,14 @@ export interface Apps {
   readonly logFileOf: (appName: string) => string;
 }
 
+const handleApprovals = (dispatcher: IpcDispatcher, lifecycle: AppLifecycle): void => {
+  dispatcher.handle('apps.getReview', ({ name }) => lifecycle.getReview(name));
+  dispatcher.handle('apps.getApproval', ({ name }) => lifecycle.getApproval(name));
+  dispatcher.handle('apps.setPermission', ({ name, permission, isAllowed }) => {
+    lifecycle.setPermission(name, permission, isAllowed);
+  });
+};
+
 export const handleApps = (
   dispatcher: IpcDispatcher,
   { catalogue, lifecycle, installedApps }: Apps,
@@ -29,8 +37,7 @@ export const handleApps = (
     wasReset: installedApps.wasReset,
   }));
   dispatcher.handle('apps.rescan', () => catalogue.refresh());
-  dispatcher.handle('apps.getReview', ({ name }) => lifecycle.getReview(name));
-  dispatcher.handle('apps.getApproval', ({ name }) => lifecycle.getApproval(name));
+  handleApprovals(dispatcher, lifecycle);
   dispatcher.handle('apps.enable', ({ name, approval }) => lifecycle.enable(name, approval));
   dispatcher.handle('apps.disable', async ({ name }) => {
     await lifecycle.disable(name);

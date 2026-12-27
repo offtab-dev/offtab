@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import type { AppApproval } from '../../../shared/app-approval';
+import type { AppGrants } from '../../../shared/app-approval';
 import type { AppSummary } from '../../../shared/app-summary';
 
 /** What an app may do. `undefined` until it's read, or while its `app.json` can't be used. */
-export const useApproval = (app: AppSummary): AppApproval | undefined => {
-  const [approval, setApproval] = useState<AppApproval>();
+export const useApproval = (app: AppSummary): AppGrants | undefined => {
+  const [approval, setApproval] = useState<AppGrants>();
   const canRead = app.isEnabled || app.problems.length === 0;
 
   // `app` is new each time the list of apps is fetched, so this keeps up with edits to app.json.

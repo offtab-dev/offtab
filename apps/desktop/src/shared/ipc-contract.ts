@@ -1,10 +1,11 @@
 import { z } from 'zod';
-import { appApprovalSchema } from './app-approval';
+import { appApprovalSchema, appGrantsSchema } from './app-approval';
 import { appNotificationSchema, notifyOptionsSchema } from './app-notification';
 import { appSummarySchema } from './app-summary';
 import { BACKEND_STATUSES } from './backend-status';
 import { newNotificationSchema, notificationSchema } from './notification';
 import { notificationLimitsSchema } from './notification-limits';
+import { PERMISSION_NAMES } from './permissions';
 import { THEME_CHOICES } from './theme';
 
 const nameSchema = z.object({ name: z.string() });
@@ -83,7 +84,12 @@ export const ipcContract = {
   /** What the user has to agree to before the app can be enabled. */
   'apps.getReview': { request: z.object({ name: z.string() }), response: appApprovalSchema },
   /** What the user agreed to, for an app that's on. For any other app, what it asks for now. */
-  'apps.getApproval': { request: nameSchema, response: appApprovalSchema },
+  'apps.getApproval': { request: nameSchema, response: appGrantsSchema },
+  /** Turns off a permission the user agreed to, or turns it back on. Applies straight away. */
+  'apps.setPermission': {
+    request: nameSchema.extend({ permission: z.enum(PERMISSION_NAMES), isAllowed: z.boolean() }),
+    response: z.undefined(),
+  },
   'apps.enable': {
     /** `approval` is the review the user just agreed to. */
     request: z.object({ name: z.string(), approval: appApprovalSchema.optional() }),

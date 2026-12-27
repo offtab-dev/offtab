@@ -92,7 +92,7 @@ export class AppBackends {
     this.start(name);
   }
 
-  /** Every app that's on and has a backend. */
+  /** Every app that's on and has a backend it may run. */
   statuses(): ReadonlyMap<string, BackendStatus> {
     const statuses = new Map<string, BackendStatus>();
     for (const enabledApp of this.enabledApps()) {
@@ -105,6 +105,7 @@ export class AppBackends {
   private statusOf({ name, app }: EnabledApp): BackendStatus | undefined {
     const status = this.deps.backends.statusOf(name);
     if (status) return status;
+    if (this.isRevoked(name)) return undefined;
     if (this.stopped.has(name)) return 'stopped';
     if (!app?.manifest.backend) return undefined;
     return this.isApproved(name) ? 'starting' : 'needs-review';
@@ -123,7 +124,8 @@ export class AppBackends {
     const { backend: config, version } = manifest;
     const isApproved = this.isApproved(name);
     if (config) this.warnIfUnreviewed(name, isApproved);
-    if (config && isApproved) this.deps.backends.run({ name, path, config }, version);
+    if (config && isApproved && !this.isRevoked(name))
+      this.deps.backends.run({ name, path, config }, version);
     else void this.deps.backends.stop(name);
   }
 
@@ -131,6 +133,11 @@ export class AppBackends {
   private isApproved(name: string): boolean {
     const app = this.deps.installedApps.getAll().get(name);
     return app?.approved?.permissions.backend === true;
+  }
+
+  /** Whether the user has taken back the backend permission. */
+  private isRevoked(name: string): boolean {
+    return this.deps.installedApps.getAll().get(name)?.revoked.includes('backend') ?? false;
   }
 
   private checkUsable(name: string): void {

@@ -6,8 +6,9 @@ import type { AppSummary } from '../../../shared/app-summary';
 import { LogView } from '../logs/log-view';
 import { AppSettings } from './app-settings';
 import { useAppSwitchStore } from './app-switch-store';
-import { Commands, Permissions } from './approval-sections';
+import { Commands } from './approval-sections';
 import { useAppsStore } from './apps-store';
+import { PermissionSettings } from './permission-settings';
 import { useApproval } from './use-approval';
 
 const ICON_SIZE = 14;
@@ -65,13 +66,15 @@ const Problems = ({ problems }: Pick<AppSummary, 'problems'>) => (
 );
 
 const Approval = ({ app }: AppProps) => {
-  const approval = useApproval(app);
-  if (!approval) return null;
+  const grants = useApproval(app);
+  if (!grants) return null;
   return (
-    <Card className="flex flex-col gap-4">
-      <Permissions permissions={approval.permissions} />
-      <Commands hooks={approval.hooks} />
-    </Card>
+    <>
+      <PermissionSettings app={app} grants={grants} />
+      <Card>
+        <Commands hooks={grants.hooks} />
+      </Card>
+    </>
   );
 };
 

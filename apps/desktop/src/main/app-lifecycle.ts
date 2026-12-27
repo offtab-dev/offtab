@@ -1,9 +1,10 @@
 import { isDeepStrictEqual } from 'node:util';
 import type { Manifest } from '@offtab/manifest/manifest-schema';
-import type { AppApproval } from '../shared/app-approval';
+import type { AppApproval, AppGrants } from '../shared/app-approval';
 import { OfftabError } from '../shared/errors';
 import { HOOK_NAMES } from '../shared/hook-names';
 import type { HookName } from '../shared/hook-names';
+import type { PermissionName } from '../shared/permissions';
 import type { AppBackends } from './app-backends';
 import type { AppCatalogue, UsableApp } from './app-catalogue';
 import type { CommandResult } from './command-runner';
@@ -17,7 +18,7 @@ const UNINSTALL_TIMEOUT_SECONDS = 120;
 const DEFAULT_TIMEOUT_SECONDS = 30;
 
 interface LifecycleDeps {
-  readonly backends: Pick<AppBackends, 'hold' | 'release'>;
+  readonly backends: Pick<AppBackends, 'hold' | 'release' | 'sync'>;
   readonly catalogue: Pick<AppCatalogue, 'find' | 'list' | 'refresh'>;
   readonly installedApps: Pick<InstalledApps, 'getAll' | 'set' | 'remove'>;
   readonly deleteData: (name: string) => Promise<void>;
@@ -68,12 +69,24 @@ export class AppLifecycle {
   }
 
   /** What the user agreed to, for an app that's on. For any other app, what it asks for now. */
-  getApproval(name: string): AppApproval {
+  getApproval(name: string): AppGrants {
     const saved = this.deps.installedApps.getAll().get(name);
-    if (saved?.isEnabled && saved.approved) return saved.approved;
+    const revoked = saved?.revoked ?? [];
+    if (saved?.isEnabled && saved.approved) return { ...saved.approved, revoked };
     const app = this.deps.catalogue.find(name);
     if (!app) throw new OfftabError('APP_UNAVAILABLE', "Offtab can't use this app.");
-    return approvalFor(app.manifest);
+    return { ...approvalFor(app.manifest), revoked };
+  }
+
+  /** Refuses while the app is being set up, because that saves the app again when it's done. */
+  setPermission(name: string, permission: PermissionName, isAllowed: boolean): void {
+    this.checkNotBusy(name);
+    const saved = this.deps.installedApps.getAll().get(name);
+    if (!saved) throw new OfftabError('APP_UNAVAILABLE', 'That app has gone.');
+    const others = saved.revoked.filter((each) => each !== permission);
+    const revoked = isAllowed ? others : [...others, permission];
+    this.deps.installedApps.set(name, { ...saved, revoked });
+    this.deps.backends.sync();
   }
 
   /**
@@ -184,6 +197,7 @@ export class AppLifecycle {
       folder: app.folder,
       lastSeenVersion: version,
       approved,
+      revoked: saved?.revoked ?? [],
       isDevMode: saved?.isDevMode ?? false,
     };
     this.deps.installedApps.set(app.manifest.name, installed);

@@ -10,18 +10,22 @@ const HOOK_LABELS = {
   onUninstall: 'When removed',
 } as const;
 
+/** Until Offtab checks the rest too. */
+export const ENFORCEMENT_NOTE = 'So far, Offtab only enforces running in the background.';
+
 export const Permissions = ({ permissions }: Pick<AppApproval, 'permissions'>) => {
   const descriptions = describePermissions(permissions);
   return (
     <section>
       <h2 className="m-0 font-semibold">Permissions</h2>
       <p className="mt-0.5 mb-2 text-xs text-muted">
-        {descriptions.length === 0 ? 'None.' : "Offtab doesn't enforce these yet."}
+        {descriptions.length === 0 ? 'None.' : ENFORCEMENT_NOTE}
       </p>
       <ul className="m-0 flex list-disc flex-col gap-1 pl-5">
-        {descriptions.map((description) => (
-          <li key={description} className="wrap-anywhere">
-            {description}
+        {descriptions.map(({ label, detail }) => (
+          <li key={label} className="wrap-anywhere">
+            {label}
+            {detail !== undefined && <div className="text-xs text-muted">{detail}</div>}
           </li>
         ))}
       </ul>

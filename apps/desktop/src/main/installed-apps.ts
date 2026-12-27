@@ -2,7 +2,7 @@ import { rename } from 'node:fs/promises';
 import { join } from 'node:path';
 import { manifestSchema } from '@offtab/manifest/manifest-schema';
 import { z } from 'zod';
-import { appApprovalSchema } from '../shared/app-approval';
+import { appApprovalSchema, revokedSchema } from '../shared/app-approval';
 import { DATA_DIR } from './data-folder';
 import { readIfExists, writeJsonFileSync } from './json-file';
 import type { Logger } from './logger';
@@ -17,6 +17,8 @@ const installedAppSchema = z.object({
   lastSeenVersion: z.string(),
   /** What the user agreed to at review. `null` until then. */
   approved: appApprovalSchema.nullable(),
+  /** What the user has taken back since. It stays off through updates and later reviews. */
+  revoked: revokedSchema.default([]),
   /** Whether an open page reloads when the app's files change. */
   isDevMode: z.boolean().default(false),
 });

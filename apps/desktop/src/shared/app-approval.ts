@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { HOOK_NAMES } from './hook-names';
+import { PERMISSION_NAMES } from './permissions';
 
 /** What a user agrees to when they review an app. */
 export const appApprovalSchema = z.object({
@@ -9,3 +10,10 @@ export const appApprovalSchema = z.object({
 });
 
 export type AppApproval = z.infer<typeof appApprovalSchema>;
+
+/** The permissions the user has turned off since they agreed. */
+export const revokedSchema = z.array(z.enum(PERMISSION_NAMES));
+
+export const appGrantsSchema = appApprovalSchema.extend({ revoked: revokedSchema });
+
+export type AppGrants = z.infer<typeof appGrantsSchema>;

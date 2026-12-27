@@ -12,6 +12,7 @@ const logger = { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() };
 let isListed: boolean;
 let isEnabled: boolean;
 let isReviewed: boolean;
+let isRevoked: boolean;
 let app: UsableApp | undefined;
 let running: string[];
 let status: BackendStatus | undefined;
@@ -30,6 +31,7 @@ beforeEach(() => {
   isListed = true;
   isEnabled = true;
   isReviewed = true;
+  isRevoked = false;
   running = [];
   status = undefined;
   run = vi.fn();
@@ -45,7 +47,8 @@ beforeEach(() => {
       getAll: () => {
         const approved = { permissions: { backend: isReviewed }, hooks: {} };
         const saved = { isEnabled, folder: 'hello', lastSeenVersion: '1.0.0', isDevMode: false };
-        return new Map<string, InstalledApp>([['hello', { ...saved, approved }]]);
+        const revoked: InstalledApp['revoked'] = isRevoked ? ['backend'] : [];
+        return new Map<string, InstalledApp>([['hello', { ...saved, approved, revoked }]]);
       },
     },
     logger,
@@ -87,6 +90,15 @@ it("doesn't run a backend added since the review, and says so once", () => {
   appBackends.sync();
   expect(run).not.toHaveBeenCalled();
   expect(logger.warn).toHaveBeenCalledOnce();
+});
+
+it('stops a backend that lost its permission, and hides its status', () => {
+  isRevoked = true;
+  appBackends.sync();
+  expect(run).not.toHaveBeenCalled();
+  expect(stop).toHaveBeenCalledWith('hello');
+  expect(logger.warn).not.toHaveBeenCalled();
+  expect(appBackends.statuses().size).toBe(0);
 });
 
 it('keeps it stopped while held', async () => {

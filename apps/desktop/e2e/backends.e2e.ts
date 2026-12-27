@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { isRunning, readStarted } from './backends/started';
 import { expect, quit, test } from './fixtures';
+import { openDetails } from './links';
 
 const MANIFEST = {
   name: 'hello',
@@ -70,6 +71,44 @@ test("an app's backend starts, comes back after a crash, and stops with the app 
   const fourth = await waitForStart(third[0]);
   await quit(reopened);
   await expect.poll(() => fourth.filter(isRunning)).toEqual([]);
+});
+
+test('turning off its permission stops a backend, until it is turned back on', async ({
+  home,
+  window,
+}) => {
+  const folder = join(home.dir, 'offtab-apps', 'hello');
+  const dataFolder = join(home.dir, '.offtab', 'data', 'hello');
+  await mkdir(folder);
+  await cp(join(import.meta.dirname, 'backends'), folder, { recursive: true });
+  await writeFile(join(folder, 'app.json'), JSON.stringify(MANIFEST));
+  await window.getByRole('switch', { name: 'Enable Hello' }).click();
+  await window.getByRole('button', { name: 'Turn on' }).click();
+  await openDetails(window, 'Hello');
+  const main = window.getByRole('main');
+  const running = main.getByText('Running', { exact: true });
+  await expect(running).toBeVisible({ timeout: 15_000 });
+  const { pids } = await readStarted(dataFolder);
+
+  const permission = main.getByRole('switch', { name: 'Run a program in the background' });
+  await expect(permission).toBeChecked();
+  await permission.click();
+  await expect(permission).not.toBeChecked();
+  await expect.poll(() => pids.filter(isRunning)).toEqual([]);
+  await expect(main.getByText('Backend', { exact: true })).toBeHidden();
+
+  const toggle = main.getByRole('switch', { name: 'Enable Hello' });
+  await toggle.click();
+  await expect(toggle).not.toBeChecked();
+  await toggle.click();
+  await expect(toggle).toBeChecked();
+  await window.reload();
+  await expect(permission).not.toBeChecked();
+  await expect(main.getByText('Backend', { exact: true })).toBeHidden();
+
+  await permission.click();
+  await expect(running).toBeVisible({ timeout: 15_000 });
+  expect((await readStarted(dataFolder)).pids[0]).not.toBe(pids[0]);
 });
 
 test("a crash of Offtab doesn't leave backends running", async ({ home, launchApp }) => {

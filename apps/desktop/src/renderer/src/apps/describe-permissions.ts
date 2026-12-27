@@ -1,18 +1,36 @@
-const DESCRIPTIONS: Readonly<Record<string, string>> = {
-  notifications: 'Send you notifications',
-  storage: 'Save data on this computer',
-  secrets: 'Store secrets, such as access tokens',
-  backend: 'Run a program in the background',
+import { PERMISSION_NAMES } from '../../../shared/permissions';
+import type { PermissionName } from '../../../shared/permissions';
+
+export interface PermissionDescription {
+  /** `null` for one that Offtab doesn't know. */
+  readonly name: PermissionName | null;
+  readonly label: string;
+  readonly detail?: string;
+}
+
+const DESCRIPTIONS: Readonly<Record<PermissionName, Omit<PermissionDescription, 'name'>>> = {
+  notifications: { label: 'Send you notifications' },
+  storage: { label: 'Save data on this computer' },
+  secrets: { label: 'Store secrets', detail: 'Such as access tokens.' },
+  backend: {
+    label: 'Run a program in the background',
+    detail: 'It has full access to your files.',
+  },
+  network: { label: 'Connect to the internet' },
 };
 
-/** An app's permissions in plain words. A permission Offtab doesn't know is shown by name. */
+const isAskedFor = (value: unknown): boolean =>
+  Array.isArray(value) ? value.length > 0 : value !== false;
+
+/** What an app asks for, in plain words. A permission Offtab doesn't know is shown by its key. */
 export const describePermissions = (
   permissions: Readonly<Record<string, unknown>>,
-): readonly string[] =>
-  Object.entries(permissions).flatMap(([key, value]) => {
-    if (key === 'network' && Array.isArray(value)) {
-      return value.map((host) => `Connect to ${String(host)}`);
-    }
-    if (value === false) return [];
-    return [DESCRIPTIONS[key] ?? `Other: ${key}`];
-  });
+): readonly PermissionDescription[] =>
+  Object.entries(permissions)
+    .filter(([, value]) => isAskedFor(value))
+    .map(([key, value]) => {
+      const name = PERMISSION_NAMES.find((each) => each === key);
+      if (name === undefined) return { name: null, label: `Other: ${key}` };
+      const hosts = name === 'network' && Array.isArray(value) && { detail: value.join(', ') };
+      return { name, ...DESCRIPTIONS[name], ...hosts };
+    });

@@ -12,8 +12,9 @@ Offtab checks every field below, but doesn't use all of them yet:
 - **Not used yet:** `minOfftabVersion`, `author`, `license`, `tags`,
   `highlights`, and the screenshot and hero images.
 - **`iconPath`** is only used in pop-up notifications. Use a PNG or JPEG.
-- **`permissions`** are shown when you turn an app on, but Offtab doesn't enforce them. An app with a
-  `backend` always asks to run one.
+- **`permissions`** are shown when you turn an app on, and you can turn off each one later on the app's
+  page in Manage apps. So far, Offtab only enforces `backend`. An app with a `backend` always asks to
+  run one.
 - **`backend`** is explained in [Add a backend](backends.md).
 - **`setup`** commands run with full access to your files. Offtab asks you to review them first.
 - **`setup.onUninstall`** doesn't run when someone deletes your app's folder, because its files have

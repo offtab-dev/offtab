@@ -58,6 +58,7 @@ beforeEach(() => {
         return Promise.resolve();
       },
       release: (name) => steps.push(`release ${name}`),
+      sync: () => steps.push('sync'),
     },
     catalogue: { find: () => app, list: () => listed, refresh: () => Promise.resolve() },
     deleteData,
@@ -196,6 +197,25 @@ it.each([
   expect(saved.size).toBe(0);
 });
 
+it('keeps a permission off until the user turns it back on', async () => {
+  await lifecycle.enable('hello', currentApproval());
+  lifecycle.setPermission('hello', 'notifications', false);
+  lifecycle.setPermission('hello', 'storage', false);
+  expect(steps.at(-1)).toBe('sync');
+
+  const disabling = lifecycle.disable('hello');
+  expect(() => {
+    lifecycle.setPermission('hello', 'storage', true);
+  }).toThrow('Try again');
+  await disabling;
+  setManifest(ALL_HOOKS, '2.0.0');
+  await lifecycle.enable('hello', currentApproval());
+  expect(lifecycle.getApproval('hello').revoked).toEqual(['notifications', 'storage']);
+
+  lifecycle.setPermission('hello', 'notifications', true);
+  expect(lifecycle.getApproval('hello').revoked).toEqual(['storage']);
+});
+
 it('uninstalls no app when one of them is busy', async () => {
   await lifecycle.enable('hello', currentApproval());
   const disabling = lifecycle.disable('hello');
@@ -292,9 +312,9 @@ describe('forget', () => {
 
 describe('getApproval', () => {
   it("gives what was agreed to while the app is on, and what it asks for when it's off", async () => {
-    const agreed = currentApproval();
+    const agreed = { ...currentApproval(), revoked: [] };
     expect(lifecycle.getApproval('hello')).toEqual(agreed);
-    await lifecycle.enable('hello', agreed);
+    await lifecycle.enable('hello', currentApproval());
 
     setManifest({ onEnable: 'changed' });
     expect(lifecycle.getApproval('hello')).toEqual(agreed);

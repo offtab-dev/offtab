@@ -39,7 +39,7 @@ test('a new app is reviewed before it runs, then turns on and off', async ({ hom
   await toggle.click();
   const review = window.getByRole('dialog', { name: 'Review Hello' });
   await expect(review).toContainText('Send you notifications');
-  await expect(review).toContainText('Connect to api.example.com');
+  await expect(review).toContainText('api.example.com');
   await expect(review).toContainText('echo ready');
   await review.getByRole('button', { name: 'Cancel' }).click();
   await expect(toggle).not.toBeChecked();
@@ -103,6 +103,8 @@ test("an app's details show what it may do, and follow app.json", async ({ app, 
   await expect(main).toContainText('1.2.0 · Says hello.');
   await expect(main).toContainText('Send you notifications');
   await expect(main).toContainText('echo ready');
+  const permission = main.getByRole('switch', { name: 'Send you notifications' });
+  await expect(permission).toBeHidden();
   await window.getByRole('button', { name: 'Show in folder' }).click();
   await expect
     .poll(() => app.evaluate(() => (globalThis as { shownPath?: string }).shownPath))
@@ -115,6 +117,7 @@ test("an app's details show what it may do, and follow app.json", async ({ app, 
   await window.getByRole('button', { name: 'Turn on' }).click();
   await expect(window.getByRole('switch', { name: 'Enable Hello' })).toBeChecked();
   await expect(main.locator('pre')).toContainText('second');
+  await expect(permission).toBeChecked();
   const later = { ...MANIFEST, displayName: 'Hello again', setup: { onEnable: 'echo third' } };
   await addApp(home, 'hello 100%', later);
   await expect(window.getByRole('heading', { level: 1 })).toHaveText('Hello again');
