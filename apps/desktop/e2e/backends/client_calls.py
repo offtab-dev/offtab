@@ -46,6 +46,10 @@ offtab.set_data("notes", [{"text": "Zoë"}, None])
 offtab.set_data("old", 1)
 offtab.delete_data("old")
 data = [offtab.get_data("notes"), offtab.get_data("old")]
+offtab.set_secret("token", "Zoë")
+offtab.set_secret("old", "1")
+offtab.delete_secret("old")
+secrets = [offtab.get_secret("token"), offtab.get_secret("old")]
 
 codes = [
     code_of(lambda: offtab.notify("Both", "", link="https://example.com", route="/")),
@@ -60,4 +64,5 @@ codes += [code_of(offtab.get_offtab_info), code_of(offtab.get_data_dir)]
 
 texts = [[each["title"], each["body"], each["link"], each["route"]] for each in sent]
 results = {"platforms": platforms, "sent": texts, "read": flags, "codes": codes}
-print(json.dumps({**results, "configs": configs, "data": data, "dataDir": data_dir}))
+saved = {"configs": configs, "data": data, "secrets": secrets}
+print(json.dumps({**results, **saved, "dataDir": data_dir}))

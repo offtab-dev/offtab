@@ -6,6 +6,7 @@ import { createAppStateStore } from './app-state';
 
 const INITIAL = {
   hasShownTrayHint: false,
+  hasShownKeyringHint: false,
   sidebarCollapsed: false,
   isDoNotDisturb: false,
   theme: 'dark',

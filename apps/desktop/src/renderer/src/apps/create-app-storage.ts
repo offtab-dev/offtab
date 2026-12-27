@@ -1,4 +1,4 @@
-import type { AppStorage } from '@offtab/app-sdk';
+import type { AppSecrets, AppStorage } from '@offtab/app-sdk';
 import type { IpcRequest } from '../../../shared/ipc-contract';
 
 type Json = IpcRequest<'storage.setData'>['value'];
@@ -10,8 +10,8 @@ const toJson = (value: unknown): Json => {
   return JSON.parse(text) as Json;
 };
 
-/** The SDK's storage calls for one app. */
-export const createAppStorage = (name: string): AppStorage => {
+/** The SDK's calls for one app's settings, data and secrets. */
+export const createAppStorage = (name: string): AppStorage & AppSecrets => {
   const { invoke } = window.offtab;
   return {
     getAppConfig: () => invoke('storage.getConfig', { name }),
@@ -25,6 +25,13 @@ export const createAppStorage = (name: string): AppStorage => {
     },
     deleteData: async (key) => {
       await invoke('storage.deleteData', { name, key });
+    },
+    hasSecret: (key) => invoke('secrets.has', { name, key }),
+    setSecret: async (key, value) => {
+      await invoke('secrets.set', { name, key, value });
+    },
+    deleteSecret: async (key) => {
+      await invoke('secrets.delete', { name, key });
     },
   };
 };

@@ -6,9 +6,16 @@ import { collectErrors, logQuitSteps, printCallStacks, printLogs } from './diagn
 import { APP_DIR, createTestHome } from './test-home';
 import type { TestHome } from './test-home';
 
+/** Keeps tests out of the keyring of whoever runs them. */
+const KEYRING_ARGS = process.platform === 'linux' ? ['--password-store=basic'] : [];
+
 /** Launches the production build. Playwright turns Chromium's sandbox off on Linux unless asked. */
 export const launchOfftab = (home: TestHome): Promise<ElectronApplication> =>
-  electron.launch({ args: [APP_DIR, home.userDataArg], env: home.env, chromiumSandbox: true });
+  electron.launch({
+    args: [APP_DIR, home.userDataArg, ...KEYRING_ARGS],
+    env: home.env,
+    chromiumSandbox: true,
+  });
 
 const QUIT_TIMEOUT_MS = 20_000;
 

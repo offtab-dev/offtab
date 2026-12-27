@@ -18,6 +18,7 @@ const boundsSchema = z.object({
 const appStateSchema = z.object({
   window: z.object({ bounds: boundsSchema, isMaximized: z.boolean() }).optional(),
   hasShownTrayHint: z.boolean().default(false),
+  hasShownKeyringHint: z.boolean().default(false),
   sidebarCollapsed: z.boolean().default(false),
   isDoNotDisturb: z.boolean().default(false),
   theme: z.enum(THEMES).default(DEFAULT_THEME),

@@ -3,9 +3,9 @@ import { addConfigDefaults, findConfigProblems } from '@offtab/manifest/config-s
 import { OfftabError } from '../shared/errors';
 import type { AppCatalogue } from './app-catalogue';
 import { ensureAppFolder } from './app-data';
-import { readIfExists, writeJsonFile } from './json-file';
-
-type JsonObject = Readonly<Record<string, unknown>>;
+import { readJsonObject, writeJsonFile } from './json-file';
+import type { JsonObject } from './json-file';
+import { createTurns } from './turns';
 
 /** The files in an app's data folder. `docs/backends.md` tells apps not to use these names. */
 const CONFIG_FILE = 'config.json';
@@ -28,40 +28,6 @@ interface StorageDeps {
   readonly dataRoot: string;
 }
 
-const parseObject = (text: string): JsonObject | undefined => {
-  try {
-    const value: unknown = JSON.parse(text);
-    const isObject = typeof value === 'object' && value !== null && !Array.isArray(value);
-    return isObject ? (value as JsonObject) : undefined;
-  } catch {
-    return undefined;
-  }
-};
-
-/** Refuses a file it can't read, because starting again would lose what's in it. */
-const readObject = async (folder: string, file: string): Promise<JsonObject> => {
-  const text = await readIfExists(join(folder, file));
-  if (text === undefined) return {};
-  const value = parseObject(text);
-  if (value) return value;
-  throw new OfftabError('DATA_CORRUPT', `The app's ${file} isn't a JSON object. Fix or delete it.`);
-};
-
-const runAfter = async <T>(previous: unknown, task: () => Promise<T>): Promise<T> => {
-  await Promise.allSettled([previous]);
-  return task();
-};
-
-/** Runs one task at a time for each app. Two at once could lose a change. */
-const createTurns = () => {
-  const last = new Map<string, Promise<unknown>>();
-  return <T>(name: string, task: () => Promise<T>): Promise<T> => {
-    const result = runAfter(last.get(name), task);
-    last.set(name, result);
-    return result;
-  };
-};
-
 export const createAppStorage = ({ catalogue, dataRoot }: StorageDeps): AppStorage => {
   const inTurn = createTurns();
 
@@ -76,7 +42,7 @@ export const createAppStorage = ({ catalogue, dataRoot }: StorageDeps): AppStora
 
   /** A map, because a key may be called "constructor", which every plain object already has. */
   const readData = async (folder: string): Promise<Map<string, unknown>> =>
-    new Map(Object.entries(await readObject(folder, DATA_FILE)));
+    new Map(Object.entries(await readJsonObject(join(folder, DATA_FILE))));
 
   const changeData = (name: string, change: (data: Map<string, unknown>) => void): Promise<void> =>
     withFolder(name, async (folder) => {
@@ -88,7 +54,7 @@ export const createAppStorage = ({ catalogue, dataRoot }: StorageDeps): AppStora
   return {
     getConfig: async (name) => {
       const schema = configSchemaOf(name);
-      const saved = await withFolder(name, (folder) => readObject(folder, CONFIG_FILE));
+      const saved = await withFolder(name, (folder) => readJsonObject(join(folder, CONFIG_FILE)));
       return addConfigDefaults(schema, saved);
     },
     setConfig: async (name, config) => {

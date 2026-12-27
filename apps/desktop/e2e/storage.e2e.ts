@@ -1,9 +1,10 @@
-import { copyFile, mkdir, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { Page } from '@playwright/test';
+import type { ElectronApplication, Page } from '@playwright/test';
 import type * as offtab from 'offtab';
 import { expect, quit, test } from './fixtures';
 import { sidebarLink } from './links';
+import type { TestHome } from './test-home';
 
 /** The SDK gives pages the same functions as the Node client. */
 type AppStorage = Pick<typeof offtab, 'getAppConfig' | 'getData' | 'setAppConfig' | 'setData'>;
@@ -54,7 +55,7 @@ const storageIn = (window: Page) => ({
     }, value),
 });
 
-test("an app's page and backend share its config and data", async ({ home, launchApp }) => {
+const installApp = async (home: TestHome): Promise<void> => {
   const folder = join(home.dir, 'offtab-apps', 'hello');
   await mkdir(join(folder, 'ui'), { recursive: true });
   await copyFile(join(import.meta.dirname, 'apps/shares-storage.js'), join(folder, 'ui/index.js'));
@@ -63,14 +64,24 @@ test("an app's page and backend share its config and data", async ({ home, launc
     join(folder, 'server.ts'),
   );
   await writeFile(join(folder, 'app.json'), JSON.stringify(MANIFEST));
+};
 
-  const app = await launchApp();
-  const window = await app.firstWindow();
-  await window.getByRole('switch', { name: 'Enable Hello' }).click();
-  await window.getByRole('button', { name: 'Turn on' }).click();
-  await expect(window.getByRole('listitem').getByTitle('Backend running')).toBeVisible({
+const waitForBackend = (window: Page): Promise<void> =>
+  expect(window.getByRole('listitem').getByTitle('Backend running')).toBeVisible({
     timeout: 15_000,
   });
+
+const turnOn = async (window: Page): Promise<void> => {
+  await window.getByRole('switch', { name: 'Enable Hello' }).click();
+  await window.getByRole('button', { name: 'Turn on' }).click();
+  await waitForBackend(window);
+};
+
+test("an app's page and backend share its config and data", async ({ home, launchApp }) => {
+  await installApp(home);
+  const app = await launchApp();
+  const window = await app.firstWindow();
+  await turnOn(window);
   await openPage(window);
   const storage = storageIn(window);
   expect(await storage.read()).toEqual([{ team: 'Everton', minutes: 10 }, null]);
@@ -90,4 +101,63 @@ test("an app's page and backend share its config and data", async ({ home, launc
   const reopened = await (await launchApp()).firstWindow();
   await openPage(reopened);
   expect(await storageIn(reopened).read()).toEqual(changed);
+});
+
+interface PageSecrets {
+  readonly hasSecret: (key: string) => Promise<boolean>;
+  readonly setSecret: (key: string, value: string) => Promise<void>;
+}
+
+const saveSecret = (window: Page, value: string): Promise<boolean[]> =>
+  window.evaluate(async (each) => {
+    const { testStorage } = globalThis as unknown as { testStorage: PageSecrets };
+    const before = await testStorage.hasSecret('token');
+    await testStorage.setSecret('token', each);
+    return [before, await testStorage.hasSecret('token')];
+  }, value);
+
+/** Records Offtab's own dialogs instead of showing them. */
+const recordDialogs = (app: ElectronApplication): Promise<void> =>
+  app.evaluate(({ dialog }) => {
+    const messages: string[] = [];
+    Object.assign(globalThis, { dialogMessages: messages });
+    const record = ({ message }: { readonly message: string }) => {
+      messages.push(message);
+      return Promise.resolve({ response: 0, checkboxChecked: false });
+    };
+    dialog.showMessageBox = record as typeof dialog.showMessageBox;
+  });
+
+const dialogMessages = (app: ElectronApplication): Promise<string[]> =>
+  app.evaluate(() => (globalThis as unknown as { dialogMessages: string[] }).dialogMessages);
+
+test("an app's backend can read a secret that its page saved", async ({ home, launchApp }) => {
+  await installApp(home);
+  const app = await launchApp();
+  await recordDialogs(app);
+  const window = await app.firstWindow();
+  await turnOn(window);
+  await openPage(window);
+
+  const readInBackend = (page: Page): Promise<string> =>
+    page.evaluate(async () => (await fetch('offtab://apps/hello/api/secret')).text());
+  expect(await saveSecret(window, 'ghp_123')).toEqual([false, true]);
+  expect(await saveSecret(window, 'ghp_456')).toEqual([true, true]);
+  expect(await readInBackend(window)).toBe('ghp_456');
+  const file = await readFile(join(home.dir, '.offtab', 'secrets', 'hello.json'), 'utf8');
+  expect(file).not.toContain('ghp_');
+
+  // Tests run without a keyring on Linux, which is the only place it can be missing.
+  const warnings = process.platform === 'linux' ? ['Secrets are only weakly protected'] : [];
+  expect(await dialogMessages(app)).toEqual(warnings);
+  await quit(app);
+
+  const reopened = await launchApp();
+  await recordDialogs(reopened);
+  const page = await reopened.firstWindow();
+  await waitForBackend(page);
+  expect(await readInBackend(page)).toBe('ghp_456');
+  await openPage(page);
+  await saveSecret(page, 'ghp_789');
+  expect(await dialogMessages(reopened)).toEqual([]);
 });

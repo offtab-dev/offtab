@@ -41,6 +41,13 @@ export const ipcContract = {
     response: z.undefined(),
   },
   'app.deleteData': { request: z.object({ key: z.string() }), response: z.undefined() },
+  /** `null` when nothing is saved with this key. */
+  'app.getSecret': { request: z.object({ key: z.string() }), response: z.string().nullable() },
+  'app.setSecret': {
+    request: z.object({ key: z.string(), value: z.string() }),
+    response: z.undefined(),
+  },
+  'app.deleteSecret': { request: z.object({ key: z.string() }), response: z.undefined() },
   'window.minimize': { request: z.undefined(), response: z.undefined() },
   'window.toggleMaximize': { request: z.undefined(), response: z.undefined() },
   'window.close': { request: z.undefined(), response: z.undefined() },
@@ -157,6 +164,13 @@ export const ipcContract = {
     response: z.undefined(),
   },
   'storage.deleteData': { request: nameAndKeySchema, response: z.undefined() },
+  /** Pages can't read a secret, only their app's own processes can. */
+  'secrets.has': { request: nameAndKeySchema, response: z.boolean() },
+  'secrets.set': {
+    request: nameAndKeySchema.extend({ value: z.string() }),
+    response: z.undefined(),
+  },
+  'secrets.delete': { request: nameAndKeySchema, response: z.undefined() },
   'ui.setDoNotDisturb': { request: z.object({ isOn: z.boolean() }), response: z.undefined() },
   'ui.setTheme': { request: z.object({ theme: z.enum(THEMES) }), response: z.undefined() },
 } as const;
@@ -179,6 +193,9 @@ export const APP_CHANNELS: ReadonlySet<IpcChannel> = new Set<IpcChannel>([
   'app.getData',
   'app.setData',
   'app.deleteData',
+  'app.getSecret',
+  'app.setSecret',
+  'app.deleteSecret',
 ]);
 
 export type IpcRequest<C extends IpcChannel> = z.input<IpcContract[C]['request']>;

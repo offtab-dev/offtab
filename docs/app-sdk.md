@@ -23,6 +23,7 @@ npm install --save-dev ../offtab/packages/app-sdk
 | `useNavBadge(count)`   | `context.setNavBadge(count)`      | Shows a number beside your app in the sidebar; 0 clears it                                 |
 | `useNotifications()`   | `context`                         | [Sends and reads notifications](#notifications)                                            |
 | `useStorage()`         | `context`                         | [Saves settings and data](#settings-and-data)                                              |
+| `useSecrets()`         | `context`                         | [Saves passwords and tokens](#secrets)                                                     |
 | `usePortalContainer()` | `context.portalContainer`         | Where to put menus and dialogs in an [isolated app](styling.md#give-your-app-its-own-look) |
 | `loadFonts(fonts)`     | `loadFonts(fonts)`                | Loads [fonts](styling.md#fonts) from your app's files                                      |
 
@@ -161,7 +162,8 @@ export default TeamSetting;
 - `setAppConfig` replaces everything, so pass the settings you want to keep too.
 - Values must be JSON: text, numbers, `true`, `false`, `null`, lists and objects.
 - They're kept when your app is updated or turned off.
-- Don't save passwords or tokens here. Anyone who can read your files can read them.
+- Don't save passwords or tokens here, because these files aren't encrypted. Use
+  [secrets](#secrets).
 - Add `"storage": true` to your [permissions](app-json.md#permissions).
 
 ### Defaults and checks
@@ -188,6 +190,55 @@ Describe your settings with a [JSON Schema](https://json-schema.org/learn) in `a
   allowed, `getAppConfig` can still give you old values.
 - Offtab can't use every part of JSON Schema, such as `if` and `not`. **Manage apps** tells you when
   your schema has one of these.
+
+## Secrets
+
+Offtab saves secrets, such as access tokens, encrypted on the computer. In React, get these functions
+from `useSecrets()`. In `mount(element, context)`, they're on `context`. They all return promises.
+
+| Function                | What it does                                |
+| ----------------------- | ------------------------------------------- |
+| `setSecret(key, value)` | Saves some text, and replaces any old value |
+| `hasSecret(key)`        | Says whether there's one with this key      |
+| `deleteSecret(key)`     | Deletes it                                  |
+
+```jsx
+import { Button, Input, useSecrets } from '@offtab/app-sdk';
+import { useState } from 'react';
+
+const TokenSetting = () => {
+  const { setSecret } = useSecrets();
+  const [token, setToken] = useState('');
+
+  const saveToken = async () => {
+    await setSecret('github-token', token);
+    setToken('');
+  };
+
+  return (
+    <>
+      <Input
+        aria-label="GitHub token"
+        type="password"
+        value={token}
+        onChange={(event) => setToken(event.target.value)}
+      />
+      <Button onClick={saveToken}>Save</Button>
+    </>
+  );
+};
+
+export default TokenSetting;
+```
+
+- Your page can't read a secret back. Apps' pages share one window, so another app's page could read
+  it too. Use the secret in your [backend](backends.md#call-offtab), with `getSecret(key)`.
+- The key that encrypts them is in the system's keychain. On Linux without a keyring, such as GNOME
+  Keyring or KWallet, any program that can read the files can decrypt them. Offtab warns the user
+  once.
+- A secret can't be used on another computer. If Offtab can't decrypt one, reading it fails with
+  `SECRET_UNAVAILABLE`, so ask the user to enter it again.
+- Add `"secrets": true` to your [permissions](app-json.md#permissions).
 
 ## Components
 
@@ -233,7 +284,7 @@ export default Reminders;
 
 ## SDK level
 
-`SDK_LEVEL` is a number that goes up when Offtab adds something. It's 5 now. Check it before you use
+`SDK_LEVEL` is a number that goes up when Offtab adds something. It's 6 now. Check it before you use
 something newer.
 
 | Level | What it added                                               |
@@ -243,3 +294,4 @@ something newer.
 | 3     | `portalContainer`, `usePortalContainer()` and `loadFonts()` |
 | 4     | `useNotifications()` and the notification functions         |
 | 5     | `useStorage()`, and the settings and data functions         |
+| 6     | `useSecrets()` and the secret functions                     |

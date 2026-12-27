@@ -121,6 +121,19 @@ export const deleteData = async (key: string): Promise<void> => {
   await callOfftab('app.deleteData', { key });
 };
 
+/** The secret saved with this key, or `null`. Never log it. */
+export const getSecret = async (key: string): Promise<string | null> =>
+  (await callOfftab('app.getSecret', { key })) as string | null;
+
+/** Saves text encrypted, such as an access token. */
+export const setSecret = async (key: string, value: string): Promise<void> => {
+  await callOfftab('app.setSecret', { key, value });
+};
+
+export const deleteSecret = async (key: string): Promise<void> => {
+  await callOfftab('app.deleteSecret', { key });
+};
+
 /** The folder for the app's data. It's kept when the app is updated. */
 export const getDataDir = (): string => {
   const folder = process.env.OFFTAB_DATA_DIR;

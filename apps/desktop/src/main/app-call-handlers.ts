@@ -1,5 +1,6 @@
 import { targetOf, toAppNotification } from '../shared/app-notification';
 import { OfftabError } from '../shared/errors';
+import type { AppSecrets } from './app-secrets';
 import type { AppStorage } from './app-storage';
 import type { Badges } from './badges';
 import type { IpcCaller, IpcDispatcher } from './ipc-dispatcher';
@@ -10,6 +11,7 @@ interface AppCallDeps {
   readonly badges: Pick<Badges, 'set'>;
   readonly notifications: Pick<NotificationStore, 'getAll' | 'markRead'>;
   readonly notifier: Pick<Notifier, 'send'>;
+  readonly secrets: AppSecrets;
   readonly storage: AppStorage;
 }
 
@@ -33,10 +35,20 @@ const handleAppStorage = (dispatcher: IpcDispatcher, storage: AppStorage): void 
   );
 };
 
+const handleAppSecrets = (dispatcher: IpcDispatcher, secrets: AppSecrets): void => {
+  dispatcher.handle('app.getSecret', ({ key }, caller) => secrets.get(appNameOf(caller), key));
+  dispatcher.handle('app.setSecret', ({ key, value }, caller) =>
+    secrets.set(appNameOf(caller), key, value),
+  );
+  dispatcher.handle('app.deleteSecret', ({ key }, caller) =>
+    secrets.remove(appNameOf(caller), key),
+  );
+};
+
 /** What apps' own processes can do. Each call only reaches the app that made it. */
 export const handleAppCalls = (
   dispatcher: IpcDispatcher,
-  { badges, notifications, notifier, storage }: AppCallDeps,
+  { badges, notifications, notifier, secrets, storage }: AppCallDeps,
 ): void => {
   const ownOf = (caller: IpcCaller) => {
     const name = appNameOf(caller);
@@ -58,4 +70,5 @@ export const handleAppCalls = (
     badges.set(appNameOf(caller), count);
   });
   handleAppStorage(dispatcher, storage);
+  handleAppSecrets(dispatcher, secrets);
 };

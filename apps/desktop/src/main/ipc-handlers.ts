@@ -5,17 +5,20 @@ import { handleAppCalls } from './app-call-handlers';
 import { handleApps } from './app-handlers';
 import { handleBackends } from './backend-handlers';
 import type { Apps } from './app-handlers';
-import { APP_DATA_DIR } from './app-data';
+import { APP_DATA_DIR, APP_SECRETS_DIR } from './app-data';
+import { createAppSecrets } from './app-secrets';
 import type { AppStateStore } from './app-state';
 import { createAppStorage } from './app-storage';
 import type { AppsDirectory } from './apps-directory';
 import { handleAppsDirectory } from './apps-directory-handlers';
 import { createBadges } from './badges';
 import { IpcDispatcher } from './ipc-dispatcher';
+import { showKeyringHintOnce } from './keyring-hint';
 import type { Logger } from './logger';
 import { handleNotifications } from './notification-handlers';
 import type { NotificationStore } from './notification-store';
 import type { Notifier } from './notifier';
+import { secretCipher } from './secret-cipher';
 import { handleStorage } from './storage-handlers';
 
 interface HandlerDeps {
@@ -83,8 +86,15 @@ export const createDispatcher = ({
   const badges = createBadges(apps.catalogue);
   handleApps(dispatcher, apps, badges);
   const storage = createAppStorage({ catalogue: apps.catalogue, dataRoot: APP_DATA_DIR });
-  handleAppCalls(dispatcher, { badges, notifications, notifier, storage });
-  handleStorage(dispatcher, storage, apps.catalogue);
+  const secrets = createAppSecrets({
+    cipher: secretCipher,
+    secretsRoot: APP_SECRETS_DIR,
+    onWeakSecret: () => {
+      showKeyringHintOnce(store);
+    },
+  });
+  handleAppCalls(dispatcher, { badges, notifications, notifier, secrets, storage });
+  handleStorage(dispatcher, { storage, secrets, catalogue: apps.catalogue });
   handleBackends(dispatcher, apps);
   handleAppsDirectory(dispatcher, appsDirectory, window);
   handleWindow(dispatcher, window);

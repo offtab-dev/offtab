@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import type { AppContext, AppInfo, Theme } from './app-context.ts';
 import type { AppNotifications } from './app-notifications.ts';
+import type { AppSecrets } from './app-secrets.ts';
 import type { AppStorage } from './app-storage.ts';
 import { useAppContext } from './offtab-provider.ts';
 
@@ -29,6 +30,9 @@ export const useNotifications = (): AppNotifications => useAppContext();
 
 /** `getAppConfig`, `getData` and the calls that change them. They stay the same between renders. */
 export const useStorage = (): AppStorage => useAppContext();
+
+/** `hasSecret`, `setSecret` and `deleteSecret`. They stay the same between renders. */
+export const useSecrets = (): AppSecrets => useAppContext();
 
 /** Where to put menus and dialogs, so an isolated app's styles reach them. */
 export const usePortalContainer = (): HTMLElement => useAppContext().portalContainer;

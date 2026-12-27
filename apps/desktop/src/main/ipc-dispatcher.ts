@@ -12,7 +12,7 @@ export type IpcCaller =
   | { readonly kind: 'app'; readonly name: string };
 
 /** Handlers for channels that return nothing may return `void`. */
-type HandlerResult<T> = T extends undefined ? void | Promise<void> : T | Promise<T>;
+type HandlerResult<T> = [T] extends [undefined] ? void | Promise<void> : T | Promise<T>;
 
 export type IpcHandler<C extends IpcChannel> = (
   request: z.output<(typeof ipcContract)[C]['request']>,

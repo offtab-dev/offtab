@@ -10,6 +10,7 @@ import type { UsableApp } from './app-catalogue';
 import { startAppCallServer } from './app-call-server';
 import type { AppCallServer } from './app-call-server';
 import { appEnvironment } from './app-data';
+import { createAppSecrets } from './app-secrets';
 import { createAppStorage } from './app-storage';
 import { createBadges } from './badges';
 import type { Badges } from './badges';
@@ -53,7 +54,15 @@ beforeEach(async () => {
   const dispatcher = new IpcDispatcher();
   dispatcher.handle('app.getInfo', () => INFO);
   const storage = createAppStorage({ catalogue, dataRoot: folder });
-  handleAppCalls(dispatcher, { badges, notifications, notifier, storage });
+  const secrets = createAppSecrets({
+    cipher: {
+      encrypt: (text) => Promise.resolve({ encrypted: text, isWeak: false }),
+      decrypt: (text) => Promise.resolve({ text, isOutdated: false }),
+    },
+    secretsRoot: join(folder, 'secrets'),
+    onWeakSecret: vi.fn(),
+  });
+  handleAppCalls(dispatcher, { badges, notifications, notifier, secrets, storage });
   server.serve(dispatcher);
 });
 
@@ -96,6 +105,7 @@ it.each([
     ],
     configs: [{ team: 'Everton' }, { team: 'Everton', minutes: 5 }],
     data: [[{ text: 'Zoë' }, null], null],
+    secrets: ['Zoë', null],
     codes: [
       'INVALID_TARGET',
       'INVALID_LINK',

@@ -16,16 +16,19 @@ __all__ = [
     "OfftabInfo",
     "ack_notifications",
     "delete_data",
+    "delete_secret",
     "get_app_config",
     "get_data",
     "get_data_dir",
     "get_offtab_info",
+    "get_secret",
     "is_from_offtab",
     "list_notifications",
     "notify",
     "set_app_config",
     "set_badge",
     "set_data",
+    "set_secret",
 ]
 
 _MAX_AGE_SECONDS = 60
@@ -142,6 +145,20 @@ def set_data(key: str, value: Any) -> None:
 
 def delete_data(key: str) -> None:
     call_offtab("app.deleteData", {"key": key})
+
+
+def get_secret(key: str) -> str | None:
+    """The secret saved with this key, or `None`. Never log it."""
+    return cast("str | None", call_offtab("app.getSecret", {"key": key}))
+
+
+def set_secret(key: str, value: str) -> None:
+    """Saves text encrypted, such as an access token."""
+    call_offtab("app.setSecret", {"key": key, "value": value})
+
+
+def delete_secret(key: str) -> None:
+    call_offtab("app.deleteSecret", {"key": key})
 
 
 def get_data_dir() -> str:

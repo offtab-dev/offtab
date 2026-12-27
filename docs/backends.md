@@ -174,6 +174,9 @@ offtab.set_badge(3)
 | `getData(key)`                         | `get_data(key)`                              | Gets what you saved with this key; `null` or `None` if there's nothing |
 | `setData(key, value)`                  | `set_data(key, value)`                       | Saves a JSON value                                                     |
 | `deleteData(key)`                      | `delete_data(key)`                           | Deletes it                                                             |
+| `getSecret(key)`                       | `get_secret(key)`                            | Gets a secret; `null` or `None` if there's nothing                     |
+| `setSecret(key, value)`                | `set_secret(key, value)`                     | Saves some text encrypted                                              |
+| `deleteSecret(key)`                    | `delete_secret(key)`                         | Deletes it                                                             |
 | `getDataDir()`                         | `get_data_dir()`                             | The folder for your app's data                                         |
 | `getOfftabInfo()`                      | `get_offtab_info()`                          | Offtab's `version`, and the `platform` it runs on                      |
 
@@ -181,6 +184,8 @@ offtab.set_badge(3)
   in the list has `created_at` and `is_read`, and `link` and `route` are `None` when they aren't set.
 - [Settings and data](app-sdk.md#settings-and-data) are the same ones your page uses, with the same
   rules.
+- Use [secrets](app-sdk.md#secrets) for passwords and tokens. Only your backend can read them, so
+  don't send one to your page, and never print it: what you print goes in your app's log.
 - Your data folder is for your own files. Offtab keeps settings and data there in `config.json` and
   `data.json`, so don't use those names.
 - One call can have up to a million characters. Put anything bigger in a file.
@@ -192,18 +197,19 @@ offtab.set_badge(3)
 
 A call that fails gives an `OfftabError`. Its `code` says why:
 
-| Code                 | What it means                                                      |
-| -------------------- | ------------------------------------------------------------------ |
-| `NOT_IN_OFFTAB`      | Offtab didn't start this program                                   |
-| `OFFTAB_UNREACHABLE` | Offtab didn't answer                                               |
-| `WRONG_TOKEN`        | The program Offtab started has ended                               |
-| `APP_UNAVAILABLE`    | Your app isn't on, or Offtab can't read its `app.json`             |
-| `INVALID_REQUEST`    | Something is missing, or is the wrong type                         |
-| `INVALID_CONFIG`     | The settings don't match your `configSchema`; the message says why |
-| `DATA_CORRUPT`       | Your app's `config.json` or `data.json` is damaged                 |
-| `INVALID_TARGET`     | A notification has both a `link` and a `route`                     |
-| `INVALID_LINK`       | A notification's `link` isn't http or https                        |
-| `INVALID_ROUTE`      | A notification's `route` doesn't start with `/`                    |
+| Code                 | What it means                                                                   |
+| -------------------- | ------------------------------------------------------------------------------- |
+| `NOT_IN_OFFTAB`      | Offtab didn't start this program                                                |
+| `OFFTAB_UNREACHABLE` | Offtab didn't answer                                                            |
+| `WRONG_TOKEN`        | The program Offtab started has ended                                            |
+| `APP_UNAVAILABLE`    | Your app isn't on, or Offtab can't read its `app.json`                          |
+| `INVALID_REQUEST`    | Something is missing, or is the wrong type                                      |
+| `INVALID_CONFIG`     | The settings don't match your `configSchema`; the message says why              |
+| `DATA_CORRUPT`       | The file with your app's settings, data or secrets is damaged                   |
+| `SECRET_UNAVAILABLE` | Offtab can't encrypt or decrypt the secret, such as when the keychain is locked |
+| `INVALID_TARGET`     | A notification has both a `link` and a `route`                                  |
+| `INVALID_LINK`       | A notification's `link` isn't http or https                                     |
+| `INVALID_ROUTE`      | A notification's `route` doesn't start with `/`                                 |
 
 ### Call it from another language
 
@@ -235,6 +241,9 @@ You can send several calls on one connection. The answers may come in a differen
 | `app.getData`           | `key`                              | The value, or `null`                                                         |
 | `app.setData`           | `key` and `value`                  | `null`                                                                       |
 | `app.deleteData`        | `key`                              | `null`                                                                       |
+| `app.getSecret`         | `key`                              | The text, or `null`                                                          |
+| `app.setSecret`         | `key` and `value`                  | `null`                                                                       |
+| `app.deleteSecret`      | `key`                              | `null`                                                                       |
 | `app.getInfo`           | Leave it out                       | `name`, `version` and `platform`                                             |
 
 Leave out a `link`, `route` or `ids` that you don't need. Don't send `null`.

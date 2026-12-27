@@ -1,16 +1,19 @@
 import {
   ackNotifications,
   deleteData,
+  deleteSecret,
   getAppConfig,
   getData,
   getDataDir,
   getOfftabInfo,
+  getSecret,
   listNotifications,
   notify,
   OfftabError,
   setAppConfig,
   setBadge,
   setData,
+  setSecret,
 } from 'offtab';
 import type { NotifyOptions } from 'offtab';
 
@@ -50,6 +53,10 @@ await setData('notes', [{ text: 'Zoë' }, null]);
 await setData('old', 1);
 await deleteData('old');
 const data = [await getData('notes'), await getData('old')];
+await setSecret('token', 'Zoë');
+await setSecret('old', '1');
+await deleteSecret('old');
+const secrets = [await getSecret('token'), await getSecret('old')];
 
 const both = { title: 'Both', body: '', link: 'https://example.com', route: '/' };
 const codes = [
@@ -72,5 +79,5 @@ const texts = sent.map(({ title, body, link, route }) => [
 ]);
 const platforms = infos.map(({ platform }) => platform);
 process.stdout.write(
-  JSON.stringify({ platforms, sent: texts, read, configs, data, codes, dataDir }),
+  JSON.stringify({ platforms, sent: texts, read, configs, data, secrets, codes, dataDir }),
 );
