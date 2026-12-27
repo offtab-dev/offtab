@@ -6,6 +6,11 @@ import promise from 'eslint-plugin-promise';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+const LOGIC_IN_TERNARY = "ConditionalExpression > LogicalExpression[operator!='??']";
+const MIXED_LOGIC =
+  "LogicalExpression[operator='||'] > LogicalExpression[operator='&&'], " +
+  "LogicalExpression[operator='&&'] > LogicalExpression[operator='||']";
+
 const ALLOWED_SHORT_NAMES = ['i', 'j', 'e', '_', 'x', 'y'];
 
 export default defineConfig(
@@ -36,12 +41,21 @@ export default defineConfig(
 
       // Arrow functions only. Class methods are the one exception.
       'func-style': ['error', 'expression'],
-      // `func-style` misses `const save = function () {}`, callbacks and object methods.
       'no-restricted-syntax': [
         'error',
+        // `func-style` misses `const save = function () {}`, callbacks and object methods.
         {
           selector: ':not(MethodDefinition) > FunctionExpression',
           message: 'Use an arrow function.',
+        },
+        // Readability. No built-in rule covers these.
+        {
+          selector: LOGIC_IN_TERNARY,
+          message: "Don't put && or || in a ternary. Use if statements, or name the condition.",
+        },
+        {
+          selector: MIXED_LOGIC,
+          message: "Don't mix && and ||. Use if statements, or name one part.",
         },
       ],
       // Arrow functions aren't hoisted: catch calls that run before the definition.

@@ -16,10 +16,15 @@ const SECRET_IN_TEXT = [
 const redactText = (text: string): string =>
   SECRET_IN_TEXT.reduce((result, pattern) => result.replace(pattern, REDACTED), text);
 
+const codeOf = (error: Error): { readonly code?: string } => {
+  if ('code' in error && typeof error.code === 'string') return { code: error.code };
+  return {};
+};
+
 const redactError = (error: Error, seen: WeakSet<object>, depth: number) => ({
   name: error.name,
   message: redactText(error.message),
-  ...('code' in error && typeof error.code === 'string' ? { code: error.code } : {}),
+  ...codeOf(error),
   ...(error.stack ? { stack: redactText(error.stack) } : {}),
   ...(error.cause === undefined ? {} : { cause: redactValue(error.cause, seen, depth + 1) }),
 });
@@ -51,6 +56,15 @@ export interface LogEntryInput {
   readonly data: readonly unknown[];
 }
 
+/** The arguments after the message. A single object is easier to read as `details`. */
+const describeExtra = (extra: readonly unknown[]) => {
+  if (extra.length === 0) return {};
+  const [first, ...others] = extra;
+  const isObject = typeof first === 'object' && first !== null;
+  if (isObject && others.length === 0) return { details: first };
+  return { data: extra };
+};
+
 /**
  * One JSON line. The first string argument becomes `message`; an object after it becomes
  * `details`, and anything else goes in `data`.
@@ -59,16 +73,13 @@ export const formatLogEntry = ({ date, level, scope, data }: LogEntryInput): str
   const [first, ...rest] = data.map(redact);
   const hasMessage = typeof first === 'string';
   const extra = hasMessage ? rest : [first, ...rest];
-  const [onlyExtra] = extra;
-  const isSingleObject = extra.length === 1 && typeof onlyExtra === 'object' && onlyExtra !== null;
 
   return JSON.stringify({
     time: date.toISOString(),
     level,
     ...(scope ? { scope } : {}),
     ...(hasMessage ? { message: first } : {}),
-    ...(isSingleObject ? { details: onlyExtra } : {}),
-    ...(!isSingleObject && extra.length > 0 ? { data: extra } : {}),
+    ...describeExtra(extra),
   });
 };
 

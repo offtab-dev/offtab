@@ -1,5 +1,6 @@
 import { cp, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { manifestSchema } from '@offtab/manifest/manifest-schema';
@@ -156,8 +157,7 @@ it('says why a backend fails, and keeps trying', async () => {
 it("doesn't take another program on the same port for the backend", async () => {
   const other = createServer((_request, response) => response.end('other'));
   await new Promise<void>((resolve) => other.listen(0, '127.0.0.1', resolve));
-  const address = other.address();
-  const port = typeof address === 'object' && address ? address.port : 0;
+  const { port } = other.address() as AddressInfo;
   run({ entryPoint: 'server.ts', port });
   await vi.waitFor(async () => {
     expect(await readLog()).toContain(`Port ${String(port)} can't be used`);

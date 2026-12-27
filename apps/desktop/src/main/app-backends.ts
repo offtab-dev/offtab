@@ -113,11 +113,10 @@ export class AppBackends {
 
   private enabledApps(): readonly EnabledApp[] {
     const { catalogue } = this.deps;
-    return catalogue
-      .list()
-      .flatMap(({ name, isEnabled }) =>
-        name !== null && isEnabled ? [{ name, app: catalogue.find(name) }] : [],
-      );
+    return catalogue.list().flatMap(({ name, isEnabled }) => {
+      if (name === null || !isEnabled) return [];
+      return [{ name, app: catalogue.find(name) }];
+    });
   }
 
   private runOrStop(name: string, { path, manifest }: UsableApp): void {

@@ -4,7 +4,8 @@ import type { Notification } from '../../../shared/notification';
 export const unreadIds = (
   notifications: readonly Notification[],
   app?: string,
-): readonly string[] =>
-  notifications
-    .filter((each) => !each.isRead && (app === undefined || each.app === app))
-    .map(({ id }) => id);
+): readonly string[] => {
+  const unread = notifications.filter(({ isRead }) => !isRead);
+  const chosen = app === undefined ? unread : unread.filter((each) => each.app === app);
+  return chosen.map(({ id }) => id);
+};

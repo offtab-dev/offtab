@@ -42,7 +42,9 @@ notifications. `CONTRIBUTING.md` has the full standards; this is the short versi
 - Early returns; nesting at most 3 deep; no `else` after `return`.
 - Small functions (under about 40 lines) and files (under about 300).
 - Clear names; booleans read as questions (`isEnabled`).
-- No clever code, no nested ternaries, no magic numbers.
+- No clever code and no magic numbers.
+- Plain `if` statements for decisions. A ternary only picks between two simple values: no nesting, and
+  no `&&` or `||` in it. Don't mix `&&` with `||`.
 - No speculative code: build only what the ticket needs.
 - Pure functions for decisions; file, network and IPC work at the edges.
 

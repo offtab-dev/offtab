@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
 import { lstat } from 'node:fs/promises';
 import { createServer } from 'node:net';
+import type { AddressInfo } from 'node:net';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
@@ -18,8 +19,7 @@ test.skip(process.platform !== 'linux', 'Reads Linux socket tables');
 test('the socket check finds a port this test opens', async () => {
   const server = createServer();
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const address = server.address();
-  const port = typeof address === 'object' && address ? address.port : -1;
+  const { port } = server.address() as AddressInfo;
 
   expect(await listeningPortsOf(process.pid)).toContain(port);
   server.close();

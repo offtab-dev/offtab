@@ -42,7 +42,8 @@ const checkTarget = (target: NotificationTarget | null): void => {
 
 const iconPathOf = (app: UsableApp | undefined): string | undefined => {
   const iconPath = app?.manifest.iconPath;
-  return app && iconPath !== undefined ? join(app.path, iconPath) : undefined;
+  if (!app || iconPath === undefined) return undefined;
+  return join(app.path, iconPath);
 };
 
 const markReadIfPossible = (

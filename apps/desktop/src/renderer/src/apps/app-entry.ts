@@ -15,9 +15,10 @@ const isMount = (value: unknown): value is Mount => typeof value === 'function';
 export const isUnmount = (value: unknown): value is Unmount => typeof value === 'function';
 
 /** A function or class, or what `memo`, `lazy` and `forwardRef` return. */
-const isComponent = (value: unknown): value is ComponentType =>
-  typeof value === 'function' ||
-  (typeof value === 'object' && value !== null && '$$typeof' in value);
+const isComponent = (value: unknown): value is ComponentType => {
+  if (typeof value === 'function') return true;
+  return typeof value === 'object' && value !== null && '$$typeof' in value;
+};
 
 /** How to show a page: the export its manifest names, a React component, or `mount()`. */
 export const pickEntry = (module: AppModule, mountFunction: string | null): AppEntry => {

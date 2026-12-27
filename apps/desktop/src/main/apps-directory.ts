@@ -47,8 +47,10 @@ const isFolder = async (path: string): Promise<boolean> => {
   }
 };
 
-const errorCodeOf = (error: unknown): unknown =>
-  error instanceof Error && 'code' in error ? error.code : undefined;
+const errorCodeOf = (error: unknown): unknown => {
+  if (error instanceof Error && 'code' in error) return error.code;
+  return undefined;
+};
 
 const createFolder = async (path: string): Promise<void> => {
   try {

@@ -37,8 +37,24 @@ reading, then make it as short as it can be while staying clear.
   under about 300 lines.
 - **Clear names.** Write `appLog`, not `al`. Booleans read as questions: `isEnabled`,
   `hasToken`. Use one-letter names only in tiny scopes.
-- **No clever code.** No nested ternaries, and no one-liners that need decoding. Name your numbers:
+- **No clever code.** No one-liners that need decoding. Name your numbers:
   `const MATCH_POLL_SECONDS = 120`.
+- **Plain `if` statements for decisions.** Use a ternary only to pick between two simple values. Don't
+  nest ternaries, put `&&` or `||` in one, or mix `&&` with `||`. Write a small function with early
+  returns instead:
+
+  ```ts
+  // Hard to follow
+  const isAgreed = approval ? isSame(approval, asked) : saved && isCovered(saved, asked);
+
+  // Clear
+  const hasAgreed = (): boolean => {
+    if (approval) return isSame(approval, asked);
+    if (saved) return isCovered(saved, asked);
+    return false;
+  };
+  ```
+
 - **No speculative code.** Build what the ticket needs. Delete dead code; Git remembers it.
 - **Abstract on the third use.** Copying once is fine. Extract a helper when a third copy appears.
 - **Pure core, effects at the edges.** Keep decisions in pure functions. Thin outer layers do the
@@ -46,9 +62,10 @@ reading, then make it as short as it can be while staying clear.
 - **Immutable by default.** Use `const` and `readonly`, and never change a function's arguments.
 - **`async` and `await` only.** No `.then()` chains.
 
-ESLint checks what it can measure. Errors block a merge: nesting, nested ternaries, `else` after
-`return`, `prefer-const` and `.then()`. Warnings don't block, but don't add new ones without a
-reason: function and file length, complexity, magic numbers and short names.
+ESLint checks what it can measure. Errors block a merge: nesting, nested ternaries, `&&` or `||` in a
+ternary, `&&` mixed with `||`, `else` after `return`, `prefer-const` and `.then()`. Warnings don't
+block, but don't add new ones without a reason: function and file length, complexity, magic numbers
+and short names.
 
 ## TypeScript
 

@@ -25,7 +25,8 @@ export const resolveAppUiFile = async (
     const appFolder = await realpath(folder);
     const uiFolder = await realpath(join(appFolder, 'ui'));
     const file = await realpath(join(uiFolder, decodeURIComponent(encodedPath)));
-    return isInside(appFolder, uiFolder) && isInside(uiFolder, file) ? file : undefined;
+    if (!isInside(appFolder, uiFolder) || !isInside(uiFolder, file)) return undefined;
+    return file;
   } catch {
     return undefined; // Missing, or badly encoded.
   }
