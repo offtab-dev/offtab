@@ -1,6 +1,7 @@
 import { Card, PageHeader, Toggle } from '@offtab/app-sdk';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Settings } from 'lucide-react';
 import { Link, Navigate, useParams } from 'react-router';
+import { appPagePath } from '../../../shared/app-page-path';
 import type { AppSummary } from '../../../shared/app-summary';
 import { LogView } from '../logs/log-view';
 import { AppSettings } from './app-settings';
@@ -35,6 +36,21 @@ const Header = ({ app }: AppProps) => {
   );
 };
 
+/** To the Settings page that the app made, if it has one. This page has Offtab's settings for it. */
+const OwnSettingsLink = ({ app: { name, displayName, isEnabled, pages } }: AppProps) => {
+  const page = pages.find(({ isSettings }) => isSettings);
+  if (name === null || !isEnabled || !page) return null;
+  return (
+    <Link
+      to={appPagePath(name, page.route)}
+      className="flex items-center gap-1.5 self-start text-accent-text hover:underline"
+    >
+      <Settings size={ICON_SIZE} aria-hidden="true" />
+      Open {displayName}'s settings
+    </Link>
+  );
+};
+
 const Problems = ({ problems }: Pick<AppSummary, 'problems'>) => (
   <Card role="alert">
     <h2 className="m-0 mb-1.5 font-semibold text-danger">Problems</h2>
@@ -66,6 +82,7 @@ const Details = ({ app }: AppProps) => (
       Manage apps
     </Link>
     <Header app={app} />
+    <OwnSettingsLink app={app} />
     {app.problems.length > 0 && <Problems problems={app.problems} />}
     <AppSettings app={app} />
     <Approval app={app} />

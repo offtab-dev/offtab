@@ -15,7 +15,10 @@ const pageSchema = z.looseObject({
     .string()
     .optional()
     .describe("The name of the function to call, if it isn't `mount`."),
-  settings: z.boolean().default(false).describe("True for the app's Settings page."),
+  settings: z
+    .boolean()
+    .default(false)
+    .describe("True for the app's own Settings page. **Manage apps** links to it."),
 });
 
 type Page = z.infer<typeof pageSchema>;

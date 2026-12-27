@@ -2,11 +2,28 @@
   "name": "hello-react",
   "version": "1.0.0",
   "displayName": "Hello React",
-  "description": "A first page made with React.",
+  "description": "A page and settings made with React.",
   "license": "MIT",
-  "permissions": { "notifications": true },
+  "permissions": { "notifications": true, "storage": true },
   "ui": {
-    "entry": "ui/index.js",
-    "pages": [{ "route": "/", "label": "Hello", "icon": "Hand" }]
+    "pages": [
+      { "route": "/", "label": "Hello", "icon": "Hand", "entryPoint": "ui/index.js" },
+      {
+        "route": "/settings",
+        "label": "Settings",
+        "entryPoint": "ui/settings.js",
+        "settings": true
+      }
+    ]
+  },
+  "setup": {
+    "configSchema": {
+      "type": "object",
+      "properties": {
+        "greeting": { "enum": ["Hello", "Hi", "Hey"], "default": "Hello" },
+        "name": { "type": "string", "default": "" },
+        "isCountShown": { "type": "boolean", "default": true }
+      }
+    }
   }
 }

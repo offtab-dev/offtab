@@ -62,6 +62,18 @@ test('hello-react works', async ({ app, home, window }) => {
   await build({ root: source, logLevel: 'silent', build: { outDir: join(folder, 'ui') } });
   await copyFile(join(source, 'app.json'), join(folder, 'app.json'));
   await useExample(app, window, 'Hello React');
+
+  await openDetails(window, 'Hello React');
+  await window.getByRole('link', { name: "Open Hello React's settings" }).click();
+  const main = window.getByRole('main');
+  await main.getByLabel('Greeting').selectOption('Hi');
+  await main.getByLabel('Your name').fill('Zoë');
+  await main.getByRole('switch', { name: 'Show the count' }).click();
+  const row = sidebarLink(window, 'Hello React');
+  await row.click();
+  await main.getByRole('button', { name: 'Say hello' }).click();
+  await main.getByRole('button', { name: 'Notify me' }).click();
+  await expect.poll(() => popupTitles(app)).toContain('Hello React: Hi, Zoë');
 });
 
 test('hello-vanilla works, and takes its styles with it', async ({ app, home, window }) => {

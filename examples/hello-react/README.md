@@ -1,7 +1,7 @@
 # Hello React
 
 A page made with React, Offtab's components and Tailwind. One button counts, and shows the
-count beside the app in the sidebar. The other sends a notification.
+count beside the app in the sidebar. The other sends a notification. A Settings page changes both.
 
 ## Try it
 
@@ -22,9 +22,12 @@ Run `pnpm --filter hello-react watch`, and turn on
 
 ## What's here
 
-- `app.json`: the app's name and page.
+- `app.json`: the app's name and pages, and its settings with their defaults.
 - `src/ui/index.tsx`: the page.
+- `src/ui/settings.tsx`: the Settings page, made with Offtab's settings components.
+- `src/ui/use-settings.ts`: loads and saves the settings.
+- `src/ui/styles.tsx`: adds the stylesheet to a page.
 - `src/ui/index.css`: Tailwind with Offtab's theme.
-- `vite.config.ts`: builds the page into `ui/`.
+- `vite.config.ts`: builds the pages into `ui/`.
 
 See [Use React](../../docs/react.md) and [Style your app](../../docs/styling.md).

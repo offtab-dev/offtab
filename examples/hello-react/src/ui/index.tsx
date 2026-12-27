@@ -8,20 +8,25 @@ import {
   useTheme,
 } from '@offtab/app-sdk';
 import { useState } from 'react';
-import './index.css';
+import { Styles } from './styles.tsx';
+import { useSettings } from './use-settings.ts';
+import type { Settings } from './use-settings.ts';
 
-const STYLES = new URL(/* @vite-ignore */ 'index.css', import.meta.url).href;
+const titleFor = ({ greeting, name }: Settings): string =>
+  name === '' ? greeting : `${greeting}, ${name}`;
 
 const HelloPage = () => {
   const { displayName } = useAppInfo();
   const theme = useTheme();
   const { notify } = useNotifications();
+  const { settings } = useSettings();
   const [count, setCount] = useState(0);
-  useNavBadge(count);
+  useNavBadge(settings?.isCountShown ? count : 0);
+  if (!settings) return null;
 
   return (
     <div className="flex flex-col gap-5 px-7 py-6">
-      <link rel="stylesheet" href={STYLES} precedence="default" />
+      <Styles />
       <PageHeader title={displayName}>Offtab is using its {theme} theme.</PageHeader>
       <Card className="flex items-center gap-3">
         <Button
@@ -33,7 +38,9 @@ const HelloPage = () => {
           Say hello
         </Button>
         <Button
-          onClick={() => void notify({ title: 'Hello', body: `Hellos so far: ${String(count)}` })}
+          onClick={() =>
+            void notify({ title: titleFor(settings), body: `Hellos so far: ${String(count)}` })
+          }
         >
           Notify me
         </Button>

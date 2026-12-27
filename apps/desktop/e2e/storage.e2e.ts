@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import type { ElectronApplication, Page } from '@playwright/test';
 import type * as offtab from 'offtab';
 import { expect, quit, test } from './fixtures';
-import { sidebarLink } from './links';
+import { openDetails, sidebarLink } from './links';
 import type { TestHome } from './test-home';
 
 /** The SDK gives pages the same functions as the Node client. */
@@ -14,7 +14,13 @@ const MANIFEST = {
   version: '1.0.0',
   displayName: 'Hello',
   description: 'Says hello.',
-  ui: { entry: 'ui/index.js', pages: [{ route: '/', label: 'Hello' }] },
+  ui: {
+    entry: 'ui/index.js',
+    pages: [
+      { route: '/', label: 'Hello' },
+      { route: '/settings', label: 'Options', entryPoint: 'ui/settings.js', settings: true },
+    ],
+  },
   backend: { entryPoint: 'server.ts' },
   setup: {
     configSchema: {
@@ -59,6 +65,7 @@ const installApp = async (home: TestHome): Promise<void> => {
   const folder = join(home.dir, 'offtab-apps', 'hello');
   await mkdir(join(folder, 'ui'), { recursive: true });
   await copyFile(join(import.meta.dirname, 'apps/shares-storage.js'), join(folder, 'ui/index.js'));
+  await copyFile(join(import.meta.dirname, 'apps/settings.js'), join(folder, 'ui/settings.js'));
   await copyFile(
     join(import.meta.dirname, 'backends/shares-storage.ts'),
     join(folder, 'server.ts'),
@@ -160,4 +167,51 @@ test("an app's backend can read a secret that its page saved", async ({ home, la
   await openPage(page);
   await saveSecret(page, 'ghp_789');
   expect(await dialogMessages(reopened)).toEqual([]);
+});
+
+test("an app's Settings page opens from Manage apps, and its fields save", async ({
+  app,
+  home,
+  window,
+}) => {
+  await recordDialogs(app);
+  await installApp(home);
+  await openDetails(window, 'Hello');
+  const main = window.getByRole('main');
+  const link = main.getByRole('link', { name: "Open Hello's settings" });
+  await expect(main.getByText('Folder', { exact: true })).toBeVisible();
+  await expect(link).toBeHidden();
+  await sidebarLink(window, 'Manage apps').click();
+  await turnOn(window);
+  await openDetails(window, 'Hello');
+  await link.click();
+  await expect(window).toHaveURL(/#\/apps\/hello\/settings$/);
+
+  const minutes = main.getByLabel('Minutes');
+  await minutes.fill('1');
+  await expect(main).toContainText('Saved as 10');
+  await minutes.press('Enter');
+  await expect(minutes).toHaveAttribute('aria-invalid', 'true');
+  await expect(main).not.toContainText('Saved as');
+  await minutes.fill('15');
+  await minutes.blur();
+  await expect(main).toContainText('Saved as 15');
+
+  const token = main.getByLabel('Token');
+  const readInBackend = (): Promise<string> =>
+    window.evaluate(async () => (await fetch('offtab://apps/hello/api/secret')).text());
+  await token.fill('ghp_123');
+  await token.press('Enter');
+  await expect(main).toContainText('Saved');
+  await expect(token).toBeHidden();
+  expect(await readInBackend()).toBe('ghp_123');
+  await main.getByRole('button', { name: 'Replace' }).click();
+  await expect(token).toHaveValue('');
+  await token.fill('ghp_456');
+  await main.getByRole('button', { name: 'Save' }).click();
+  await expect(token).toBeHidden();
+  expect(await readInBackend()).toBe('ghp_456');
+  await main.getByRole('button', { name: 'Remove' }).click();
+  await expect(token).toBeVisible();
+  expect(await readInBackend()).toBe('');
 });

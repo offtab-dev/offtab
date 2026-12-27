@@ -6,7 +6,11 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
     outDir: 'ui',
-    lib: { entry: 'src/ui/index.tsx', formats: ['es'], fileName: 'index', cssFileName: 'index' },
+    lib: {
+      entry: { index: 'src/ui/index.tsx', settings: 'src/ui/settings.tsx' },
+      formats: ['es'],
+      cssFileName: 'index',
+    },
     // Offtab provides these when the app runs.
     rolldownOptions: {
       external: ['react', 'react/jsx-runtime', 'react-dom', 'react-dom/client', '@offtab/app-sdk'],

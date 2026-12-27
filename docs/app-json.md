@@ -9,7 +9,7 @@ New to this? Start with [Make your first app](first-app.md).
 
 Offtab checks every field below, but doesn't use all of them yet:
 
-- **Not used yet:** `ui.pages[].settings`, `minOfftabVersion`, `author`, `license`, `tags`,
+- **Not used yet:** `minOfftabVersion`, `author`, `license`, `tags`,
   `highlights`, and the screenshot and hero images.
 - **`iconPath`** is only used in pop-up notifications. Use a PNG or JPEG.
 - **`permissions`** are shown when you turn an app on, but Offtab doesn't enforce them. An app with a
@@ -60,14 +60,14 @@ folder. Files for pages must be inside `ui/`.
 
 ## `ui.pages[]`
 
-| Field           | Type          | Default      | What it does                                               |
-| --------------- | ------------- | ------------ | ---------------------------------------------------------- |
-| `route`         | text          | **required** | The page's address in the app, such as "/" or "/settings". |
-| `label`         | text          | **required** | The page's name in the sidebar.                            |
-| `icon`          | text          |              | A Lucide icon name, such as "CloudRain".                   |
-| `entryPoint`    | text          |              | Used instead of `ui.entry` for this page.                  |
-| `mountFunction` | text          |              | The name of the function to call, if it isn't `mount`.     |
-| `settings`      | true or false | `false`      | True for the app's Settings page.                          |
+| Field           | Type          | Default      | What it does                                                       |
+| --------------- | ------------- | ------------ | ------------------------------------------------------------------ |
+| `route`         | text          | **required** | The page's address in the app, such as "/" or "/settings".         |
+| `label`         | text          | **required** | The page's name in the sidebar.                                    |
+| `icon`          | text          |              | A Lucide icon name, such as "CloudRain".                           |
+| `entryPoint`    | text          |              | Used instead of `ui.entry` for this page.                          |
+| `mountFunction` | text          |              | The name of the function to call, if it isn't `mount`.             |
+| `settings`      | true or false | `false`      | True for the app's own Settings page. **Manage apps** links to it. |
 
 ## `ui.sidebar`
 

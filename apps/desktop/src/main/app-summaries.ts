@@ -35,12 +35,13 @@ const uiFileUrl = (name: string, path: string): string => {
 };
 
 const pagesOf = ({ name, ui }: Manifest): AppPageSummary[] =>
-  (ui?.pages ?? []).map(({ route, label, entryPoint, mountFunction }) => ({
+  (ui?.pages ?? []).map(({ route, label, entryPoint, mountFunction, settings }) => ({
     route,
     label,
     // The manifest needs one or the other.
     script: uiFileUrl(name, entryPoint ?? ui?.entry ?? ''),
     mountFunction: mountFunction ?? null,
+    isSettings: settings,
   }));
 
 const describe = (manifest: Manifest) => {

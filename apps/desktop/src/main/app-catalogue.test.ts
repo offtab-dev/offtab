@@ -76,7 +76,13 @@ it('shows the saved state of apps that were approved', async () => {
 it("gives each page's own script, or the app's, and the app's styles", async () => {
   const pages = [
     { route: '/', label: 'Home' },
-    { route: '/more', label: 'More', entryPoint: './ui/more pages.js', mountFunction: 'show' },
+    {
+      route: '/settings',
+      label: 'Settings',
+      entryPoint: './ui/more pages.js',
+      mountFunction: 'show',
+      settings: true,
+    },
   ];
   const ui = { entry: 'ui/index.js', pages, isolation: 'shadow', styles: ['ui/a b.css'] };
   await addApp('one', manifestOf('one', { ui }));
@@ -86,12 +92,19 @@ it("gives each page's own script, or the app's, and the app's styles", async () 
     styles: ['offtab://apps/one/ui/a%20b.css'],
   });
   expect(catalogue.list()[0]?.pages).toEqual([
-    { route: '/', label: 'Home', script: 'offtab://apps/one/ui/index.js', mountFunction: null },
     {
-      route: '/more',
-      label: 'More',
+      route: '/',
+      label: 'Home',
+      script: 'offtab://apps/one/ui/index.js',
+      mountFunction: null,
+      isSettings: false,
+    },
+    {
+      route: '/settings',
+      label: 'Settings',
       script: 'offtab://apps/one/ui/more%20pages.js',
       mountFunction: 'show',
+      isSettings: true,
     },
   ]);
 });

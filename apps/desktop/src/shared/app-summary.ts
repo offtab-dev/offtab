@@ -10,6 +10,8 @@ const appPageSchema = z.object({
   script: z.string(),
   /** The export to call, if it isn't the usual one. */
   mountFunction: z.string().nullable(),
+  /** Whether it's the app's own Settings page. */
+  isSettings: z.boolean(),
 });
 
 export type AppPageSummary = z.infer<typeof appPageSchema>;

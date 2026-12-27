@@ -202,34 +202,7 @@ from `useSecrets()`. In `mount(element, context)`, they're on `context`. They al
 | `hasSecret(key)`        | Says whether there's one with this key      |
 | `deleteSecret(key)`     | Deletes it                                  |
 
-```jsx
-import { Button, Input, useSecrets } from '@offtab/app-sdk';
-import { useState } from 'react';
-
-const TokenSetting = () => {
-  const { setSecret } = useSecrets();
-  const [token, setToken] = useState('');
-
-  const saveToken = async () => {
-    await setSecret('github-token', token);
-    setToken('');
-  };
-
-  return (
-    <>
-      <Input
-        aria-label="GitHub token"
-        type="password"
-        value={token}
-        onChange={(event) => setToken(event.target.value)}
-      />
-      <Button onClick={saveToken}>Save</Button>
-    </>
-  );
-};
-
-export default TokenSetting;
-```
+In React, [`SettingsSecret`](#settings-page) does all this for you.
 
 - Your page can't read a secret back. Apps' pages share one window, so another app's page could read
   it too. Use the secret in your [backend](backends.md#call-offtab), with `getSecret(key)`.
@@ -282,9 +255,88 @@ export default Reminders;
 - The components need Offtab's copy of React, like the hooks.
 - For the rest of your page, see [Style your app](styling.md).
 
+## Settings page
+
+Make a page of your own for your app's settings, and mark it in `app.json`:
+
+```json
+{ "route": "/settings", "label": "Settings", "entryPoint": "ui/settings.js", "settings": true }
+```
+
+Your app's page in **Manage apps** then has a link to it. Build it with these components:
+
+| Component         | What it's for                            | Props                                                                                           |
+| ----------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `SettingsSection` | A heading with settings under it         | `title`, `children`                                                                             |
+| `SettingsCard`    | A panel with a line between each setting | `children`                                                                                      |
+| `SettingsInput`   | Text or a number                         | `value`, `onChange(value)`, `type`, `placeholder`, `required`, `min`, `max`, `step`, `disabled` |
+| `SettingsToggle`  | On or off                                | `isOn`, `onChange(isOn)`, `disabled`                                                            |
+| `SettingsSelect`  | One choice from a list                   | `value`, `options` (a list of `{ value, label }`), `onChange(value)`, `disabled`                |
+| `SettingsSecret`  | A password or token                      | `secretKey`                                                                                     |
+| `SettingsRow`     | Anything else, such as a button          | `children` (the control), `htmlFor` (the control's `id`)                                        |
+
+All but the first two also have a `label`, and a `description` you can leave out.
+
+```jsx
+import {
+  PageHeader,
+  SettingsCard,
+  SettingsInput,
+  SettingsSecret,
+  SettingsSection,
+  useStorage,
+} from '@offtab/app-sdk';
+import { useEffect, useState } from 'react';
+
+const SettingsPage = () => {
+  const { getAppConfig, setAppConfig } = useStorage();
+  const [config, setConfig] = useState(null);
+
+  useEffect(() => {
+    getAppConfig().then(setConfig);
+  }, [getAppConfig]);
+
+  const change = async (changes) => {
+    const changed = { ...config, ...changes };
+    setConfig(changed);
+    await setAppConfig(changed);
+  };
+
+  if (!config) return null;
+  return (
+    <div style={{ padding: '24px 28px' }}>
+      <PageHeader title="Settings" />
+      <SettingsSection title="GitHub">
+        <SettingsCard>
+          <SettingsSecret label="Token" secretKey="github-token" />
+          <SettingsInput
+            label="Check every"
+            description="In minutes."
+            type="number"
+            min={2}
+            value={String(config.minutes)}
+            onChange={(minutes) => change({ minutes: Number(minutes) })}
+          />
+        </SettingsCard>
+      </SettingsSection>
+    </div>
+  );
+};
+
+export default SettingsPage;
+```
+
+- `SettingsInput` calls `onChange` when the user presses Enter or leaves the field. If the text breaks a
+  rule, such as `min`, it says so instead.
+- `SettingsSecret` saves and deletes the [secret](#secrets) itself, and never shows it. Your backend
+  reads it with `getSecret('github-token')`.
+- The others don't save anything. Do that in `onChange`, as above.
+
+The [Hello React example](../examples/hello-react) has a Settings page to copy from.
+
 ## SDK level
 
-`SDK_LEVEL` is a number that goes up when Offtab adds something. It's 6 now. Check it before you use
+`SDK_LEVEL` is a number that goes up when Offtab adds something. It's 7 now. Check it before you use
 something newer.
 
 | Level | What it added                                               |
@@ -295,3 +347,4 @@ something newer.
 | 4     | `useNotifications()` and the notification functions         |
 | 5     | `useStorage()`, and the settings and data functions         |
 | 6     | `useSecrets()` and the secret functions                     |
+| 7     | The settings components                                     |
