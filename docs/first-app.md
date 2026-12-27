@@ -95,7 +95,8 @@ Without dev mode, open another page and come back to see your edits.
 
 - Look at the examples: [plain JavaScript](../examples/hello-vanilla),
   [React](../examples/hello-react), and backends in [Node](../examples/hello-node) and
-  [Python](../examples/hello-python). [Matchday](../examples/matchday) puts it all together.
+  [Python](../examples/hello-python). [Matchday](../examples/matchday) puts it all together, and
+  [Merge Ready](../examples/merge-ready) uses a secret token.
 - [Use React](react.md) for bigger pages.
 - Use the theme, open other pages and show a badge with the [SDK](app-sdk.md).
 - [Style your app](styling.md) to match Offtab.

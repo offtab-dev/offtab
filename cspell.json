@@ -20,6 +20,7 @@
     "examples/hello-react/ui",
     "examples/matchday/lib/recorded",
     "examples/matchday/ui",
+    "examples/merge-ready/ui",
     ".vale",
     "pnpm-lock.yaml",
     "project-words.txt",

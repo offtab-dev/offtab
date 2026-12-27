@@ -9,19 +9,25 @@ const NOT_FOUND = 404;
 const { check, getResults } = createPullRequestCheck(offtab);
 const checkNow = checkForever(check);
 
+/** Checks now, for the page's button and after a setting changes. */
+const checkAndGetResults = async () => {
+  await checkNow();
+  return getResults();
+};
+
 const ROUTES = new Map([
   ['GET /api/pull-requests', getResults],
-  // For after a setting changes.
-  ['POST /api/check', checkNow],
+  ['POST /api/check', checkAndGetResults],
 ]);
 
-const server = createServer((request, response) => {
+const server = createServer(async (request, response) => {
   if (request.url === '/health') return response.end('ok');
   // The page sends no body. A request with a body would need it checked here too.
   if (!offtab.isFromOfftab(request)) return response.writeHead(UNAUTHORISED).end();
   const route = ROUTES.get(`${request.method} ${request.url}`);
   if (!route) return response.writeHead(NOT_FOUND).end();
+  const results = await route();
   response.setHeader('Content-Type', 'application/json');
-  response.end(JSON.stringify(route() ?? null));
+  response.end(JSON.stringify(results));
 });
 server.listen(Number(process.env.PORT), '127.0.0.1');

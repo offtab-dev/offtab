@@ -1,0 +1,4 @@
+@import '@offtab/app-sdk/tailwind.css';
+
+/* The built files. Reading them would make the `watch` script build forever. */
+@source not '../../ui';

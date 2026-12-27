@@ -326,7 +326,7 @@ Your app's page in **Manage apps** then has a link to it. Build it with these co
 | `SettingsInput`   | Text or a number                         | `value`, `onChange(value)`, `type`, `placeholder`, `required`, `min`, `max`, `step`, `disabled` |
 | `SettingsToggle`  | On or off                                | `isOn`, `onChange(isOn)`, `disabled`                                                            |
 | `SettingsSelect`  | One choice from a list                   | `value`, `options` (a list of `{ value, label }`), `onChange(value)`, `disabled`                |
-| `SettingsSecret`  | A password or token                      | `secretKey`                                                                                     |
+| `SettingsSecret`  | A password or token                      | `secretKey`, `onChange(isSaved)`                                                                |
 | `SettingsRow`     | Anything else, such as a button          | `children` (the control), `htmlFor` (the control's `id`)                                        |
 
 All but the first two also have a `label`, and a `description` you can leave out.
@@ -383,10 +383,11 @@ export default SettingsPage;
 - `SettingsInput` calls `onChange` when the user presses Enter or leaves the field. If the text breaks a
   rule, such as `min`, it says so instead.
 - `SettingsSecret` saves and deletes the [secret](#secrets) itself, and never shows it. Your backend
-  reads it with `getSecret('github-token')`.
+  reads it with `getSecret('github-token')`. `onChange` only says whether there's one now.
 - The others don't save anything. Do that in `onChange`, as above.
 
-The [Hello React example](../examples/hello-react) has a Settings page to copy from.
+The [Hello React example](../examples/hello-react) has a Settings page to copy from, and
+[Merge Ready](../examples/merge-ready) has one with a token.
 
 ## Permissions
 
@@ -414,4 +415,4 @@ something newer.
 | 6     | `useSecrets()` and the secret functions                     |
 | 7     | The settings components                                     |
 | 8     | `useNetwork()` and `fetch`                                  |
-| 9     | Text in badges                                              |
+| 9     | Text in badges, and `SettingsSecret`'s `onChange`           |

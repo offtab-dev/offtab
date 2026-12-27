@@ -120,11 +120,29 @@ it('checks as often as the settings say, from when they change', async () => {
   const checkNow = checkForever(createPullRequestCheck(offtab).check);
   await vi.advanceTimersByTimeAsync(MINUTE_MS);
   config.minutesBetweenChecks = 10;
-  checkNow();
-  await vi.advanceTimersByTimeAsync(0);
+  await checkNow();
   expect(fetch).toHaveBeenCalledTimes(2);
   await vi.advanceTimersByTimeAsync(10 * MINUTE_MS - 1);
   expect(fetch).toHaveBeenCalledTimes(2);
   await vi.advanceTimersByTimeAsync(1);
   expect(fetch).toHaveBeenCalledTimes(3);
+});
+
+it('waits for a check that started after it was asked for', async () => {
+  const finish = [];
+  const check = vi.fn(() => new Promise((resolve) => finish.push(resolve)));
+  const checkNow = checkForever(check);
+  let isDone = false;
+  const ask = async () => {
+    await checkNow();
+    isDone = true;
+  };
+  const asked = ask();
+  finish[0](MINUTE_MS);
+  await vi.advanceTimersByTimeAsync(0);
+  expect(check).toHaveBeenCalledTimes(2);
+  expect(isDone).toBe(false);
+  finish[1](MINUTE_MS);
+  await asked;
+  expect(isDone).toBe(true);
 });

@@ -11,6 +11,22 @@
     "storage": true,
     "network": ["api.github.com"]
   },
+  "ui": {
+    "pages": [
+      {
+        "route": "/",
+        "label": "Pull requests",
+        "icon": "GitMerge",
+        "entryPoint": "ui/index.js"
+      },
+      {
+        "route": "/settings",
+        "label": "Settings",
+        "entryPoint": "ui/settings.js",
+        "settings": true
+      }
+    ]
+  },
   "backend": {
     "entryPoint": "server.js"
   },

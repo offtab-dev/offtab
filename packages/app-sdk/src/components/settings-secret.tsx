@@ -11,6 +11,8 @@ export interface SettingsSecretProps {
   readonly description?: ReactNode;
   /** The key to save it with. The app's backend reads it with `getSecret`. */
   readonly secretKey: string;
+  /** Called after it's saved or removed. Never has the secret itself. */
+  readonly onChange?: (isSaved: boolean) => void;
 }
 
 /** Offtab puts a code before the message of a failed call. */
@@ -101,7 +103,12 @@ const SavedSecret = ({ onReplace, onRemove }: SavedSecretProps) => (
 );
 
 /** A password or token. It's saved encrypted, and never shown again. */
-export const SettingsSecret = ({ label, description, secretKey }: SettingsSecretProps) => {
+export const SettingsSecret = ({
+  label,
+  description,
+  secretKey,
+  onChange,
+}: SettingsSecretProps) => {
   const id = useId();
   const { isSaved, problem, save, remove } = useSecret(secretKey);
   const [isReplacing, setIsReplacing] = useState(false);
@@ -114,7 +121,12 @@ export const SettingsSecret = ({ label, description, secretKey }: SettingsSecret
     setIsReplacing(false);
   };
   const saveAndClose = async (value: string): Promise<void> => {
-    if (await save(value)) stopReplacing();
+    if (!(await save(value))) return;
+    stopReplacing();
+    onChange?.(true);
+  };
+  const removeSaved = async (): Promise<void> => {
+    if (await remove()) onChange?.(false);
   };
 
   const help = problem === '' ? description : <span className="text-danger">{problem}</span>;
@@ -128,7 +140,7 @@ export const SettingsSecret = ({ label, description, secretKey }: SettingsSecret
         />
       )}
       {isSaved && !isReplacing && (
-        <SavedSecret onReplace={startReplacing} onRemove={() => void remove()} />
+        <SavedSecret onReplace={startReplacing} onRemove={() => void removeSaved()} />
       )}
     </SettingsRow>
   );

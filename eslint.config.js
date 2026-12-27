@@ -24,6 +24,7 @@ export default defineConfig(
       'plans/',
       'examples/hello-react/ui/',
       'examples/matchday/ui/',
+      'examples/merge-ready/ui/',
     ],
   },
   js.configs.recommended,
