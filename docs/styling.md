@@ -110,8 +110,9 @@ uses the last part of its name: `--offtab-color-muted` is `text-muted`.
 | `--offtab-radius-sm`, `-md`, `-lg`          | Rounded corners                                |
 | `--offtab-duration`                         | Transitions; 0 when the user wants less motion |
 
-Inside a `Card`, `control` is lighter or darker than on the page, so buttons stand out there too. Give
-your own buttons `var(--offtab-color-control)` and they do the same.
+On a panel, `control` changes so that buttons still stand out. `Card` and Tailwind's `bg-panel` do this
+for what's inside them. In your own CSS, set `--offtab-color-control: var(--offtab-color-hover)` on the
+panel.
 
 ## Your own CSS
 

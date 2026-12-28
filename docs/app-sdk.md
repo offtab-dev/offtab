@@ -275,7 +275,7 @@ These React components look like Offtab and follow its theme:
 | Component    | What it's for                         | Props                                                                                 |
 | ------------ | ------------------------------------- | ------------------------------------------------------------------------------------- |
 | `PageHeader` | The title at the top of a page        | `title`, `children` (a short line), `actions` (buttons)                               |
-| `Card`       | A bordered panel                      | Any `<div>` prop                                                                      |
+| `Card`       | A panel on the page                   | Any `<div>` prop                                                                      |
 | `Button`     | A button                              | `variant`: `"primary"`, `"secondary"` (default) or `"danger"`; any `<button>` prop    |
 | `Input`      | A text field                          | Any `<input>` prop                                                                    |
 | `Toggle`     | An on/off switch                      | `label`, `isOn`, `onChange(isOn)`, `disabled`                                         |

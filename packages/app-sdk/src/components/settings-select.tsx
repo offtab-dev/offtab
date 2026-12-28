@@ -37,7 +37,7 @@ export const SettingsSelect = ({
         onChange={(event) => {
           onChange(event.target.value);
         }}
-        className="h-7.5 min-w-0 rounded-md border border-line bg-bg px-2 disabled:opacity-60"
+        className="h-8 min-w-0 rounded-md bg-control px-2 disabled:opacity-60"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>

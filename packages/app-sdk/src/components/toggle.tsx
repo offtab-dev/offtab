@@ -17,13 +17,15 @@ export const Toggle = ({ label, isOn, onChange, disabled = false }: ToggleProps)
     onClick={() => {
       onChange(!isOn);
     }}
-    className={`relative h-4.5 w-8 shrink-0 rounded-full transition-colors disabled:opacity-50 ${
-      isOn ? 'bg-accent' : 'bg-line'
+    className={`relative h-5 w-9 shrink-0 rounded-full transition-colors disabled:opacity-50 ${
+      isOn
+        ? 'bg-accent'
+        : 'bg-[color-mix(in_srgb,var(--offtab-color-muted)_50%,var(--offtab-color-panel))]'
     }`}
   >
     <span
-      className={`absolute top-0.5 left-0.5 size-3.5 rounded-full bg-knob shadow-sm transition-transform ${
-        isOn ? 'translate-x-3.5' : ''
+      className={`absolute top-0.5 left-0.5 size-4 rounded-full bg-knob transition-transform ${
+        isOn ? 'translate-x-4' : ''
       }`}
     />
   </button>

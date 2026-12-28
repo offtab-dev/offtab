@@ -5,7 +5,7 @@ export interface SettingsCardProps {
   readonly children: ReactNode;
 }
 
-/** A bordered panel with a line between each setting. */
+/** A panel with a line between each setting. */
 export const SettingsCard = ({ children }: SettingsCardProps) => (
-  <div className="rounded-lg border border-line bg-panel">{children}</div>
+  <div className="rounded-lg bg-panel">{children}</div>
 );

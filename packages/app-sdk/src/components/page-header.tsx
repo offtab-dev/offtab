@@ -12,7 +12,7 @@ export interface PageHeaderProps {
 export const PageHeader = ({ title, children, actions }: PageHeaderProps) => (
   <header className="flex flex-wrap items-center gap-3">
     <div className="min-w-55 flex-1">
-      <h1 className="text-lg font-semibold">{title}</h1>
+      <h1 className="text-[22px] leading-tight font-bold">{title}</h1>
       {children !== undefined && <p className="text-xs text-muted">{children}</p>}
     </div>
     {actions}

@@ -43,3 +43,9 @@
 
   --default-transition-duration: var(--offtab-duration);
 }
+
+/* Buttons and fields on a panel need another colour, or they'd be the same as the panel. */
+@utility bg-panel {
+  background-color: var(--offtab-color-panel);
+  --offtab-color-control: var(--offtab-color-hover);
+}
