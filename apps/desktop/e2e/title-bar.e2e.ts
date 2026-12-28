@@ -80,7 +80,7 @@ test('the sidebar collapses to icons and stays collapsed after a restart', async
   // Labels are visually hidden but still name the links, and show as tooltips.
   const settings = sidebar.getByRole('link', { name: 'Settings' });
   await expect(settings).toHaveAttribute('title', 'Settings');
-  await expect.poll(async () => (await sidebar.boundingBox())?.width).toBe(60);
+  await expect.poll(async () => (await sidebar.boundingBox())?.width).toBe(64);
   await quit(first);
 
   const second = await launchApp();

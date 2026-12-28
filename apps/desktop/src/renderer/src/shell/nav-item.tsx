@@ -14,13 +14,13 @@ interface NavItemProps {
 type NavItemContentProps = Omit<NavItemProps, 'to' | 'isHighlighted'>;
 
 const navItemClass = (isActive: boolean, isCollapsed: boolean): string =>
-  `relative flex h-row shrink-0 items-center gap-2.5 rounded-md transition-colors hover:bg-hover hover:text-text ${
-    isCollapsed ? 'justify-center' : 'px-2.5'
-  } ${isActive ? 'bg-hover font-medium text-text' : 'text-muted'}`;
+  `relative flex h-row shrink-0 items-center gap-2.5 rounded-md font-semibold transition-colors hover:bg-hover ${
+    isCollapsed ? 'justify-center' : 'px-2'
+  } ${isActive ? 'bg-hover' : ''}`;
 
 const NavItemContent = ({ label, icon, isCollapsed, badge }: NavItemContentProps) => (
   <>
-    <span className="shrink-0">{icon}</span>
+    <span className="flex w-6 shrink-0 justify-center text-muted">{icon}</span>
     <span className={isCollapsed ? 'sr-only' : 'grow truncate text-left'}>{label}</span>
     {badge}
   </>

@@ -15,7 +15,7 @@ export const IconButton = ({ label, onClick, className = '', children }: IconBut
       aria-label={label}
       title={label}
       onClick={onClick}
-      className={`no-drag inline-flex size-7 items-center justify-center rounded-md text-muted transition-colors hover:bg-hover hover:text-text ${className}`}
+      className={`no-drag inline-flex size-8 items-center justify-center rounded-md text-muted transition-colors hover:bg-hover hover:text-text ${className}`}
     >
       {children}
     </button>

@@ -21,23 +21,23 @@ export const Sidebar = ({ platform }: SidebarProps) => {
   return (
     <nav
       aria-label="Main"
-      className={`flex shrink-0 flex-col gap-1 overflow-hidden select-none border-r border-line bg-sidebar px-2 pb-3 transition-[width] ${
-        isCollapsed ? 'w-15' : 'w-58'
+      className={`flex shrink-0 flex-col overflow-hidden select-none bg-sidebar px-3 pb-3.5 transition-[width] ${
+        isCollapsed ? 'w-16' : 'w-58'
       }`}
     >
       <SidebarHeader isMac={isMac} isCollapsed={isCollapsed} />
       <SearchButton platform={platform} isCollapsed={isCollapsed} />
 
       <SidebarApps isCollapsed={isCollapsed} />
-      <NavItem
-        to="/apps"
-        label="Manage apps"
-        isHighlighted={isManagingApp}
-        icon={<LayoutGrid size={ICON_SIZE} aria-hidden="true" />}
-        isCollapsed={isCollapsed}
-      />
 
-      <div className="mt-auto flex flex-col gap-1">
+      <div className="mt-auto flex shrink-0 flex-col gap-0.5 pt-2">
+        <NavItem
+          to="/apps"
+          label="Manage apps"
+          isHighlighted={isManagingApp}
+          icon={<LayoutGrid size={ICON_SIZE} aria-hidden="true" />}
+          isCollapsed={isCollapsed}
+        />
         <NotificationsButton isCollapsed={isCollapsed} />
         <NavItem
           to="/settings"

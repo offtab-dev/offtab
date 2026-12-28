@@ -12,8 +12,10 @@ const luminanceOf = (hex: string): number => {
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 };
 
-const contrastOf = (one: string, two: string): number => {
-  const [lower = 0, higher = 0] = [luminanceOf(one), luminanceOf(two)].toSorted((a, b) => a - b);
+const contrastOf = (background: string, icon: string): number => {
+  const [lower = 0, higher = 0] = [luminanceOf(background), luminanceOf(icon)].toSorted(
+    (one, two) => one - two,
+  );
   return (higher + 0.05) / (lower + 0.05);
 };
 

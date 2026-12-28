@@ -17,14 +17,16 @@ export const SearchButton = ({ platform, isCollapsed }: SearchButtonProps) => {
         setOpen(true);
       }}
       title={isCollapsed ? 'Search' : undefined}
-      className={`mb-2 flex h-row shrink-0 items-center gap-2.5 rounded-md border border-line bg-panel text-muted transition-colors hover:bg-hover hover:text-text ${
-        isCollapsed ? 'justify-center' : 'px-2.5'
+      className={`flex h-row shrink-0 items-center gap-2.5 rounded-md bg-hover font-semibold text-muted transition-colors hover:bg-control-hover hover:text-text ${
+        isCollapsed ? 'justify-center' : 'px-2'
       }`}
     >
-      <Search size={15} aria-hidden="true" className="shrink-0" />
+      <span className="flex w-6 shrink-0 justify-center">
+        <Search size={16} aria-hidden="true" />
+      </span>
       <span className={isCollapsed ? 'sr-only' : 'flex-1 text-left'}>Search</span>
       {!isCollapsed && (
-        <kbd className="font-mono text-[11px]">{paletteShortcutLabel(platform)}</kbd>
+        <kbd className="font-mono text-[12px] font-normal">{paletteShortcutLabel(platform)}</kbd>
       )}
     </button>
   );

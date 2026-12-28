@@ -13,12 +13,12 @@ export const SidebarHeader = ({ isMac, isCollapsed }: SidebarHeaderProps) => {
   // Drags the window. On macOS, the traffic lights sit at its left end.
   return (
     <div
-      className={`drag-region mb-2 flex h-10 shrink-0 items-center ${
-        isCollapsed ? 'justify-center' : `justify-between pr-0.5 ${isMac ? 'pl-17' : 'pl-2.5'}`
+      className={`drag-region flex shrink-0 items-center ${isMac ? 'h-12' : 'h-16'} ${
+        isCollapsed ? 'justify-center' : `justify-between ${isMac ? 'pl-17' : 'pl-2'}`
       }`}
     >
       {!(isMac && isCollapsed) && (
-        <div className="flex items-center gap-2 text-[15px] font-semibold">
+        <div className="flex items-center gap-2.5 text-lg font-bold">
           <Logo />
           {!isCollapsed && <span>Offtab</span>}
         </div>

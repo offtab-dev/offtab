@@ -5,8 +5,8 @@ import { resourcePath } from './resources';
 import { fitToScreens } from './window-bounds';
 
 const DEFAULT_SIZE = { width: 1200, height: 800 };
-// Centres the 12px traffic lights in the 40px title bar.
-const TRAFFIC_LIGHTS = { x: 14, y: 14 };
+// Centres the 12px traffic lights in the 48px title bar.
+const TRAFFIC_LIGHTS = { x: 18, y: 18 };
 
 interface MainWindowOptions {
   readonly entryUrl: string;

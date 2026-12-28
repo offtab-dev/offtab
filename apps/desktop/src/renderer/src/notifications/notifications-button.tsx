@@ -9,7 +9,7 @@ import { unreadIds } from './unread-ids';
 
 const ICON_SIZE = 16;
 
-/** The bell. Its panel slides out beside the sidebar, below the title bar. */
+/** The bell. Its panel floats beside the sidebar, below the title bar. */
 export const NotificationsButton = ({ isCollapsed }: { readonly isCollapsed: boolean }) => {
   const { isOpen, setOpen } = useNotificationsPanelStore();
   const unreadCount = useNotificationsStore((state) => unreadIds(state.notifications).length);
@@ -28,8 +28,8 @@ export const NotificationsButton = ({ isCollapsed }: { readonly isCollapsed: boo
       <DialogPrimitive.Portal>
         <DialogPrimitive.Content
           aria-describedby={undefined}
-          className={`fixed top-10 bottom-0 flex w-90 flex-col border-r border-line bg-panel shadow-[12px_0_24px_-12px_var(--offtab-color-shade)] transition starting:-translate-x-4 starting:opacity-0 ${
-            isCollapsed ? 'left-15' : 'left-58'
+          className={`fixed bottom-3 flex max-h-[calc(100%-60px)] w-95 flex-col rounded-lg bg-panel outline-12 outline-bg transition starting:-translate-x-4 starting:opacity-0 ${
+            isCollapsed ? 'left-19' : 'left-61'
           }`}
         >
           <NotificationsPanel />
