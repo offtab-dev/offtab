@@ -1,4 +1,6 @@
 import { useNavigate } from 'react-router';
+import { AppGlyph } from '../apps/app-glyph';
+import { useAppsStore } from '../apps/apps-store';
 import {
   Command,
   CommandEmpty,
@@ -13,6 +15,12 @@ import type { PaletteCommand } from './command-registry';
 import { usePaletteStore } from './palette-store';
 import { useCommands } from './use-commands';
 
+const AppIcon = ({ folder }: { readonly folder: string }) => {
+  const app = useAppsStore((state) => state.apps?.find((each) => each.folder === folder));
+  if (!app) return null;
+  return <AppGlyph icon={app.icon} color={app.color} />;
+};
+
 interface PaletteItemProps {
   readonly command: PaletteCommand;
   readonly onSelect: () => void;
@@ -22,6 +30,7 @@ const PaletteItem = ({ command, onSelect }: PaletteItemProps) => {
   const keywords = [...(command.keywords ?? []), ...(command.hint ? [command.hint] : [])];
   return (
     <CommandItem value={command.title} keywords={keywords} onSelect={onSelect}>
+      {command.appFolder !== undefined && <AppIcon folder={command.appFolder} />}
       {command.icon && <command.icon size={16} aria-hidden="true" />}
       <span className="flex-1">{command.title}</span>
       {command.hint && <span className="font-mono text-[11px] text-muted">{command.hint}</span>}

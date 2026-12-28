@@ -28,6 +28,7 @@ Put this in `app.json`:
   "version": "1.0.0",
   "displayName": "Counter",
   "description": "Counts clicks.",
+  "color": "pink",
   "ui": {
     "entry": "ui/index.js",
     "pages": [{ "route": "/", "label": "Counter", "icon": "Plus" }]
@@ -35,8 +36,8 @@ Put this in `app.json`:
 }
 ```
 
-The icon is a name from [Lucide](https://lucide.dev/icons). The
-[`app.json` reference](app-json.md) lists every field.
+The icon is a name from [Lucide](https://lucide.dev/icons). It's shown on a square of the app's
+colour. The [`app.json` reference](app-json.md) lists the colours, and every other field.
 
 ## 3. Add the page
 

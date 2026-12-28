@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "displayName": "Merge Ready",
   "description": "Says when your pull requests can be merged.",
+  "color": "blue",
   "license": "MIT",
   "permissions": {
     "backend": true,

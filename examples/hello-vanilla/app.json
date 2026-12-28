@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "displayName": "Hello Vanilla",
   "description": "A first page with no framework or build step.",
+  "color": "pink",
   "license": "MIT",
   "permissions": { "notifications": true },
   "ui": {

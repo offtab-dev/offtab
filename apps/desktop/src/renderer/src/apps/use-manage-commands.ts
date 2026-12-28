@@ -1,4 +1,3 @@
-import { SlidersHorizontal } from 'lucide-react';
 import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import type { AppSummary } from '../../../shared/app-summary';
@@ -14,7 +13,7 @@ const toCommand = ([folder, displayName]: readonly [string, string]): PaletteCom
   id: `manage.${folder}`,
   title: `Manage ${displayName}`,
   group: 'Go to',
-  icon: SlidersHorizontal,
+  appFolder: folder,
   keywords: ['logs', 'backend', 'restart'],
   run: ({ navigate }) => {
     navigate(manageAppPath(folder));

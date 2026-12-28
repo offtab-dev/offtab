@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { APP_COLOR_NAMES } from './app-color-names.ts';
 import { appPathSchema } from './app-path.ts';
 import { findSchemaProblem } from './config-schema.ts';
 import { uiSchema } from './ui-schema.ts';
@@ -86,6 +87,10 @@ export const manifestSchema = z.looseObject({
   version: semverSchema.describe('Such as "1.0.0". Changing it runs `setup.onUpdate`.'),
   displayName: nonEmptyString.describe('The name people see.'),
   description: nonEmptyString.describe('One short sentence, shown on Manage apps.'),
+  color: z
+    .enum(APP_COLOR_NAMES)
+    .optional()
+    .describe("The square behind the app's icon. Offtab picks one if left out."),
   author: z.string().optional().describe('Who made the app.'),
   license: z.string().optional().describe('Such as "MIT".'),
   tags: z.array(z.string()).default([]).describe('Words that describe the app.'),

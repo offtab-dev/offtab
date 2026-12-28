@@ -1,3 +1,4 @@
+import { APP_COLOR_NAMES } from '@offtab/manifest/app-color-names';
 import { z } from 'zod';
 
 const APP_STATES = ['new', 'enabled', 'disabled', 'invalid', 'conflict', 'missing'] as const;
@@ -29,6 +30,8 @@ export const appSummarySchema = z.object({
   description: z.string().nullable(),
   /** A Lucide icon name. */
   icon: z.string().nullable(),
+  /** `null` while it's off or has a problem. Its icon is then grey. */
+  color: z.enum(APP_COLOR_NAMES).nullable(),
   pages: z.array(appPageSchema),
   /** Whether its pages are in a shadow root, apart from Offtab's styles. */
   isIsolated: z.boolean(),

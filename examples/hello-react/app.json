@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "displayName": "Hello React",
   "description": "A page and settings made with React.",
+  "color": "sky",
   "license": "MIT",
   "permissions": { "notifications": true, "storage": true },
   "ui": {

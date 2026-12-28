@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "displayName": "Focus Timer",
   "description": "Times your work and your breaks.",
+  "color": "red",
   "license": "MIT",
   "permissions": { "backend": true, "notifications": true, "storage": true },
   "ui": {

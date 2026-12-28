@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "displayName": "Matchday",
   "description": "Premier League scores, fixtures and match alerts.",
+  "color": "green",
   "license": "MIT",
   "permissions": {
     "backend": true,

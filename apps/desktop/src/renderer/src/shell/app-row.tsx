@@ -9,8 +9,6 @@ import type { SidebarApp } from './list-sidebar-apps';
 import { NavBadge } from './nav-badge';
 import { NavItem } from './nav-item';
 
-const ICON_SIZE = 16;
-
 interface AppRowProps {
   readonly app: SidebarApp;
   readonly isCollapsed: boolean;
@@ -27,13 +25,13 @@ const useBadge = (name: string): number | string => {
 export const AppRow = ({ app, isCollapsed }: AppRowProps) => {
   const badge = useBadge(app.name);
   const isOpen = useMatch('/apps/:name/*')?.params.name === app.name;
-  const { displayName, icon } = app.summary;
+  const { displayName, icon, color } = app.summary;
 
   return (
     <NavItem
       to={appPagePath(app.name)}
       label={displayName}
-      icon={<AppGlyph name={icon} size={ICON_SIZE} />}
+      icon={<AppGlyph icon={icon} color={color} />}
       isCollapsed={isCollapsed}
       isHighlighted={isOpen}
       badge={

@@ -35,6 +35,7 @@ describe('parseManifest', () => {
       permissions: { notifications: true, network: ['api.github.com'] },
       setup: { onInstall: 'node setup.js', configSchema: { type: 'object' } },
       iconPath: 'assets/icon.png',
+      color: 'green',
     });
     expect(result).toMatchObject({
       ok: true,
@@ -60,6 +61,7 @@ describe('parseManifest', () => {
     [{ version: '1.0' }, 'version: must be a version'],
     [{ displayName: 5 }, 'displayName: must be text in quotes'],
     [{ tags: 'one' }, 'tags: must be a list'],
+    [{ color: 'orange' }, 'color: must be one of: "green", "teal"'],
     [{ ui: { entry: 'ui/index.js' } }, 'ui.pages: is required'],
     [{ ui: { entry: 'ui/index.js', pages: [null] } }, 'ui.pages[0]: must be an object'],
     [{ ui: { pages: [PAGE] } }, 'ui: needs "entry"'],

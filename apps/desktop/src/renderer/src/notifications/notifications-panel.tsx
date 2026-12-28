@@ -10,8 +10,6 @@ import { useNotificationsPanelStore } from './notifications-panel-store';
 import { useNotificationsStore } from './notifications-store';
 import { unreadIds } from './unread-ids';
 
-const ICON_SIZE = 14;
-
 const PanelHeader = () => {
   const { notifications, markRead, remove } = useNotificationsStore();
   const { isOn, setOn } = useDoNotDisturbStore();
@@ -47,7 +45,7 @@ const GroupSection = ({ group }: { readonly group: NotificationGroup }) => {
   return (
     <section aria-label={group.displayName}>
       <h3 className="m-0 flex items-center gap-2 px-2 py-1 text-xs font-medium text-muted">
-        <AppGlyph name={group.icon} size={ICON_SIZE} />
+        <AppGlyph icon={group.icon} color={group.color} />
         <span className="truncate">{group.displayName}</span>
       </h3>
       <ul className="m-0 list-none p-0">

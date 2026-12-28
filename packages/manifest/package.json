@@ -7,6 +7,7 @@
   "license": "MIT",
   "type": "module",
   "exports": {
+    "./app-color-names": "./src/app-color-names.ts",
     "./config-schema": "./src/config-schema.ts",
     "./manifest-schema": "./src/manifest-schema.ts",
     "./parse-manifest": "./src/parse-manifest.ts",

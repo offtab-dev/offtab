@@ -11,16 +11,17 @@ interface AppOptions {
   /** Offtab used to read this. */
   readonly sidebar?: { section: string; order: number };
   readonly setup?: Record<string, string>;
+  readonly color?: string;
 }
 
-const addApp = async (home: TestHome, name: string, { sidebar, setup }: AppOptions = {}) => {
+const addApp = async (home: TestHome, name: string, { sidebar, setup, color }: AppOptions = {}) => {
   const path = join(home.dir, 'offtab-apps', name);
   await mkdir(join(path, 'ui'), { recursive: true });
   await copyFile(join(TEST_APPS_DIR, 'shows-name.js'), join(path, 'ui', 'index.js'));
   const pages = [{ route: '/', label: 'Home', icon: 'Trophy' }];
   const ui = { entry: 'ui/index.js', pages, sidebar };
-  const manifest = { name, version: '1.0.0', displayName: name, description: 'A test.', ui, setup };
-  await writeFile(join(path, 'app.json'), JSON.stringify(manifest));
+  const about = { name, version: '1.0.0', displayName: name, description: 'A test.', color };
+  await writeFile(join(path, 'app.json'), JSON.stringify({ ...about, ui, setup }));
   return path;
 };
 
@@ -47,6 +48,21 @@ test("enabled apps are in one list by name, and can't change that", async ({ hom
   await sidebar.getByRole('link', { name: 'alpha' }).click();
   await expect(window.getByRole('heading', { level: 1 })).toHaveText('alpha');
   await expect(window.getByRole('navigation', { name: 'Breadcrumb' })).toHaveText('Apps/alpha');
+});
+
+test("an app's icon has its colour, and is grey while the app is off", async ({ home, window }) => {
+  await addApp(home, 'hello', { color: 'green' });
+  const tileIcon = window.getByRole('listitem').locator('[data-app-color]');
+  await expect(tileIcon).toHaveAttribute('data-app-color', 'none');
+
+  await turnOn(window, 'hello');
+  const rowIcon = sidebarOf(window)
+    .getByRole('link', { name: 'hello' })
+    .locator('[data-app-color]');
+  for (const icon of [tileIcon, rowIcon]) {
+    await expect(icon).toHaveCSS('background-color', 'rgb(8, 130, 74)');
+    await expect(icon).toHaveCSS('color', 'rgb(255, 255, 255)');
+  }
 });
 
 test('turning an app off removes its row at once', async ({ home, window }) => {

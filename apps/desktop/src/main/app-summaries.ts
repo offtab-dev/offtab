@@ -1,6 +1,7 @@
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import type { Manifest } from '@offtab/manifest/manifest-schema';
+import { pickAppColor } from '../shared/app-colors';
 import type { AppPageSummary, AppSummary } from '../shared/app-summary';
 import { approvalFor, isCovered } from './app-approval';
 import type { ScannedApp } from './app-scanner';
@@ -72,7 +73,8 @@ const summariseInvalid = (
   problems: readonly string[],
   installed: Installed,
 ): AppSummary => {
-  const broken = { folder, location, state: 'invalid' as const, problems: [...problems] };
+  const state = 'invalid' as const;
+  const broken = { folder, location, state, color: null, problems: [...problems] };
   const saved = lastManifest && installed.get(lastManifest.name);
   if (lastManifest && saved?.folder === folder) {
     const { isEnabled } = saved;
@@ -106,12 +108,14 @@ const summariseFound = (
   const others = (foldersByName.get(name) ?? []).filter((each) => each !== folder);
   if (others.length > 0) {
     const problem = `Another folder has an app with the same name, "${name}": ${others.join(', ')}`;
-    const off = { isEnabled: false, needsReview: false };
+    const off = { isEnabled: false, needsReview: false, color: null };
     return { ...summary, ...off, state: 'conflict', problems: [problem] };
   }
   const state = savedStateOf(saved);
   const needsReview = asksForMore(saved, result.manifest);
-  return { ...summary, state, isEnabled: state === 'enabled', needsReview, problems: [] };
+  const isEnabled = state === 'enabled';
+  const color = isEnabled ? (result.manifest.color ?? pickAppColor(name)) : null;
+  return { ...summary, state, isEnabled, color, needsReview, problems: [] };
 };
 
 const summariseMissing = (name: string, app: InstalledApp, location: string): AppSummary => ({
@@ -122,6 +126,7 @@ const summariseMissing = (name: string, app: InstalledApp, location: string): Ap
   version: app.lastSeenVersion,
   description: null,
   icon: null,
+  color: null,
   pages: [],
   isIsolated: false,
   styles: [],

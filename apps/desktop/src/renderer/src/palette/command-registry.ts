@@ -19,6 +19,8 @@ export interface PaletteCommand {
   /** Short muted text on the right, such as where the command applies. */
   readonly hint?: string;
   readonly icon?: LucideIcon;
+  /** The folder of the app it's for. Shows that app's icon. */
+  readonly appFolder?: string;
   readonly run: (context: CommandContext) => void | Promise<void>;
 }
 

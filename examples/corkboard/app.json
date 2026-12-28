@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "displayName": "Corkboard",
   "description": "Paper notes to write on and move around.",
+  "color": "yellow",
   "license": "MIT",
   "permissions": { "storage": true },
   "ui": {

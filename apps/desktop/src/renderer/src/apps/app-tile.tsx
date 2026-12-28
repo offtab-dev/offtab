@@ -5,8 +5,6 @@ import { BackendDot } from '../backends/backend-dot';
 import { AppGlyph } from './app-glyph';
 import { manageAppPath } from './manage-app-path';
 
-const ICON_SIZE = 18;
-
 interface AppTileProps {
   readonly app: AppSummary;
   readonly isBusy: boolean;
@@ -18,9 +16,7 @@ export const AppTile = ({ app, isBusy, onSwitch }: AppTileProps) => (
     aria-busy={isBusy}
     className="relative flex items-start gap-2.5 rounded-lg border border-line bg-panel p-3.5 hover:bg-hover"
   >
-    <div className="flex size-8.5 shrink-0 items-center justify-center rounded-lg bg-accent-bg text-accent-text">
-      <AppGlyph name={app.icon} size={ICON_SIZE} />
-    </div>
+    <AppGlyph icon={app.icon} color={app.color} size="large" />
     <div className="min-w-0 flex-1">
       <h2 className="m-0 truncate text-[length:inherit] font-semibold">
         {/* The link covers the whole tile, under the switch. */}

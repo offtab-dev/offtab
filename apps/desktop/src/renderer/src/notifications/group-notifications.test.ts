@@ -13,10 +13,11 @@ const sent = (app: string, createdAt: number): Notification => ({
 });
 
 it('puts the newest first, in each app and between apps', () => {
-  const apps = [{ name: 'notes', displayName: 'Notes', icon: 'Pen' }];
+  const look = { displayName: 'Notes', icon: 'Pen', color: 'teal' as const };
+  const apps = [{ name: 'notes', ...look }];
   const [first, second, third] = [sent('notes', 1), sent('gone', 2), sent('notes', 3)];
   expect(groupNotifications([first, second, third], apps)).toEqual([
-    { app: 'notes', displayName: 'Notes', icon: 'Pen', notifications: [third, first] },
-    { app: 'gone', displayName: 'gone', icon: null, notifications: [second] },
+    { app: 'notes', ...look, notifications: [third, first] },
+    { app: 'gone', displayName: 'gone', icon: null, color: null, notifications: [second] },
   ]);
 });

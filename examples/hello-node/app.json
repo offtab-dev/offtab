@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "displayName": "Hello Node",
   "description": "A page with a Node backend.",
+  "color": "teal",
   "license": "MIT",
   "permissions": {
     "backend": true,
