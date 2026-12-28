@@ -1,9 +1,11 @@
 import {
+  Button,
   PageHeader,
   SettingsCard,
   SettingsSection,
   SettingsSelect,
   SettingsToggle,
+  useNavigate,
 } from '@offtab/app-sdk';
 import { Styles } from './styles.tsx';
 import { TokenSettings } from './token-settings.tsx';
@@ -15,6 +17,14 @@ const INTERVALS = ['3', '5', '10', '15'].map((minutes) => ({
   value: minutes,
   label: `${minutes} minutes`,
 }));
+
+const Header = () => {
+  const navigate = useNavigate();
+  const goBack = (): void => {
+    navigate('/');
+  };
+  return <PageHeader title="Settings" actions={<Button onClick={goBack}>Back</Button>} />;
+};
 
 const SettingsPage = () => {
   const { settings, changeSettings } = useSettings();
@@ -30,7 +40,7 @@ const SettingsPage = () => {
   return (
     <div className="flex max-w-190 flex-col gap-5 px-7 py-6">
       <Styles />
-      <PageHeader title="Settings" />
+      <Header />
       <TokenSettings {...connection} />
       <SettingsSection title="Checks">
         <SettingsCard>

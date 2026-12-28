@@ -3,7 +3,7 @@ import { basename, dirname, join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { build } from 'vite';
 import { expect, test } from './fixtures';
-import { openDetails, sidebarLink } from './links';
+import { sidebarLink } from './links';
 import { clickLastPopup, popupTitles, recordPopups } from './matchday';
 import { APP_DIR } from './test-home';
 import type { TestHome } from './test-home';
@@ -117,9 +117,9 @@ test("matchday's page follows a live match without reloading", async ({ home, wi
 test("matchday's settings change what it follows straight away", async ({ app, home, window }) => {
   await recordPopups(app);
   await turnOnMatchday(home, window, { source: 'demo', team: 1 });
-  await openDetails(window, 'Matchday');
-  await window.getByRole('link', { name: "Open Matchday's settings" }).click();
+  await sidebarLink(window, 'Matchday').click();
   const main = window.getByRole('main');
+  await main.getByRole('button', { name: 'Settings' }).click();
   const team = main.getByLabel('Team');
   await expect(team.locator('option')).toHaveText(['Choose a team', 'Everton', 'Liverpool']);
   expect(await popupTitles(app)).toEqual([]);
@@ -138,6 +138,6 @@ test("matchday's settings change what it follows straight away", async ({ app, h
     .poll(readConfig)
     .toMatchObject({ team: 14, minutesBefore: 15, goals: false, startingSoon: false });
 
-  await sidebarLink(window, 'Matches').click();
+  await main.getByRole('button', { name: 'Back' }).click();
   await expect(main.getByRole('region', { name: 'Your team' })).toContainText('Liverpool');
 });

@@ -100,7 +100,7 @@ test('focus-timer works from the keyboard, and keeps going on other pages', asyn
   await focus.press('Tab');
   await focus.fill('50');
   await focus.press('Tab');
-  await row.click();
+  await main.getByRole('button', { name: 'Back' }).click();
   // The paused session keeps its length.
   await expect(main.getByRole('timer')).toHaveText(/^24:/);
   await main.getByRole('button', { name: 'Reset' }).click();

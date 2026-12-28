@@ -1,3 +1,4 @@
+import { useNavigate } from '@offtab/app-sdk';
 import { useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import { ColourPicker } from './colour-picker.tsx';
@@ -13,20 +14,32 @@ interface ToolbarProps {
   readonly children: ReactNode;
 }
 
-const Toolbar = ({ hasProblem, newButton, onNew, children }: ToolbarProps) => (
-  <div className="absolute top-3.5 right-3.5 z-1 flex items-center gap-3 rounded-xl bg-cream/95 px-2.5 py-2 shadow-note">
-    {hasProblem && <p role="alert">{"Couldn't save your notes"}</p>}
-    <button
-      ref={newButton}
-      type="button"
-      onClick={onNew}
-      className="cursor-pointer rounded-lg bg-note-yellow px-3 py-0.5 text-xl focus-ring"
-    >
-      New note
-    </button>
-    {children}
-  </div>
-);
+const Toolbar = ({ hasProblem, newButton, onNew, children }: ToolbarProps) => {
+  const navigate = useNavigate();
+  return (
+    <div className="absolute top-3.5 right-3.5 z-1 flex items-center gap-3 rounded-xl bg-cream/95 px-2.5 py-2 shadow-note">
+      {hasProblem && <p role="alert">{"Couldn't save your notes"}</p>}
+      <button
+        ref={newButton}
+        type="button"
+        onClick={onNew}
+        className="cursor-pointer rounded-lg bg-note-yellow px-3 py-0.5 text-xl focus-ring"
+      >
+        New note
+      </button>
+      {children}
+      <button
+        type="button"
+        onClick={() => {
+          navigate('/settings');
+        }}
+        className="cursor-pointer rounded-lg px-2 py-0.5 text-xl underline focus-ring"
+      >
+        Settings
+      </button>
+    </div>
+  );
+};
 
 interface NotesProps {
   readonly notes: readonly Note[];

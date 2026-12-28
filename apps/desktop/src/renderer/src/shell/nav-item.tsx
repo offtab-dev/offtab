@@ -4,8 +4,7 @@ import { NavLink } from 'react-router';
 interface NavItemProps {
   readonly to: string;
   readonly label: string;
-  /** Left out for a page inside an app, which is indented instead. */
-  readonly icon?: ReactNode;
+  readonly icon: ReactNode;
   readonly isCollapsed: boolean;
   readonly badge?: ReactNode;
   /** Also highlights it on another page, such as one opened from its own. */
@@ -21,11 +20,7 @@ const navItemClass = (isActive: boolean, isCollapsed: boolean): string =>
 
 const NavItemContent = ({ label, icon, isCollapsed, badge }: NavItemContentProps) => (
   <>
-    {icon === undefined ? (
-      <span className="w-4 shrink-0" />
-    ) : (
-      <span className="shrink-0">{icon}</span>
-    )}
+    <span className="shrink-0">{icon}</span>
     <span className={isCollapsed ? 'sr-only' : 'grow truncate text-left'}>{label}</span>
     {badge}
   </>

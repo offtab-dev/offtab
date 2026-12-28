@@ -1,10 +1,12 @@
 import {
+  Button,
   PageHeader,
   SettingsCard,
   SettingsInput,
   SettingsSection,
   SettingsSelect,
   SettingsToggle,
+  useNavigate,
 } from '@offtab/app-sdk';
 import { useState } from 'react';
 import { Styles } from './styles.tsx';
@@ -65,6 +67,14 @@ const Alerts = ({ settings, onChange }: AlertsProps) => (
   </SettingsSection>
 );
 
+const Header = () => {
+  const navigate = useNavigate();
+  const goBack = (): void => {
+    navigate('/');
+  };
+  return <PageHeader title="Settings" actions={<Button onClick={goBack}>Back</Button>} />;
+};
+
 const SettingsPage = () => {
   const { settings, changeSettings } = useSettings();
   /** Goes up once a new source is saved, to load its teams. */
@@ -79,7 +89,7 @@ const SettingsPage = () => {
   return (
     <div className="flex max-w-190 flex-col gap-5 px-7 py-6">
       <Styles />
-      <PageHeader title="Settings" />
+      <Header />
       <SettingsSection title="Matches">
         <SettingsCard>
           <TeamSelect

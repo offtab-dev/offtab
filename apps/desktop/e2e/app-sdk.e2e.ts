@@ -1,7 +1,7 @@
 import { copyFile, mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test } from './fixtures';
-import { sidebarLink } from './links';
+import { openAppPage, sidebarLink } from './links';
 import { TEST_APPS_DIR } from './test-home';
 
 const MANIFEST = {
@@ -46,7 +46,7 @@ test('hooks and plain functions give an app its details, theme, pages and badge'
   await window.emulateMedia({ colorScheme: 'dark' });
   await expect(main).toHaveText('Hello 1.0.0 is dark');
 
-  await sidebarLink(window, 'Own root').click();
+  await openAppPage(window, 'hello', '/react');
   await expect(main.getByRole('button')).toHaveText('Hello 1.0.0 is dark');
   await expect(row).toHaveText('Hello99+');
 

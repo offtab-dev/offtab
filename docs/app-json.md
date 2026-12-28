@@ -59,7 +59,6 @@ folder. Files for pages must be inside `ui/`.
 | ----------- | -------------------- | ------------ | ------------------------------------------------------------------------------- |
 | `entry`     | text                 |              | The JavaScript file for the pages. Needed unless each has its own `entryPoint`. |
 | `pages`     | list of objects      | **required** | One or more pages.                                                              |
-| `sidebar`   | object               |              | Where the app goes in the sidebar.                                              |
 | `isolation` | `"none"`, `"shadow"` | `"none"`     | "shadow" keeps the app's styles separate from Offtab's.                         |
 | `styles`    | list of text         | `[]`         | Stylesheets for an isolated app.                                                |
 
@@ -68,18 +67,11 @@ folder. Files for pages must be inside `ui/`.
 | Field           | Type          | Default      | What it does                                                       |
 | --------------- | ------------- | ------------ | ------------------------------------------------------------------ |
 | `route`         | text          | **required** | The page's address in the app, such as "/" or "/settings".         |
-| `label`         | text          | **required** | The page's name in the sidebar.                                    |
+| `label`         | text          | **required** | The page's name in the title bar.                                  |
 | `icon`          | text          |              | A Lucide icon name, such as "CloudRain".                           |
 | `entryPoint`    | text          |              | Used instead of `ui.entry` for this page.                          |
 | `mountFunction` | text          |              | The name of the function to call, if it isn't `mount`.             |
 | `settings`      | true or false | `false`      | True for the app's own Settings page. **Manage apps** links to it. |
-
-## `ui.sidebar`
-
-| Field     | Type   | Default  | What it does                       |
-| --------- | ------ | -------- | ---------------------------------- |
-| `section` | text   | `"Apps"` | The heading to list the app under. |
-| `order`   | number | `10`     | Lower numbers come first.          |
 
 ## `backend`
 

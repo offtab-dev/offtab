@@ -1,14 +1,12 @@
 import { z } from 'zod';
 import { uiPathSchema } from './app-path.ts';
 
-const DEFAULT_SIDEBAR_ORDER = 10;
-
 const pageSchema = z.looseObject({
   route: z
     .string()
     .regex(/^\/(?:[\w-]+(?:\/[\w-]+)*)?$/, 'must start with "/", such as "/" or "/settings"')
     .describe('The page\'s address in the app, such as "/" or "/settings".'),
-  label: z.string().min(1, 'must not be empty').describe("The page's name in the sidebar."),
+  label: z.string().min(1, 'must not be empty').describe("The page's name in the title bar."),
   icon: z.string().optional().describe('A Lucide icon name, such as "CloudRain".'),
   entryPoint: uiPathSchema.optional().describe('Used instead of `ui.entry` for this page.'),
   mountFunction: z
@@ -36,13 +34,6 @@ export const uiSchema = z
       .min(1, 'needs at least one page')
       .refine(hasUniqueRoutes, 'must not use the same route twice')
       .describe('One or more pages.'),
-    sidebar: z
-      .looseObject({
-        section: z.string().default('Apps').describe('The heading to list the app under.'),
-        order: z.number().default(DEFAULT_SIDEBAR_ORDER).describe('Lower numbers come first.'),
-      })
-      .prefault({})
-      .describe('Where the app goes in the sidebar.'),
     isolation: z
       .enum(['none', 'shadow'])
       .default('none')

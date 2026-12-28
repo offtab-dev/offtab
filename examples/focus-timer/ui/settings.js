@@ -1,4 +1,4 @@
-import { createElement } from './elements.js';
+import { createButton, createElement } from './elements.js';
 import { loadFont } from './font.js';
 
 /** These match `configSchema` in `app.json`, which has the defaults. */
@@ -52,7 +52,9 @@ export const mount = async (element, context) => {
     createStartsBreaksField(settings, onChange),
   );
   const title = createElement('h1', { textContent: 'Settings' });
-  const page = createElement('div', { className: 'page' }, createElement('header', {}, title));
-  page.append(fields, problem);
-  element.append(page);
+  const back = createButton({ className: 'link', textContent: 'Back' }, () => {
+    context.navigate('/');
+  });
+  const top = createElement('header', {}, title, back);
+  element.append(createElement('div', { className: 'page' }, top, fields, problem));
 };

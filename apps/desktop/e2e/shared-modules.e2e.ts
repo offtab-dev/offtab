@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { build } from 'vite';
 import { expect, test } from './fixtures';
-import { sidebarLink } from './links';
+import { openAppPage, sidebarLink } from './links';
 import { TEST_APPS_DIR } from './test-home';
 import type { TestHome } from './test-home';
 
@@ -50,7 +50,7 @@ test("an app that leaves React external uses Offtab's copy", async ({ home, wind
   await buildApp(home, 'shared', [REACT]);
   await open(window, 'shared');
   await count(window);
-  await sidebarLink(window, 'Mount').click();
+  await openAppPage(window, 'shared', '/mount');
   await count(window);
   expect(await logOf(home)).not.toContain('bundles its own React');
 });
@@ -62,7 +62,7 @@ test('an app with its own React works with mount(), and says why its component f
   await buildApp(home, 'own', []);
   await open(window, 'own');
   await expect(window.getByRole('alert')).toContainText('Leave react and react-dom out');
-  await sidebarLink(window, 'Mount').click();
+  await openAppPage(window, 'own', '/mount');
   await count(window);
   expect(await logOf(home)).toContain('bundles its own React');
 });

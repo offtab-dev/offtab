@@ -45,14 +45,15 @@ test('a plain app moves between its pages and unmounts cleanly', async ({ home, 
     'Apps/Hello/Details',
   );
   expect(await mounted()).toBe(1);
+  const links = window.getByRole('navigation', { name: 'Main' }).getByRole('link');
+  await expect(links).toHaveText(['Hello', 'Manage apps', 'Settings']);
 
-  await sidebarLink(window, 'Start').click();
+  await sidebarLink(window, 'Hello').click();
   await expect(main.getByRole('button')).toHaveText('Home from Hello 1.0.0');
   expect(await mounted()).toBe(1);
 
   await sidebarLink(window, 'Settings').click();
   await expect.poll(mounted).toBe(0);
-  await expect(sidebarLink(window, 'Details')).toBeHidden();
 });
 
 test('an app that throws shows an error card, and works once fixed', async ({ home, window }) => {

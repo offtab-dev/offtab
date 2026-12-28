@@ -317,7 +317,6 @@ describe('forget', () => {
     pages: [],
     isIsolated: false,
     styles: [],
-    sidebar: null,
     state,
     isEnabled: state === 'enabled',
     isDevMode: false,

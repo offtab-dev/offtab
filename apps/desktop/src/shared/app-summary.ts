@@ -34,8 +34,6 @@ export const appSummarySchema = z.object({
   isIsolated: z.boolean(),
   /** An isolated app's stylesheets, at `offtab://apps/{name}/ui/...`. */
   styles: z.array(z.string()),
-  /** Its place in the sidebar. `null` when it has no pages. */
-  sidebar: z.object({ section: z.string(), order: z.number() }).nullable(),
   /** `missing` means Offtab knows the app, but its folder has gone. */
   state: z.enum(APP_STATES),
   /** Stays true while an enabled app's `app.json` is broken. */

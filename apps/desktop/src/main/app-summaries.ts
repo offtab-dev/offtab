@@ -62,7 +62,6 @@ const describe = (manifest: Manifest) => {
     pages: pagesOf(manifest),
     isIsolated: ui?.isolation === 'shadow',
     styles: (ui?.styles ?? []).map((path) => uiFileUrl(name, path)),
-    sidebar: ui ? { section: ui.sidebar.section, order: ui.sidebar.order } : null,
   };
 };
 
@@ -84,7 +83,6 @@ const summariseInvalid = (
     version: null,
     description: null,
     icon: null,
-    sidebar: null,
     pages: [],
     isIsolated: false,
     styles: [],
@@ -128,7 +126,6 @@ const summariseMissing = (name: string, app: InstalledApp, location: string): Ap
   pages: [],
   isIsolated: false,
   styles: [],
-  sidebar: null,
   state: 'missing',
   isEnabled: false,
   isDevMode: false,

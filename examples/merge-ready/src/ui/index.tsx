@@ -11,28 +11,30 @@ const describe = ({ login, checkedAt }: Results): string | undefined => {
   return `Signed in as ${login} · checked ${TIME.format(checkedAt)}`;
 };
 
-const NoToken = () => {
-  const navigate = useNavigate();
-  const openSettings = (): void => {
-    navigate('/settings');
-  };
-  return (
-    <EmptyState
-      title="Add your GitHub token"
-      actions={
-        <Button variant="primary" onClick={openSettings}>
-          Open Settings
-        </Button>
-      }
-    >
-      Merge Ready needs it to see your pull requests.
-    </EmptyState>
-  );
-};
+interface NoTokenProps {
+  readonly onOpenSettings: () => void;
+}
 
-const PullRequests = ({ results }: { readonly results: Results }) => {
+const NoToken = ({ onOpenSettings }: NoTokenProps) => (
+  <EmptyState
+    title="Add your GitHub token"
+    actions={
+      <Button variant="primary" onClick={onOpenSettings}>
+        Open Settings
+      </Button>
+    }
+  >
+    Merge Ready needs it to see your pull requests.
+  </EmptyState>
+);
+
+interface PullRequestsProps extends NoTokenProps {
+  readonly results: Results;
+}
+
+const PullRequests = ({ results, onOpenSettings }: PullRequestsProps) => {
   const { hasToken, checkedAt, pullRequests } = results;
-  if (!hasToken) return <NoToken />;
+  if (!hasToken) return <NoToken onOpenSettings={onOpenSettings} />;
   if (checkedAt === null) return null;
   if (pullRequests.length === 0) return <EmptyState title="No open pull requests" />;
   const readyCount = pullRequests.filter(({ state }) => state === 'ready').length;
@@ -48,15 +50,24 @@ const PullRequests = ({ results }: { readonly results: Results }) => {
 
 const MergeReadyPage = () => {
   const { results, problem, isChecking, check } = useResults();
-  const checkButton = (
-    <Button disabled={isChecking} onClick={() => void check()}>
-      Check now
-    </Button>
+  const navigate = useNavigate();
+  const openSettings = (): void => {
+    navigate('/settings');
+  };
+  const actions = (
+    <>
+      {results?.hasToken && (
+        <Button disabled={isChecking} onClick={() => void check()}>
+          Check now
+        </Button>
+      )}
+      <Button onClick={openSettings}>Settings</Button>
+    </>
   );
   return (
     <div className="flex max-w-240 flex-col gap-5 px-7 py-6">
       <Styles />
-      <PageHeader title="Merge Ready" actions={results?.hasToken && checkButton}>
+      <PageHeader title="Merge Ready" actions={actions}>
         {results && describe(results)}
       </PageHeader>
       {problem !== undefined && (
@@ -64,7 +75,7 @@ const MergeReadyPage = () => {
           {problem}
         </p>
       )}
-      {results && <PullRequests results={results} />}
+      {results && <PullRequests results={results} onOpenSettings={openSettings} />}
     </div>
   );
 };

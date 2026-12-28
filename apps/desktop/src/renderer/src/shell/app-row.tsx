@@ -5,7 +5,7 @@ import { useNavBadgeStore } from '../apps/nav-badge-store';
 import { BackendDot } from '../backends/backend-dot';
 import { useNotificationsStore } from '../notifications/notifications-store';
 import { unreadIds } from '../notifications/unread-ids';
-import type { SidebarApp } from './group-apps';
+import type { SidebarApp } from './list-sidebar-apps';
 import { NavBadge } from './nav-badge';
 import { NavItem } from './nav-item';
 
@@ -15,16 +15,6 @@ interface AppRowProps {
   readonly app: SidebarApp;
   readonly isCollapsed: boolean;
 }
-
-/** Links to each page of the open app, when it has more than one. */
-const PageLinks = ({ app }: { readonly app: SidebarApp }) => {
-  const isOpen = useMatch('/apps/:name/*')?.params.name === app.name;
-  const { pages } = app.summary;
-  if (!isOpen || pages.length <= 1) return null;
-  return pages.map(({ route, label }) => (
-    <NavItem key={route} to={appPagePath(app.name, route)} label={label} isCollapsed={false} />
-  ));
-};
 
 /** The badge an app sets for itself, or else how many of its notifications are unread. */
 const useBadge = (name: string): number | string => {
@@ -36,26 +26,25 @@ const useBadge = (name: string): number | string => {
 /** An app's link, with its badge and how its backend is doing. */
 export const AppRow = ({ app, isCollapsed }: AppRowProps) => {
   const badge = useBadge(app.name);
+  const isOpen = useMatch('/apps/:name/*')?.params.name === app.name;
   const { displayName, icon } = app.summary;
 
   return (
-    <>
-      <NavItem
-        to={appPagePath(app.name)}
-        label={displayName}
-        icon={<AppGlyph name={icon} size={ICON_SIZE} />}
-        isCollapsed={isCollapsed}
-        badge={
-          <>
-            {badge !== 0 && <NavBadge badge={badge} isCollapsed={isCollapsed} />}
-            <BackendDot
-              appName={app.name}
-              className={isCollapsed ? 'absolute right-1 bottom-1' : ''}
-            />
-          </>
-        }
-      />
-      {!isCollapsed && <PageLinks app={app} />}
-    </>
+    <NavItem
+      to={appPagePath(app.name)}
+      label={displayName}
+      icon={<AppGlyph name={icon} size={ICON_SIZE} />}
+      isCollapsed={isCollapsed}
+      isHighlighted={isOpen}
+      badge={
+        <>
+          {badge !== 0 && <NavBadge badge={badge} isCollapsed={isCollapsed} />}
+          <BackendDot
+            appName={app.name}
+            className={isCollapsed ? 'absolute right-1 bottom-1' : ''}
+          />
+        </>
+      }
+    />
   );
 };

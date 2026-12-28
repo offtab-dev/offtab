@@ -8,7 +8,8 @@ import type { TestHome } from './test-home';
 const SLOW_HOOK_SECONDS = 5;
 
 interface AppOptions {
-  readonly sidebar?: { section?: string; order?: number };
+  /** Offtab used to read this. */
+  readonly sidebar?: { section: string; order: number };
   readonly setup?: Record<string, string>;
 }
 
@@ -31,19 +32,17 @@ const turnOn = async (window: Page, name: string): Promise<void> => {
 
 const sidebarOf = (window: Page) => window.getByRole('navigation', { name: 'Main' });
 
-test('enabled apps appear in their sections, in order', async ({ home, window }) => {
+test("enabled apps are in one list by name, and can't change that", async ({ home, window }) => {
   await addApp(home, 'alpha');
-  await addApp(home, 'first', { sidebar: { order: 1 } });
-  await addApp(home, 'tool', { sidebar: { section: 'Tools', order: 20 } });
+  await addApp(home, 'beta');
+  await addApp(home, 'tool', { sidebar: { section: 'Tools', order: 1 } });
   const sidebar = sidebarOf(window);
   await expect(sidebar).toContainText('No apps turned on.');
 
-  for (const name of ['alpha', 'first', 'tool']) await turnOn(window, name);
-  await expect(sidebar.getByRole('region', { name: 'Apps' }).getByRole('link')).toHaveText([
-    'first',
-    'alpha',
-  ]);
-  await expect(sidebar.getByRole('region', { name: 'Tools' }).getByRole('link')).toHaveText('tool');
+  for (const name of ['tool', 'beta', 'alpha']) await turnOn(window, name);
+  const rows = sidebar.getByRole('region', { name: 'Apps' }).getByRole('link');
+  await expect(rows).toHaveText(['alpha', 'beta', 'tool']);
+  await expect(sidebar.getByRole('region')).toHaveCount(1);
 
   await sidebar.getByRole('link', { name: 'alpha' }).click();
   await expect(window.getByRole('heading', { level: 1 })).toHaveText('alpha');

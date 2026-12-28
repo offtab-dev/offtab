@@ -317,7 +317,24 @@ Make a page of your own for your app's settings, and mark it in `app.json`:
 { "route": "/settings", "label": "Settings", "entryPoint": "ui/settings.js", "settings": true }
 ```
 
-Your app's page in **Manage apps** then has a link to it. Build it with these components:
+Your app's page in **Manage apps** then has a link to it. The sidebar has one row for each app, and
+doesn't list its pages. So add a button to your main page too:
+
+```jsx
+import { Button, PageHeader, useNavigate } from '@offtab/app-sdk';
+
+const Header = () => {
+  const navigate = useNavigate();
+  return (
+    <PageHeader
+      title="Reminders"
+      actions={<Button onClick={() => navigate('/settings')}>Settings</Button>}
+    />
+  );
+};
+```
+
+Build your Settings page with these components:
 
 | Component         | What it's for                            | Props                                                                                           |
 | ----------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------- |
@@ -333,16 +350,19 @@ All but the first two also have a `label`, and a `description` you can leave out
 
 ```jsx
 import {
+  Button,
   PageHeader,
   SettingsCard,
   SettingsInput,
   SettingsSecret,
   SettingsSection,
+  useNavigate,
   useStorage,
 } from '@offtab/app-sdk';
 import { useEffect, useState } from 'react';
 
 const SettingsPage = () => {
+  const navigate = useNavigate();
   const { getAppConfig, setAppConfig } = useStorage();
   const [config, setConfig] = useState(null);
 
@@ -359,7 +379,7 @@ const SettingsPage = () => {
   if (!config) return null;
   return (
     <div style={{ padding: '24px 28px' }}>
-      <PageHeader title="Settings" />
+      <PageHeader title="Settings" actions={<Button onClick={() => navigate('/')}>Back</Button>} />
       <SettingsSection title="GitHub">
         <SettingsCard>
           <SettingsSecret label="Token" secretKey="github-token" />

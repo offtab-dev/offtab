@@ -39,7 +39,7 @@ describe('parseManifest', () => {
     expect(result).toMatchObject({
       ok: true,
       manifest: {
-        ui: { sidebar: { section: 'Apps', order: 10 } },
+        ui: { isolation: 'shadow', styles: ['ui/style.css'] },
         backend: { port: 'auto', healthCheck: '/health' },
         setup: { onEnableTimeout: 30 },
       },

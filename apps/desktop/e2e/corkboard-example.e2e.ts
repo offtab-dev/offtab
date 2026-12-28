@@ -144,13 +144,12 @@ test("corkboard's settings are for new notes", async ({ home, window }) => {
   await expect(main.getByRole('article')).toHaveCSS('background-color', YELLOW);
   await expect(main.getByRole('article')).not.toHaveCSS('rotate', '0deg');
 
-  const links = window.getByRole('navigation', { name: 'Main' }).getByRole('link');
-  await links.filter({ hasText: 'Settings' }).first().click();
+  await main.getByRole('button', { name: 'Settings' }).click();
   await expect(main.getByRole('heading', { name: 'Settings' })).toBeVisible();
   await main.getByRole('radio', { name: 'Yellow' }).press('ArrowRight');
   await expect(main.getByRole('radio', { name: 'Pink' })).toBeChecked();
   await main.getByRole('checkbox', { name: 'Tilt new notes' }).press('Space');
-  await sidebarLink(window, 'Corkboard').click();
+  await main.getByRole('button', { name: 'Back' }).click();
   await main.getByRole('button', { name: 'New note' }).click();
   const notes = main.getByRole('article');
   await expect(notes).toHaveCount(2);

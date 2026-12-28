@@ -15,7 +15,7 @@ pnpm --filter matchday build
 Copy this folder into your apps folder, or put a symlink to it there. Then turn on **Matchday** in
 **Manage apps**. It follows Everton until you choose another team in its Settings.
 
-There may be no match on today. To see one, open **Settings** under Matchday in the sidebar, and
+There may be no match on today. To see one, open **Settings** at the top of Matchday's page, and
 choose **Demo match** as the source. It replays Everton 2-2 Liverpool from 12 February 2025 in about
 10 minutes. It kicks off after a minute, and you get each alert as it happens. To start again, choose
 the other source and then the demo.

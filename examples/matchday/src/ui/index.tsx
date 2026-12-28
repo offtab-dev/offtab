@@ -1,4 +1,4 @@
-import { Button, EmptyState, PageHeader } from '@offtab/app-sdk';
+import { Button, EmptyState, PageHeader, useNavigate } from '@offtab/app-sdk';
 import { useState } from 'react';
 import { FollowedMatch } from './followed-match.tsx';
 import { formatDay, formatTime } from './format-time.ts';
@@ -46,6 +46,14 @@ const Matches = ({ matchday }: { readonly matchday: Matchday }) => {
   );
 };
 
+const SettingsButton = () => {
+  const navigate = useNavigate();
+  const openSettings = (): void => {
+    navigate('/settings');
+  };
+  return <Button onClick={openSettings}>Settings</Button>;
+};
+
 const MatchdayPage = () => {
   const { matchday, problem, refresh } = useMatchday();
   return (
@@ -53,7 +61,12 @@ const MatchdayPage = () => {
       <Styles />
       <PageHeader
         title="Matchday"
-        actions={<Button onClick={() => void refresh()}>Refresh</Button>}
+        actions={
+          <>
+            <Button onClick={() => void refresh()}>Refresh</Button>
+            <SettingsButton />
+          </>
+        }
       >
         {matchday && `${SOURCES[matchday.source]} · updated ${formatTime(matchday.updatedAt)}`}
       </PageHeader>

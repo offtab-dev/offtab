@@ -1,9 +1,28 @@
+import { useNavigate } from '@offtab/app-sdk';
 import { ColourPicker } from './colour-picker.tsx';
 import { loadFont } from './font.ts';
 import './index.css';
 import { useSettings } from './use-settings.ts';
 
 await loadFont();
+
+const Header = () => {
+  const navigate = useNavigate();
+  return (
+    <header className="mb-3 flex items-center justify-between gap-4">
+      <h1 className="text-3xl">Settings</h1>
+      <button
+        type="button"
+        onClick={() => {
+          navigate('/');
+        }}
+        className="cursor-pointer rounded-lg px-2 py-0.5 underline focus-ring"
+      >
+        Back
+      </button>
+    </header>
+  );
+};
 
 const SettingsPage = () => {
   const { settings, changeSettings } = useSettings();
@@ -12,7 +31,7 @@ const SettingsPage = () => {
       <div className="size-full overflow-y-auto rounded-md p-8 cork">
         {settings && (
           <div className="max-w-110 bg-cream px-7 py-6 shadow-note">
-            <h1 className="mb-3 text-3xl">Settings</h1>
+            <Header />
             <div className="flex items-center justify-between gap-4 py-2.5">
               Colour for new notes
               <ColourPicker

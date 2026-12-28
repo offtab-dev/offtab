@@ -1,15 +1,25 @@
 import {
+  Button,
   PageHeader,
   SettingsCard,
   SettingsInput,
   SettingsSection,
   SettingsSelect,
   SettingsToggle,
+  useNavigate,
 } from '@offtab/app-sdk';
 import { Styles } from './styles.tsx';
 import { useSettings } from './use-settings.ts';
 
 const GREETINGS = ['Hello', 'Hi', 'Hey'].map((greeting) => ({ value: greeting, label: greeting }));
+
+const Header = () => {
+  const navigate = useNavigate();
+  const goBack = (): void => {
+    navigate('/');
+  };
+  return <PageHeader title="Settings" actions={<Button onClick={goBack}>Back</Button>} />;
+};
 
 const SettingsPage = () => {
   const { settings, changeSettings } = useSettings();
@@ -18,7 +28,7 @@ const SettingsPage = () => {
   return (
     <div className="flex max-w-190 flex-col gap-5 px-7 py-6">
       <Styles />
-      <PageHeader title="Settings" />
+      <Header />
       <SettingsSection title="Notifications">
         <SettingsCard>
           <SettingsSelect

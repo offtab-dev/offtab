@@ -23,7 +23,7 @@ Copy this folder into your apps folder, or put a symlink to it there. Then turn 
    covers one, and some organisations have to approve it first.
 3. For repository access, choose the ones to watch, or all.
 4. Under permissions, add **Pull requests** and leave it read-only.
-5. Copy the token. In Offtab, open **Settings** under Merge Ready in the sidebar, paste it and choose
+5. Copy the token. In Offtab, open **Settings** at the top of Merge Ready's page, paste it and choose
    **Save**.
 
 It then says "Connected as" and your GitHub name. If it doesn't, it says why.

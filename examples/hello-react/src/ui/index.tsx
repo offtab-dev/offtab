@@ -4,6 +4,7 @@ import {
   PageHeader,
   useAppInfo,
   useNavBadge,
+  useNavigate,
   useNotifications,
   useTheme,
 } from '@offtab/app-sdk';
@@ -14,6 +15,14 @@ import type { Settings } from './use-settings.ts';
 
 const titleFor = ({ greeting, name }: Settings): string =>
   name === '' ? greeting : `${greeting}, ${name}`;
+
+const SettingsButton = () => {
+  const navigate = useNavigate();
+  const openSettings = (): void => {
+    navigate('/settings');
+  };
+  return <Button onClick={openSettings}>Settings</Button>;
+};
 
 const HelloPage = () => {
   const { displayName } = useAppInfo();
@@ -27,7 +36,9 @@ const HelloPage = () => {
   return (
     <div className="flex flex-col gap-5 px-7 py-6">
       <Styles />
-      <PageHeader title={displayName}>Offtab is using its {theme} theme.</PageHeader>
+      <PageHeader title={displayName} actions={<SettingsButton />}>
+        Offtab is using its {theme} theme.
+      </PageHeader>
       <Card className="flex items-center gap-3">
         <Button
           variant="primary"
