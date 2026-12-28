@@ -28,12 +28,12 @@ export class AppErrorBoundary extends Component<AppErrorBoundaryProps, AppErrorB
     const { message } = this.state;
     if (message === undefined) return this.props.children;
     return (
-      <div className="px-7 py-6">
+      <div className="px-7 pt-2 pb-7">
         <div
           role="alert"
-          className="flex max-w-140 flex-col items-start gap-3 rounded-lg border border-line bg-panel p-5"
+          className="flex max-w-140 flex-col items-start gap-3 rounded-lg bg-panel p-5"
         >
-          <h1 className="m-0 text-[15px] font-semibold">{this.props.appName} stopped working</h1>
+          <h1 className="m-0 text-base font-bold">{this.props.appName} stopped working</h1>
           <p className="m-0 font-mono text-xs text-muted wrap-anywhere">{message}</p>
           {TWO_REACTS.test(message) && (
             <p className="m-0">Leave react and react-dom out of the app's bundle.</p>

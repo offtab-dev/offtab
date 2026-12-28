@@ -33,14 +33,14 @@ export const Commands = ({ hooks }: Pick<AppApproval, 'hooks'>) => {
   return (
     <section>
       <h2 className="m-0 font-semibold">Setup commands</h2>
-      <p className="mt-0.5 mb-2 text-xs text-muted">
+      <p className="m-0 mt-0.5 text-xs text-muted">
         {used.length === 0 ? 'None.' : 'These have full access to your files.'}
       </p>
-      <dl className="m-0 flex flex-col gap-2">
+      <dl className="m-0 flex flex-col">
         {used.map((hook) => (
-          <div key={hook}>
+          <div key={hook} className="pt-2">
             <dt className="text-xs text-muted">{HOOK_LABELS[hook]}</dt>
-            <dd className="m-0 mt-0.5 rounded-md border border-line bg-bg px-2.5 py-1.5 font-mono text-xs wrap-anywhere whitespace-pre-wrap">
+            <dd className="m-0 mt-0.5 rounded-md bg-hover px-3 py-2 font-mono text-xs wrap-anywhere whitespace-pre-wrap">
               {hooks[hook]}
             </dd>
           </div>

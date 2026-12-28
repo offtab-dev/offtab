@@ -14,7 +14,7 @@ export const ThemePicker = () => {
     <div
       role="group"
       aria-label="Theme"
-      className="inline-flex gap-0.5 rounded-md border border-line bg-bg p-0.5"
+      className="inline-flex gap-0.5 rounded-md bg-control p-0.5"
     >
       {THEME_CHOICES.map((each) => (
         <button
@@ -24,7 +24,7 @@ export const ThemePicker = () => {
           onClick={() => {
             choose(each);
           }}
-          className="h-6.5 rounded-sm px-3 font-medium text-muted hover:text-text aria-pressed:bg-hover aria-pressed:text-text"
+          className="h-7 rounded-sm px-3 font-semibold text-muted hover:text-text aria-pressed:bg-accent aria-pressed:text-on-accent"
         >
           {LABELS[each]}
         </button>

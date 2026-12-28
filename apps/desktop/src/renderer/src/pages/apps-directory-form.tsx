@@ -1,3 +1,4 @@
+import { Button, Input } from '@offtab/app-sdk';
 import type { SubmitEvent } from 'react';
 import { useAppsDirectoryForm } from './use-apps-directory-form';
 
@@ -12,11 +13,11 @@ interface PathFieldProps {
 
 const PathField = ({ path, isInvalid, onChange, onBrowse }: PathFieldProps) => (
   <>
-    <label htmlFor="apps-directory" className="font-medium">
+    <label htmlFor="apps-directory" className="font-semibold">
       Apps directory
     </label>
     <div className="flex gap-2">
-      <input
+      <Input
         id="apps-directory"
         value={path}
         onChange={(event) => {
@@ -25,15 +26,9 @@ const PathField = ({ path, isInvalid, onChange, onBrowse }: PathFieldProps) => (
         spellCheck={false}
         aria-invalid={isInvalid}
         aria-describedby={isInvalid ? PROBLEM_ID : undefined}
-        className="h-9 min-w-0 flex-1 rounded-md border border-line bg-panel px-3 font-mono"
+        className="flex-1 font-mono text-xs"
       />
-      <button
-        type="button"
-        onClick={onBrowse}
-        className="h-9 rounded-md border border-line bg-panel px-3.5 font-medium hover:bg-hover"
-      >
-        Browse…
-      </button>
+      <Button onClick={onBrowse}>Browse…</Button>
     </div>
   </>
 );
@@ -66,13 +61,9 @@ export const AppsDirectoryForm = ({ initialPath, isMissing }: AppsDirectoryFormP
           {problem}
         </p>
       )}
-      <button
-        type="submit"
-        disabled={isSaving}
-        className="mt-4 h-9 self-end rounded-md bg-accent px-4.5 font-semibold text-on-accent disabled:opacity-60"
-      >
+      <Button type="submit" variant="primary" disabled={isSaving} className="mt-4 self-end">
         {willRecreate ? 'Create it again' : 'Continue'}
-      </button>
+      </Button>
     </form>
   );
 };

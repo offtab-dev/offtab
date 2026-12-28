@@ -17,8 +17,8 @@ export const welcomeLoader = async () => {
 
 const FirstRunIntro = () => (
   <>
-    <h1 className="m-0 text-2xl font-semibold">Welcome to Offtab</h1>
-    <p className="m-0 text-sm text-muted">
+    <h1 className="m-0 text-2xl font-bold">Welcome to Offtab</h1>
+    <p className="m-0 text-muted">
       Choose a folder for your apps. Offtab creates the folder if it doesn't exist.
     </p>
   </>
@@ -26,8 +26,8 @@ const FirstRunIntro = () => (
 
 const MissingIntro = () => (
   <>
-    <h1 className="m-0 text-2xl font-semibold">Your apps directory is missing</h1>
-    <p className="m-0 text-sm text-muted">Create the folder again, or choose another.</p>
+    <h1 className="m-0 text-2xl font-bold">Your apps directory is missing</h1>
+    <p className="m-0 text-muted">Create the folder again, or choose another.</p>
   </>
 );
 
@@ -37,12 +37,12 @@ export const WelcomePage = () => {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="drag-region flex h-10 shrink-0 items-center justify-end pr-1.5">
+      <header className="drag-region flex h-12 shrink-0 items-center justify-end pr-2.5">
         {platform !== 'darwin' && <WindowControls />}
       </header>
       <main className="flex min-h-0 flex-1 overflow-y-auto px-4 pt-6 pb-16">
-        <div className="m-auto flex w-130 max-w-full flex-col gap-6">
-          <div className="flex flex-col gap-3">
+        <div className="m-auto flex w-130 max-w-full flex-col gap-6 rounded-lg bg-panel p-8">
+          <div className="flex flex-col gap-2">
             {isMissing ? <MissingIntro /> : <FirstRunIntro />}
           </div>
           <AppsDirectoryForm initialPath={path} isMissing={isMissing} />

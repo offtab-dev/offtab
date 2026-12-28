@@ -7,7 +7,7 @@ import { ManageAppsHeader } from './manage-apps-header';
 import { MissingAppDialog } from './missing-app-dialog';
 
 const LostListNotice = () => (
-  <p role="status" className="m-0 rounded-lg border border-line bg-accent-bg px-3.5 py-2.5">
+  <p role="status" className="m-0 rounded-lg bg-accent-bg px-4 py-3">
     Your app list was damaged. Turn your apps on again.
   </p>
 );
@@ -35,7 +35,7 @@ const AppGrid = ({ apps }: { readonly apps: readonly AppSummary[] }) => {
   const { busyFolders, switchApp } = useAppSwitchStore();
 
   return (
-    <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-3 p-0">
+    <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(270px,1fr))] gap-3 p-0">
       {apps.map((app) => (
         <AppTile
           key={app.folder}
@@ -57,7 +57,7 @@ export const ManageAppsPage = () => {
   const { path } = directory;
 
   return (
-    <div className="flex max-w-270 flex-col gap-5 px-7 py-6">
+    <div className="flex max-w-270 flex-col gap-5 px-7 pt-2 pb-7">
       <ManageAppsHeader path={path} hasApps={present.length > 0} />
       {wasReset && <LostListNotice />}
       {directory.state !== 'ready' && <AppsDirectoryGone path={path} />}

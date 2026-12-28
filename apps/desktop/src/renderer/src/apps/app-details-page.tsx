@@ -4,6 +4,7 @@ import { Link, Navigate, useParams } from 'react-router';
 import { appPagePath } from '../../../shared/app-page-path';
 import type { AppSummary } from '../../../shared/app-summary';
 import { LogView } from '../logs/log-view';
+import { AppGlyph } from './app-glyph';
 import { AppSettings } from './app-settings';
 import { useAppSwitchStore } from './app-switch-store';
 import { Commands } from './approval-sections';
@@ -23,19 +24,24 @@ const Header = ({ app }: AppProps) => {
   const { busyFolders, switchApp } = useAppSwitchStore();
   const { displayName, version, description, isEnabled, problems } = app;
   return (
-    <PageHeader
-      title={displayName}
-      actions={
-        <Toggle
-          label={`Enable ${displayName}`}
-          isOn={isEnabled}
-          disabled={problems.length > 0 || busyFolders.has(app.folder)}
-          onChange={(isOn) => void switchApp(app, isOn)}
-        />
-      }
-    >
-      {[version, description].filter((text) => text !== null).join(' · ')}
-    </PageHeader>
+    <div className="flex items-center gap-3">
+      <AppGlyph icon={app.icon} color={app.color} size="large" />
+      <div className="min-w-0 flex-1">
+        <PageHeader
+          title={displayName}
+          actions={
+            <Toggle
+              label={`Enable ${displayName}`}
+              isOn={isEnabled}
+              disabled={problems.length > 0 || busyFolders.has(app.folder)}
+              onChange={(isOn) => void switchApp(app, isOn)}
+            />
+          }
+        >
+          {[version, description].filter((text) => text !== null).join(' · ')}
+        </PageHeader>
+      </div>
+    </div>
   );
 };
 
@@ -82,7 +88,7 @@ const Approval = ({ app }: AppProps) => {
 };
 
 const Details = ({ app }: AppProps) => (
-  <div className="flex max-w-200 flex-col gap-5 px-7 py-6">
+  <div className="flex max-w-200 flex-col gap-5 px-7 pt-2 pb-7">
     <Link to="/apps" className="flex items-center gap-1.5 self-start text-muted hover:text-text">
       <ArrowLeft size={ICON_SIZE} aria-hidden="true" />
       Manage apps

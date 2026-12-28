@@ -19,7 +19,7 @@ export const SettingsPage = () => {
   const { info, limits, dataFolder, sandbox } = useLoaderData<typeof settingsLoader>();
 
   return (
-    <div className="flex max-w-190 flex-col gap-5 px-7 py-6">
+    <div className="flex max-w-190 flex-col gap-5 px-7 pt-2 pb-7">
       <PageHeader title="Settings" />
       <AppearanceSettings />
       <NotificationSettings savedLimits={limits} />
