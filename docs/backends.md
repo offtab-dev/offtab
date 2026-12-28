@@ -395,10 +395,13 @@ backend starts.
 ## See how it's doing
 
 A dot beside your app, in the sidebar and in **Manage apps**, shows whether its backend is running,
-starting, failing or stopped. Choose your app in **Manage apps** to start, stop or restart the
-backend, and to read its log.
+starting, failing or stopping. Choose your app in **Manage apps** to read its log.
+
+After an edit, [restart your app](first-app.md#change-it). This also starts a failing backend again
+straight away.
 
 The log shows everything your backend prints, and why Offtab couldn't start it. It has the last
 1,000 lines. The files are in `~/.offtab/logs/apps`.
 
-A backend you stop stays stopped until you start it, turn its app off and on, or restart Offtab.
+To stop a backend, turn its app off. To keep the app on without it, turn off **Run a program in the
+background** on the app's page in **Manage apps**.

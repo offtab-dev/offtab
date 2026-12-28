@@ -32,9 +32,11 @@ If it stops working, Matchday says why. The files to fix are `lib/fpl-source.js`
 
 ## Change it
 
-- **The pages:** run `pnpm --filter matchday watch`, and turn on
-  [dev mode](../../docs/first-app.md#change-it). This needs the symlink, because a copy doesn't change.
-- **The backend:** after an edit, choose **Matchday** in **Manage apps** and restart it.
+After an edit, [restart the app](../../docs/first-app.md#change-it) to see it. This needs the symlink,
+because a copy doesn't change.
+
+- **The pages:** run `pnpm --filter matchday watch`, which builds them each time you save.
+- **The backend:** there's nothing to build.
 - **Tests:** run `pnpm --filter matchday test`.
 
 ## What's here

@@ -1,6 +1,7 @@
 import { PanelLeft } from 'lucide-react';
 import { Fragment } from 'react';
 import { IconButton } from './icon-button';
+import { RestartButton } from './restart-button';
 import { useCrumbs } from './route-handle';
 import { useSidebarStore } from './sidebar-store';
 import { WindowControls } from './window-controls';
@@ -44,7 +45,10 @@ export const TitleBar = ({ platform }: TitleBarProps) => {
           ))}
         </nav>
       </div>
-      {!isMac && <WindowControls />}
+      <div className="flex items-center gap-2">
+        <RestartButton />
+        {!isMac && <WindowControls />}
+      </div>
     </header>
   );
 };

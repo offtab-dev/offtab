@@ -103,6 +103,11 @@ const lookForApps = async ({
   appBackends.sync();
 };
 
+const createLogs = (): Pick<Apps, 'openLog' | 'logFileOf'> => ({
+  openLog: createAppLogs(APP_LOG_DIR),
+  logFileOf: (name) => appLogFile(APP_LOG_DIR, name),
+});
+
 const startApps = async (
   appsDirectory: AppsDirectory,
   callServer: AppCallServer,
@@ -111,7 +116,8 @@ const startApps = async (
   const appsLogger = createLogger('apps');
   const installedApps = await loadInstalledApps(appsLogger);
   const catalogue = createAppCatalogue({ appsDirectory, installedApps, logger: appsLogger });
-  const openLog = createAppLogs(APP_LOG_DIR);
+  const logs = createLogs();
+  const { openLog } = logs;
   await ensureSecretsFolder();
   const getLevel = () => store.get().sandboxLevel;
   const sandbox = createSandbox({ hiddenPaths: findHiddenPaths(), getLevel, logger: appsLogger });
@@ -140,8 +146,7 @@ const startApps = async (
     logger: appsLogger,
   });
   await keepRefreshing(() => lookForApps({ catalogue, lifecycle, appBackends }), appsLogger);
-  const logFileOf = (name: string): string => appLogFile(APP_LOG_DIR, name);
-  return { catalogue, lifecycle, installedApps, backends, appBackends, logFileOf, sandbox };
+  return { catalogue, lifecycle, installedApps, backends, appBackends, sandbox, ...logs };
 };
 
 const startNotifier = (

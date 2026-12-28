@@ -10,8 +10,7 @@ in **Manage apps**.
 
 ## Change it
 
-Edit the files in `ui/`. Turn on [dev mode](../../docs/first-app.md#change-it) to see your edits as you
-save.
+Edit the files in `ui/`, then [restart the app](../../docs/first-app.md#change-it).
 
 ## What's here
 

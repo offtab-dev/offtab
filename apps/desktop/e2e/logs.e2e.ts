@@ -33,7 +33,7 @@ const post = (window: Page, path: string, body = '') =>
     [`offtab://apps/hello/api/${path}`, body] as const,
   );
 
-test("shows a backend's status and log, and controls it", async ({ home, window }) => {
+test("shows a backend's status and log, and restarts it", async ({ home, window }) => {
   const folder = await addApp(home, { ...WITH_BACKEND, ui: UI });
   await turnOn(window);
   const sidebar = window.getByRole('navigation', { name: 'Main' });
@@ -66,12 +66,6 @@ test("shows a backend's status and log, and controls it", async ({ home, window 
   await expect(jump).toBeHidden();
   await scrollUp();
   await jump.click();
-
-  await page.getByRole('button', { name: 'Stop' }).click();
-  await expect(page.getByText('Stopped', { exact: true })).toBeVisible(READY);
-  expect(await post(window, 'print')).toBe(503);
-  await page.getByRole('button', { name: 'Start' }).click();
-  await expect(page.getByText('Running', { exact: true })).toBeVisible(READY);
 
   await rm(join(folder, 'api.ts'));
   await post(window, 'crash');

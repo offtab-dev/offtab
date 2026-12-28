@@ -34,8 +34,9 @@ See [Give your app its own look](../../docs/styling.md#give-your-app-its-own-loo
 
 ## Change it
 
-Run `pnpm --filter corkboard watch`, and turn on [dev mode](../../docs/first-app.md#change-it). This
-needs the symlink, because a copy doesn't change.
+Run `pnpm --filter corkboard watch`, which builds each time you save. Then
+[restart the app](../../docs/first-app.md#change-it) to see the edit. This needs the symlink,
+because a copy doesn't change.
 
 To run the tests, use `pnpm --filter corkboard test`.
 

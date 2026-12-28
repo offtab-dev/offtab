@@ -209,7 +209,6 @@ export class AppLifecycle {
       lastSeenVersion: version,
       approved,
       revoked: saved?.revoked ?? [],
-      isDevMode: saved?.isDevMode ?? false,
     };
     this.deps.installedApps.set(app.manifest.name, installed);
     return installed;

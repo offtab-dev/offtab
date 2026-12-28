@@ -75,8 +75,8 @@ const summariseInvalid = (
   const broken = { folder, location, state: 'invalid' as const, problems: [...problems] };
   const saved = lastManifest && installed.get(lastManifest.name);
   if (lastManifest && saved?.folder === folder) {
-    const { isEnabled, isDevMode } = saved;
-    return { ...broken, ...describe(lastManifest), isEnabled, isDevMode, needsReview: false };
+    const { isEnabled } = saved;
+    return { ...broken, ...describe(lastManifest), isEnabled, needsReview: false };
   }
   const unknown = {
     name: null,
@@ -87,7 +87,7 @@ const summariseInvalid = (
     isIsolated: false,
     styles: [],
   };
-  const off = { isEnabled: false, isDevMode: false, needsReview: false };
+  const off = { isEnabled: false, needsReview: false };
   return { ...broken, ...unknown, ...off, displayName: folder };
 };
 
@@ -102,8 +102,7 @@ const summariseFound = (
 
   const { name } = result.manifest;
   const saved = installed.get(name);
-  const isDevMode = saved?.isDevMode ?? false;
-  const summary = { ...describe(result.manifest), folder, location, isDevMode };
+  const summary = { ...describe(result.manifest), folder, location };
   const others = (foldersByName.get(name) ?? []).filter((each) => each !== folder);
   if (others.length > 0) {
     const problem = `Another folder has an app with the same name, "${name}": ${others.join(', ')}`;
@@ -128,7 +127,6 @@ const summariseMissing = (name: string, app: InstalledApp, location: string): Ap
   styles: [],
   state: 'missing',
   isEnabled: false,
-  isDevMode: false,
   needsReview: false,
   problems: [],
 });

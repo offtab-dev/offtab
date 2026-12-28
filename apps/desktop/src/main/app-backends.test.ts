@@ -46,7 +46,7 @@ beforeEach(() => {
     installedApps: {
       getAll: () => {
         const approved = { permissions: { backend: isReviewed }, hooks: {} };
-        const saved = { isEnabled, folder: 'hello', lastSeenVersion: '1.0.0', isDevMode: false };
+        const saved = { isEnabled, folder: 'hello', lastSeenVersion: '1.0.0' };
         const revoked: InstalledApp['revoked'] = isRevoked ? ['backend'] : [];
         return new Map<string, InstalledApp>([['hello', { ...saved, approved, revoked }]]);
       },
@@ -112,26 +112,6 @@ it('keeps it stopped while held', async () => {
 
 const shownStatus = () => appBackends.statuses().get('hello');
 
-it('keeps a backend stopped until the user starts it', async () => {
-  await appBackends.stop('hello');
-  appBackends.sync();
-  expect(run).not.toHaveBeenCalled();
-  expect(shownStatus()).toBe('stopped');
-
-  appBackends.start('hello');
-  expect(run).toHaveBeenCalledOnce();
-  expect(shownStatus()).toBe('starting');
-});
-
-it('forgets that the user stopped it once its app is off', async () => {
-  await appBackends.stop('hello');
-  isEnabled = false;
-  appBackends.sync();
-  isEnabled = true;
-  appBackends.sync();
-  expect(run).toHaveBeenCalledOnce();
-});
-
 it('restarts a backend, but not while app.json is broken', () => {
   appBackends.restart('hello');
   expect(stop).toHaveBeenCalledOnce();
@@ -144,10 +124,19 @@ it('restarts a backend, but not while app.json is broken', () => {
   expect(stop).toHaveBeenCalledOnce();
 });
 
+it("doesn't restart it while its hooks run", async () => {
+  await appBackends.hold('hello');
+  appBackends.restart('hello');
+  expect(run).not.toHaveBeenCalled();
+  appBackends.release('hello');
+  expect(run).toHaveBeenCalledOnce();
+});
+
 it('has a status only for an app that is on and has a backend', () => {
   status = 'running';
   expect(shownStatus()).toBe('running');
   status = undefined;
+  expect(shownStatus()).toBe('starting');
   isReviewed = false;
   expect(shownStatus()).toBe('needs-review');
   setBackend();

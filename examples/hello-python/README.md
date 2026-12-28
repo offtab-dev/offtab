@@ -11,8 +11,7 @@ in **Manage apps**.
 
 ## Change it
 
-After you edit `server.py`, choose **Hello Python** in **Manage apps** and restart its backend. For the files
-in `ui/`, turn on [dev mode](../../docs/first-app.md#change-it) there to see your edits as you save.
+Edit `server.py` or the files in `ui/`, then [restart the app](../../docs/first-app.md#change-it).
 
 ## What's here
 

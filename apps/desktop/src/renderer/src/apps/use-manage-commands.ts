@@ -15,7 +15,7 @@ const toCommand = ([folder, displayName]: readonly [string, string]): PaletteCom
   title: `Manage ${displayName}`,
   group: 'Go to',
   icon: SlidersHorizontal,
-  keywords: ['logs', 'backend', 'dev mode'],
+  keywords: ['logs', 'backend', 'restart'],
   run: ({ navigate }) => {
     navigate(manageAppPath(folder));
   },

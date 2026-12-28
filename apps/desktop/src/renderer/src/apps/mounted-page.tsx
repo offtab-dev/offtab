@@ -7,6 +7,7 @@ import type { AppEntry } from './app-entry';
 import { IsolatedPage } from './isolated-page';
 import { MountHost } from './mount-host';
 import { usePageContext } from './use-page-context';
+import { useRestartStore } from './restart-store';
 import { useUiRevision } from './use-ui-revision';
 
 interface PageProps {
@@ -73,14 +74,18 @@ const PageContent = ({ app, page, revision }: PageContentProps) => {
 
 /** One of an app's pages. A new page or revision starts from scratch. */
 export const MountedPage = ({ app, page }: PageProps) => {
-  const { revision, retry } = useUiRevision(app.name ?? '', app.isDevMode);
+  const name = app.name ?? '';
+  const revision = useUiRevision(name);
+  const reloadPage = useRestartStore((state) => state.reloadPage);
   if (revision === undefined) return null;
 
   return (
     <AppErrorBoundary
       key={`${page.script} ${page.route} ${revision}`}
       appName={app.displayName}
-      onRetry={retry}
+      onRetry={() => {
+        reloadPage(name);
+      }}
     >
       {/* The SDK's tailwind.css looks for this attribute, to keep an app's classes to its page. */}
       <div data-offtab-app={app.name} className="h-full">

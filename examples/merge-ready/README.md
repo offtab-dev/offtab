@@ -38,9 +38,11 @@ ready, and the sidebar shows how many are ready now.
 
 ## Change it
 
-- **The pages:** run `pnpm --filter merge-ready watch`, and turn on
-  [dev mode](../../docs/first-app.md#change-it). This needs the symlink, because a copy doesn't change.
-- **The backend:** after an edit, choose **Merge Ready** in **Manage apps** and restart it.
+After an edit, [restart the app](../../docs/first-app.md#change-it) to see it. This needs the symlink,
+because a copy doesn't change.
+
+- **The pages:** run `pnpm --filter merge-ready watch`, which builds them each time you save.
+- **The backend:** there's nothing to build.
 - **Tests:** run `pnpm --filter merge-ready test`.
 
 ## What's here

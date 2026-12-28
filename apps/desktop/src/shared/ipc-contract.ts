@@ -100,10 +100,8 @@ export const ipcContract = {
     response: z.undefined(),
   },
   'apps.disable': { request: z.object({ name: z.string() }), response: z.undefined() },
-  'apps.setDevMode': {
-    request: z.object({ name: z.string(), isOn: z.boolean() }),
-    response: z.undefined(),
-  },
+  /** Reads `app.json` again and restarts the app's backend. The caller reloads its page. */
+  'apps.restart': { request: nameSchema, response: z.undefined() },
   /** `stamp` changes when any file in the app's `ui` folder does. */
   'apps.getUiStamp': {
     request: z.object({ name: z.string() }),
@@ -121,10 +119,6 @@ export const ipcContract = {
     request: z.undefined(),
     response: z.object({ statuses: z.record(z.string(), z.enum(BACKEND_STATUSES)) }),
   },
-  'backends.start': { request: nameSchema, response: z.undefined() },
-  /** Stops it until it's started, its app is turned off and on, or Offtab restarts. */
-  'backends.stop': { request: nameSchema, response: z.undefined() },
-  'backends.restart': { request: nameSchema, response: z.undefined() },
   /** `isAvailable` says whether the sandbox works on this computer, whatever the level is. */
   'sandbox.getStatus': {
     request: z.undefined(),

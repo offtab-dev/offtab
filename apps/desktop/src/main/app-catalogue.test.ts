@@ -48,7 +48,6 @@ const install = (name: string, changes: Partial<InstalledApp> = {}): void => {
     lastSeenVersion: '1.0.0',
     approved,
     revoked: [],
-    isDevMode: false,
   };
   installedApps.set(name, { ...app, ...changes });
 };

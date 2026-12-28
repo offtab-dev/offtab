@@ -11,7 +11,6 @@ const APP: InstalledApp = {
   lastSeenVersion: '0.1.0',
   approved: { permissions: { notifications: true }, hooks: { onInstall: 'node setup.js' } },
   revoked: ['notifications'],
-  isDevMode: true,
 };
 
 const logger = { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() };
@@ -45,10 +44,10 @@ it('remembers apps after a restart, until they are removed', async () => {
   expect([...(await load()).getAll().keys()]).toEqual(['constructor']);
 });
 
-it('reads a file saved before dev mode and turning off permissions existed', async () => {
-  const old = { ...APP, isDevMode: undefined, revoked: undefined };
+it('reads a file from before permissions could be turned off, when there was a dev mode', async () => {
+  const old = { ...APP, isDevMode: true, revoked: undefined };
   await writeFile(file, JSON.stringify({ 'rain-check': old }));
-  const expected = { ...APP, isDevMode: false, revoked: [] };
+  const expected = { ...APP, revoked: [] };
   expect((await load()).getAll().get('rain-check')).toEqual(expected);
 });
 

@@ -19,8 +19,6 @@ const installedAppSchema = z.object({
   approved: appApprovalSchema.nullable(),
   /** What the user has taken back since. It stays off through updates and later reviews. */
   revoked: revokedSchema.default([]),
-  /** Whether an open page reloads when the app's files change. */
-  isDevMode: z.boolean().default(false),
 });
 
 const appsFileSchema = z.record(manifestSchema.shape.name, installedAppSchema);

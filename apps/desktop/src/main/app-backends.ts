@@ -35,8 +35,6 @@ interface EnabledApp {
 export class AppBackends {
   /** Stopped while their hooks run. */
   private readonly held = new Set<string>();
-  /** Stopped by the user. */
-  private readonly stopped = new Set<string>();
   private readonly warnIfUnreviewed: ReturnType<typeof createReviewWarning>;
 
   constructor(private readonly deps: AppBackendsDeps) {
@@ -51,13 +49,11 @@ export class AppBackends {
 
     const enabled = this.enabledApps();
     const names = new Set(enabled.map(({ name }) => name));
-    for (const name of [...backends.names(), ...this.stopped]) {
-      if (names.has(name)) continue;
-      this.stopped.delete(name);
-      void backends.stop(name);
+    for (const name of backends.names()) {
+      if (!names.has(name)) void backends.stop(name);
     }
     for (const { name, app } of enabled) {
-      if (app && !this.held.has(name) && !this.stopped.has(name)) this.runOrStop(name, app);
+      if (app && !this.held.has(name)) this.runOrStop(name, app);
     }
   }
 
@@ -72,24 +68,11 @@ export class AppBackends {
     this.sync();
   }
 
-  /** Starts a backend the user stopped. */
-  start(name: string): void {
-    this.checkUsable(name);
-    this.stopped.delete(name);
-    this.sync();
-  }
-
-  /** Stops a backend until `start`, `restart`, or its app is turned off and on. */
-  async stop(name: string): Promise<void> {
-    this.stopped.add(name);
-    await this.deps.backends.stop(name);
-  }
-
-  /** Starts it again now, even if it was waiting to retry. */
+  /** Starts it again now, even if it was waiting to retry. Does nothing for an app without one. */
   restart(name: string): void {
     this.checkUsable(name);
     void this.deps.backends.stop(name);
-    this.start(name);
+    this.sync();
   }
 
   /** Every app that's on and has a backend it may run. */
@@ -106,7 +89,6 @@ export class AppBackends {
     const status = this.deps.backends.statusOf(name);
     if (status) return status;
     if (this.isRevoked(name)) return undefined;
-    if (this.stopped.has(name)) return 'stopped';
     if (!app?.manifest.backend) return undefined;
     return this.isApproved(name) ? 'starting' : 'needs-review';
   }

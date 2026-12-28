@@ -17,8 +17,9 @@ Copy this folder into your apps folder, or put a symlink to it there. Then turn 
 
 ## Change it
 
-Run `pnpm --filter hello-react watch`, and turn on
-[dev mode](../../docs/first-app.md#change-it). This needs the symlink, because a copy doesn't change.
+Run `pnpm --filter hello-react watch`, which builds each time you save. Then
+[restart the app](../../docs/first-app.md#change-it) to see the edit. This needs the symlink,
+because a copy doesn't change.
 
 ## What's here
 

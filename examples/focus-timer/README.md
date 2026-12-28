@@ -34,10 +34,11 @@ If Offtab isn't running when a session ends, you get the notification when it ne
 
 ## Change it
 
-- **The pages:** edit the files in `ui/`. Turn on [dev mode](../../docs/first-app.md#change-it) to see
-  your edits as you save.
-- **The backend:** after an edit, choose **Focus Timer** in **Manage apps** and restart it.
-- **Tests:** run `pnpm install`, then `pnpm --filter focus-timer test`, from the root of this repo.
+The pages are in `ui/`, and the backend is `server.js` and `lib/`. There's nothing to build. After an
+edit, [restart the app](../../docs/first-app.md#change-it).
+
+To run the tests, use `pnpm install` and then `pnpm --filter focus-timer test`, from the root of this
+repo.
 
 ## What's here
 

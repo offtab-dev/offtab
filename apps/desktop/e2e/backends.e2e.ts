@@ -95,7 +95,7 @@ test('turning off its permission stops a backend, until it is turned back on', a
   await permission.click();
   await expect(permission).not.toBeChecked();
   await expect.poll(() => pids.filter(isRunning)).toEqual([]);
-  await expect(main.getByText('Backend', { exact: true })).toBeHidden();
+  await expect(main.getByTitle('Backend')).toBeHidden();
 
   const toggle = main.getByRole('switch', { name: 'Enable Hello' });
   await toggle.click();
@@ -104,7 +104,7 @@ test('turning off its permission stops a backend, until it is turned back on', a
   await expect(toggle).toBeChecked();
   await window.reload();
   await expect(permission).not.toBeChecked();
-  await expect(main.getByText('Backend', { exact: true })).toBeHidden();
+  await expect(main.getByTitle('Backend')).toBeHidden();
 
   await permission.click();
   await expect(running).toBeVisible({ timeout: 15_000 });

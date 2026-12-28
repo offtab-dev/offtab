@@ -50,7 +50,6 @@ beforeEach(() => {
     lastSeenVersion: '1.0.0',
     approved: approvalOf({ storage: true, notifications: false }),
     revoked: [],
-    isDevMode: false,
   };
 });
 

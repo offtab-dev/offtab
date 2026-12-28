@@ -1,12 +1,5 @@
 import { useEffect, useState } from 'react';
-
-const CHECK_INTERVAL_MS = 500;
-
-/** How often each app was tried again. Kept, so opening its page later doesn't bring back a failure. */
-const retries = new Map<string, number>();
-
-const revisionOf = (name: string, stamp: string): string =>
-  `${stamp}-${String(retries.get(name) ?? 0)}`;
+import { useRestartStore } from './restart-store';
 
 /** Drops stylesheets from earlier revisions, or rules deleted from a file would still apply. */
 const removeOldStyles = (name: string, revision: string): void => {
@@ -17,47 +10,30 @@ const removeOldStyles = (name: string, revision: string): void => {
   }
 };
 
-interface UiRevision {
-  /** `undefined` until Offtab has looked at the app's files. */
-  readonly revision: string | undefined;
-  /** Looks at the files again, and gives a new revision even if they're the same. */
-  readonly retry: () => void;
-}
-
-/** Which copy of an app's files to show. In dev mode it changes soon after they do. */
-export const useUiRevision = (name: string, isDevMode: boolean): UiRevision => {
-  const [revision, setRevision] = useState<string>();
-  const [attempt, setAttempt] = useState(0);
+/**
+ * Which copy of an app's files to show. It's new after a restart, even if the files are the same.
+ * `undefined` until Offtab has looked at them, which also hides the page from before a restart.
+ */
+export const useUiRevision = (name: string): string | undefined => {
+  const count = useRestartStore(({ counts }) => counts.get(name) ?? 0);
+  const [found, setFound] = useState<{ readonly stamp: string; readonly count: number }>();
+  const revision = found?.count === count ? `${found.stamp}-${String(count)}` : undefined;
 
   useEffect(() => {
     let isCurrent = true;
-    let timer: number | undefined;
-    let lastStamp: string | undefined;
-
     const check = async (): Promise<void> => {
       const { stamp } = await window.offtab.invoke('apps.getUiStamp', { name });
-      if (!isCurrent) return;
-      // A change must hold for two checks, so a half-finished build isn't shown.
-      if (lastStamp === undefined || lastStamp === stamp) setRevision(revisionOf(name, stamp));
-      lastStamp = stamp;
-      if (isDevMode) timer = window.setTimeout(() => void check(), CHECK_INTERVAL_MS);
+      if (isCurrent) setFound({ stamp, count });
     };
     void check();
     return () => {
       isCurrent = false;
-      window.clearTimeout(timer);
     };
-  }, [name, isDevMode, attempt]);
+  }, [name, count]);
 
   useEffect(() => {
     if (revision !== undefined) removeOldStyles(name, revision);
   }, [name, revision]);
 
-  const retry = (): void => {
-    retries.set(name, (retries.get(name) ?? 0) + 1);
-    // Hides the page at once, so the old error doesn't look like the new result.
-    setRevision(undefined);
-    setAttempt((count) => count + 1);
-  };
-  return { revision, retry };
+  return revision;
 };

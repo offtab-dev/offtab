@@ -17,13 +17,6 @@ export const handleBackends = (
   dispatcher.handle('backends.getStatuses', () => ({
     statuses: Object.fromEntries(appBackends.statuses()),
   }));
-  dispatcher.handle('backends.start', ({ name }) => {
-    appBackends.start(name);
-  });
-  dispatcher.handle('backends.stop', ({ name }) => appBackends.stop(name));
-  dispatcher.handle('backends.restart', ({ name }) => {
-    appBackends.restart(name);
-  });
   dispatcher.handle('apps.getLog', ({ name, knownStamp }) => {
     // Only a known app's name may become part of a path.
     if (!catalogue.list().some((app) => app.name === name)) {

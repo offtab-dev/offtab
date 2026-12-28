@@ -2,6 +2,7 @@ import { shell } from 'electron';
 import type { AppBackends } from './app-backends';
 import type { AppCatalogue } from './app-catalogue';
 import type { AppLifecycle } from './app-lifecycle';
+import type { OpenAppLog } from './app-log';
 import type { Backends } from './backends';
 import type { Badges } from './badges';
 import type { InstalledApps } from './installed-apps';
@@ -17,6 +18,7 @@ export interface Apps {
   readonly installedApps: InstalledApps;
   readonly backends: Pick<Backends, 'connectionTo'>;
   readonly appBackends: AppBackends;
+  readonly openLog: OpenAppLog;
   readonly logFileOf: (appName: string) => string;
   readonly sandbox: Pick<Sandbox, 'isAvailable'>;
 }
@@ -29,17 +31,30 @@ const handleApprovals = (dispatcher: IpcDispatcher, lifecycle: AppLifecycle): vo
   });
 };
 
-export const handleApps = (
+const handleRestart = (
   dispatcher: IpcDispatcher,
-  { catalogue, lifecycle, installedApps }: Apps,
-  badges: Badges,
+  { catalogue, lifecycle, appBackends, openLog }: Apps,
 ): void => {
+  dispatcher.handle('apps.restart', async ({ name }) => {
+    await catalogue.refresh();
+    // First, so a new version's backend waits for onUpdate.
+    void lifecycle.updateChanged();
+    appBackends.restart(name);
+    const log = openLog(name);
+    log.note('app', 'restarted');
+    log.close();
+  });
+};
+
+export const handleApps = (dispatcher: IpcDispatcher, apps: Apps, badges: Badges): void => {
+  const { catalogue, lifecycle, installedApps } = apps;
   dispatcher.handle('apps.list', () => ({
     apps: [...catalogue.list()],
     wasReset: installedApps.wasReset,
   }));
   dispatcher.handle('apps.rescan', () => catalogue.refresh());
   handleApprovals(dispatcher, lifecycle);
+  handleRestart(dispatcher, apps);
   dispatcher.handle('apps.enable', ({ name, approval }) => lifecycle.enable(name, approval));
   dispatcher.handle('apps.disable', async ({ name }) => {
     await lifecycle.disable(name);
@@ -52,11 +67,6 @@ export const handleApps = (
   dispatcher.handle('badges.list', () => ({ badges: Object.fromEntries(badges.getAll()) }));
   dispatcher.handle('badges.set', ({ name, badge }) => {
     badges.set(name, badge);
-  });
-  dispatcher.handle('apps.setDevMode', ({ name, isOn }) => {
-    const app = installedApps.getAll().get(name);
-    if (!app) throw new OfftabError('APP_UNAVAILABLE', 'That app has gone.');
-    installedApps.set(name, { ...app, isDevMode: isOn });
   });
   dispatcher.handle('apps.getUiStamp', async ({ name }) => ({
     stamp: await stampUiFolder(catalogue.findEnabledPath(name)),

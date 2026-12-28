@@ -1,48 +1,35 @@
-import { Badge, Button, SettingsCard, SettingsRow, SettingsToggle } from '@offtab/app-sdk';
+import { Badge, Button, SettingsCard, SettingsRow } from '@offtab/app-sdk';
 import type { AppSummary } from '../../../shared/app-summary';
 import { useBackendsStore } from '../backends/backends-store';
-import { ACTION_LABELS, STATUS_DESCRIPTIONS } from '../backends/describe-status';
+import { STATUS_DESCRIPTIONS } from '../backends/describe-status';
 import { useNotificationsStore } from '../notifications/notifications-store';
 import { unreadIds } from '../notifications/unread-ids';
-import { useAppsStore } from './apps-store';
+import { useRestartStore } from './restart-store';
 
 interface AppProps {
   readonly app: AppSummary;
 }
 
-const BackendRow = ({ app }: AppProps) => {
-  const status = useBackendsStore((state) => state.statuses[app.name ?? '']);
-  const control = useBackendsStore((state) => state.control);
+/** Shows how the backend is doing, for an app that has one. */
+const StatusBadge = ({ appName }: { readonly appName: string }) => {
+  const status = useBackendsStore((state) => state.statuses[appName]);
   if (!status) return null;
-
-  const { label, tone, actions } = STATUS_DESCRIPTIONS[status];
+  const { label, tone } = STATUS_DESCRIPTIONS[status];
   return (
-    <SettingsRow label="Backend">
+    <span title="Backend">
       <Badge tone={tone}>{label}</Badge>
-      {actions.map((action) => (
-        <Button key={action} onClick={() => void control(app, action)}>
-          {ACTION_LABELS[action]}
-        </Button>
-      ))}
-    </SettingsRow>
+    </span>
   );
 };
 
-const DevModeRow = ({ app: { name, isEnabled, isDevMode, pages } }: AppProps) => {
-  const refresh = useAppsStore((state) => state.refresh);
-  if (name === null || !isEnabled || pages.length === 0) return null;
-
-  const setDevMode = async (isOn: boolean): Promise<void> => {
-    await window.offtab.invoke('apps.setDevMode', { name, isOn });
-    await refresh();
-  };
+const RestartRow = ({ app }: AppProps) => {
+  const restart = useRestartStore((state) => state.restart);
+  if (app.name === null || !app.isEnabled) return null;
   return (
-    <SettingsToggle
-      label="Dev mode"
-      description="Reloads the app's page when its files change."
-      isOn={isDevMode}
-      onChange={(isOn) => void setDevMode(isOn)}
-    />
+    <SettingsRow label="Restart" description="Shows your latest changes.">
+      <StatusBadge appName={app.name} />
+      <Button onClick={() => void restart(app)}>Restart</Button>
+    </SettingsRow>
   );
 };
 
@@ -68,8 +55,7 @@ const NotificationsRow = ({ app }: AppProps) => {
 /** What the user can change about an app. Only has the rows that apply to it. */
 export const AppSettings = ({ app }: AppProps) => (
   <SettingsCard>
-    <BackendRow app={app} />
-    <DevModeRow app={app} />
+    <RestartRow app={app} />
     <FolderRow app={app} />
     <NotificationsRow app={app} />
   </SettingsCard>
