@@ -27,7 +27,8 @@ pnpm new-app rain-check
 It puts the app in your apps folder, installs its packages and builds it. Then turn it on in **Manage
 apps**. To put it somewhere else, add `--to` and a folder.
 
-The app's `README.md` says what each file is for, and how to build it after an edit. The
+The app's `README.md` says what each file is for, and how to build it after an edit. Its `AGENTS.md`
+teaches AI tools, such as Claude Code or Cursor, to write Offtab apps. The
 [Hello React example](../examples/hello-react) also has a Settings page and notifications.
 
 The rest of this page explains how to set up an app by hand.

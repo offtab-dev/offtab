@@ -19,6 +19,9 @@ Don't edit `ui/` or `backend/`. Each build replaces them.
 
 `npm run typecheck` checks the types, which building doesn't.
 
+To have an AI tool change it, open this folder in one, such as Claude Code or Cursor. `AGENTS.md`
+teaches it how to write Offtab apps.
+
 ## If you don't need a backend
 
 1. Delete `src/backend`, `backend` and `vite.backend.config.ts`.

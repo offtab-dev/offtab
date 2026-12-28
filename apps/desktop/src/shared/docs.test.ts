@@ -63,6 +63,31 @@ it('describes everything in the backend SDK, in both languages', async () => {
   expect(missingFrom(page, [...node, ...python, ...calls])).toEqual([]);
 });
 
+it('only names calls that exist in the guide for AI tools', async () => {
+  const guide = await read('templates/starter/AGENTS.md');
+  const sdk = await read('packages/app-sdk/src/index.ts');
+  const node = await read('packages/client-node/src/offtab.mts');
+  const python = await read('packages/client-py/offtab/__init__.py');
+  const context = [];
+  for (const part of ['context', 'network', 'notifications', 'secrets', 'storage']) {
+    context.push(await read(`packages/app-sdk/src/app-${part}.ts`));
+  }
+  const members = allMatches(context.join('\n'), /^ {2}readonly (\w+):/gm);
+  const known = [...exportsOf(sdk), ...exportsOf(node), ...pythonExportsOf(python), ...members];
+
+  const called = allMatches(guide, /`(?:offtab\.)?(\w+)\(/g);
+  const components = allMatches(guide, /^\| `([A-Z]\w+)` /gm);
+  expect(called).toContain('useStorage');
+  expect(components).toContain('SettingsSecret');
+  const props = ['onChange'];
+  const unknown = [...called, ...components].filter((name) => ![...known, ...props].includes(name));
+  expect(unknown).toEqual([]);
+  // It says that it lists everything.
+  const isListed = (name: string) => [...called, ...components].includes(name);
+  const hooks = exportsOf(sdk).filter((name) => name.startsWith('use'));
+  expect(hooks.filter((name) => !isListed(name))).toEqual([]);
+});
+
 it('has no broken links between pages', async () => {
   const broken: string[] = [];
   for await (const path of glob(PAGES, { cwd: ROOT })) {
