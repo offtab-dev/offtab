@@ -5,7 +5,9 @@ const pageSchema = z.looseObject({
   route: z
     .string()
     .regex(/^\/(?:[\w-]+(?:\/[\w-]+)*)?$/, 'must start with "/", such as "/" or "/settings"')
-    .describe('The page\'s address in the app, such as "/" or "/settings".'),
+    .describe(
+      'The page\'s address in the app, such as "/" or "/settings". Letters, numbers, "-" and "_" between slashes. Each page needs its own.',
+    ),
   label: z.string().min(1, 'must not be empty').describe("The page's name in the title bar."),
   icon: z.string().optional().describe('A Lucide icon name, such as "CloudRain".'),
   entryPoint: uiPathSchema.optional().describe('Used instead of `ui.entry` for this page.'),

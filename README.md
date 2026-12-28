@@ -16,6 +16,8 @@ Offtab is in early development. There's no release yet, but you can run it from 
 - [App SDK reference](docs/app-sdk.md)
 - [Style your app](docs/styling.md)
 - [Add a backend](docs/backends.md)
+- [Backend SDK reference](docs/backend-sdk.md)
+- [Permissions](docs/permissions.md)
 
 ## Develop
 

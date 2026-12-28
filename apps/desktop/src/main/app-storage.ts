@@ -7,7 +7,7 @@ import { readJsonObject, writeJsonFile } from './json-file';
 import type { JsonObject } from './json-file';
 import { createTurns } from './turns';
 
-/** The files in an app's data folder. `docs/backends.md` tells apps not to use these names. */
+/** The files in an app's data folder. `docs/backend-sdk.md` tells apps not to use these names. */
 const CONFIG_FILE = 'config.json';
 const DATA_FILE = 'data.json';
 

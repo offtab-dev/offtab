@@ -29,7 +29,7 @@ npm install --save-dev ../offtab/packages/app-sdk
 | `loadFonts(fonts)`     | `loadFonts(fonts)`                | Loads [fonts](styling.md#fonts) from your app's files                      |
 
 A badge can be a whole number, or up to 8 characters, such as "Live". Offtab cuts longer text. Your
-[backend](backends.md#call-offtab) can set the same badge. A badge stays after your page closes.
+[backend](backend-sdk.md) can set the same badge. A badge stays after your page closes.
 It goes when your app is turned off or Offtab restarts. Without a badge, your app shows how many of
 its notifications are unread.
 
@@ -120,11 +120,11 @@ export default Scores;
 - The first three return promises, which fail if something is wrong, such as a `link` that isn't
   allowed. [Handle the error](#when-a-call-fails).
 - Offtab keeps notifications for 30 days, up to 1,000 across all apps. The user can change both.
-- To use `notify`, add `"notifications": true` to your [permissions](app-json.md#permissions).
+- To use `notify`, add `"notifications": true` to your [permissions](permissions.md).
 
 ## Settings and data
 
-Offtab saves these on the computer for your page and your [backend](backends.md#call-offtab), which
+Offtab saves these on the computer for your page and your [backend](backend-sdk.md), which
 share them. In React, get these functions from `useStorage()`. In `mount(element, context)`, they're
 on `context`. They all return promises.
 
@@ -167,7 +167,7 @@ export default TeamSetting;
 - They're kept when your app is updated or turned off.
 - Don't save passwords or tokens here, because these files aren't encrypted. Use
   [secrets](#secrets).
-- Add `"storage": true` to your [permissions](app-json.md#permissions).
+- Add `"storage": true` to your [permissions](permissions.md).
 
 ### Defaults and checks
 
@@ -208,17 +208,17 @@ from `useSecrets()`. In `mount(element, context)`, they're on `context`. They al
 In React, [`SettingsSecret`](#settings-page) does all this for you.
 
 - Your page can't read a secret back. Apps' pages share one window, so another app's page could read
-  it too. Use the secret in your [backend](backends.md#call-offtab), with `getSecret(key)`.
+  it too. Use the secret in your [backend](backend-sdk.md), with `getSecret(key)`.
 - The key that encrypts them is in the system's keychain. On Linux without a keyring, such as GNOME
   Keyring or KWallet, any program that can read the files can decrypt them. Offtab warns the user
   once.
 - A secret can't be used on another computer. If Offtab can't decrypt one, reading it fails with
   `SECRET_UNAVAILABLE`, so ask the user to enter it again.
-- Add `"secrets": true` to your [permissions](app-json.md#permissions).
+- Add `"secrets": true` to your [permissions](permissions.md).
 
 ## Websites and APIs
 
-List the hosts your page calls in your [permissions](app-json.md#permissions):
+List the hosts your page calls in your [permissions](permissions.md):
 
 ```json
 "permissions": { "network": ["api.open-meteo.com"] }
@@ -260,7 +260,8 @@ It works like the browser's `fetch`, with these differences:
 - The site doesn't need to allow your page with CORS.
 - It doesn't send or save cookies.
 - The answer arrives all at once, so you can't stream it. Use your [backend](backends.md) for that.
-- If it can't connect, it fails with `NETWORK_ERROR`.
+- If it can't connect, it fails with `NETWORK_ERROR`. An address that isn't http or https fails with
+  `INVALID_URL`.
 
 The browser's own `fetch` can't reach the internet from a page. Offtab blocks it for every app. Images,
 styles and fonts from other sites are blocked too, so put those files in your app.
@@ -410,21 +411,10 @@ export default SettingsPage;
 The [Hello React example](../examples/hello-react) has a Settings page to copy from, and
 [Merge Ready](../examples/merge-ready) has one with a token.
 
-## Permissions
-
-Notifications, storage, secrets and the internet each need a
-[permission](app-json.md#permissions) in `app.json`. Without it, a call fails with an error such as
-`PERMISSION_DENIED: Add "storage": true to "permissions" in app.json.`
-
-- The user can turn a permission off at any time in Manage apps. The next call then fails, so
-  [handle the error](#when-a-call-fails).
-- Apps' pages share one window, so permissions can't stop a page that sets out to get around them. For
-  example, it could pretend to be another app, and call that app's hosts. Only turn on apps you trust.
-
 ## When a call fails
 
 The functions that return promises can fail at any time, such as when the user turns off a
-permission. Always handle the error:
+[permission](permissions.md). Always handle the error:
 
 ```js
 const sendGoal = async () => {
@@ -438,12 +428,43 @@ const sendGoal = async () => {
 ```
 
 - The message starts with a code, such as `PERMISSION_DENIED`. The
-  [list of codes](backends.md#when-a-call-fails) is the same as for backends.
+  [list of codes](backend-sdk.md#when-a-call-fails) is the same as for backends, and
+  [`fetch`](#websites-and-apis) has two more.
 - If your page can do without the call, carry on. The user knows they turned off notifications, so
   don't tell them again.
 - If the user would lose something, such as a note that wasn't saved, tell them.
 - What your page prints isn't in your app's log. Only what your backend prints is. To log a failed
-  call, [make it from your backend](backends.md#when-a-call-fails).
+  call, [make it from your backend](backend-sdk.md#when-a-call-fails).
+
+## TypeScript
+
+`Mount` gives your function's parameters their types:
+
+```ts
+import type { Mount } from '@offtab/app-sdk';
+
+export const mount: Mount = (element, context) => {
+  element.textContent = context.app.displayName;
+};
+```
+
+| Type               | What it is                                                      |
+| ------------------ | --------------------------------------------------------------- |
+| `Mount`            | The function a page exports when it isn't a React component     |
+| `AppContext`       | The `context` it gets                                           |
+| `AppInfo`          | `context.app`, and what `useAppInfo()` gives                    |
+| `Theme`            | `"dark"` or `"light"`                                           |
+| `AppNotifications` | The notification functions, which `useNotifications()` gives    |
+| `NotifyOptions`    | What `notify` takes: `title`, `body`, and a `link` or a `route` |
+| `AppNotification`  | A notification your app has sent                                |
+| `AppStorage`       | The settings and data functions, which `useStorage()` gives     |
+| `AppConfig`        | Your app's settings. The values are `unknown`, so check them    |
+| `AppSecrets`       | The secret functions, which `useSecrets()` gives                |
+| `AppNetwork`       | `fetch`, which `useNetwork()` gives                             |
+| `AppFont`          | A font for `loadFonts`: `family`, `src`, `weight` and `style`   |
+| `SettingsOption`   | A choice in a `SettingsSelect`: `value` and `label`             |
+
+Each component's props have a type too, such as `ButtonProps` for `Button`.
 
 ## SDK level
 

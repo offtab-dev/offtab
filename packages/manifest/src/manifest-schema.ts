@@ -34,7 +34,7 @@ const backendSchema = z.looseObject({
       error: `must be "auto" or a number from ${String(MIN_PORT)} to ${String(MAX_PORT)}`,
     })
     .default('auto')
-    .describe('"auto" picks a free port.'),
+    .describe('"auto" picks a free port. Or give a number from 1024 to 65535.'),
   healthCheck: z
     .string()
     .startsWith('/', 'must start with "/"')
@@ -50,7 +50,9 @@ const permissionsSchema = z.looseObject({
   network: z
     .array(z.string().regex(HOST_NAME, 'must be a host name only, such as "api.github.com"'))
     .default([])
-    .describe('Hosts the app connects to, such as "api.github.com".'),
+    .describe(
+      'Host names the app\'s pages connect to, such as "api.github.com". No "https://" or port.',
+    ),
 });
 
 const setupSchema = z.looseObject({
@@ -83,8 +85,12 @@ export const manifestSchema = z.looseObject({
       /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/,
       'must be lower-case words joined by hyphens, such as "rain-check"',
     )
-    .describe('Identifies the app. Never change it.'),
-  version: semverSchema.describe('Such as "1.0.0". Changing it runs `setup.onUpdate`.'),
+    .describe(
+      'Identifies the app, such as "rain-check". Never change it. Lower-case letters, numbers and single hyphens, starting with a letter, up to 64 characters.',
+    ),
+  version: semverSchema.describe(
+    'Such as "1.0.0" or "1.1.0-beta.1". Changing it runs `setup.onUpdate`.',
+  ),
   displayName: nonEmptyString.describe('The name people see.'),
   description: nonEmptyString.describe('One short sentence, shown on Manage apps.'),
   color: z

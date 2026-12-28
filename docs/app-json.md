@@ -15,11 +15,7 @@ Offtab checks every field below, but doesn't use all of them yet:
 - **`color`** is for your app's icon, and the [buttons and switches](styling.md#your-apps-colour) on its
   pages. Leave it out, and the pages are orange and Offtab picks the icon's colour from the app's
   `name`. The icon is grey while the app is off or has a problem.
-- **`permissions`** are shown when you turn an app on, and you can turn off each one later on the app's
-  page in Manage apps. Offtab refuses calls that need a permission your app doesn't have. An app
-  with a `backend` always asks to run one.
-- **`network`** lists the hosts your pages can [call](app-sdk.md#websites-and-apis). It doesn't limit
-  your backend or setup commands, which can connect to anything.
+- **`permissions`** are explained in [Permissions](permissions.md).
 - **`backend`** is explained in [Add a backend](backends.md).
 - **`setup`** commands can use your files, apart from [a few folders](backends.md#folders-it-cant-see).
   Offtab asks you to review them first.
@@ -35,27 +31,27 @@ folder. Files for pages must be inside `ui/`.
 
 ## Top level
 
-| Field              | Type                                                                                                   | Default      | What it does                                                            |
-| ------------------ | ------------------------------------------------------------------------------------------------------ | ------------ | ----------------------------------------------------------------------- |
-| `name`             | text                                                                                                   | **required** | Identifies the app. Never change it.                                    |
-| `version`          | text                                                                                                   | **required** | Such as "1.0.0". Changing it runs `setup.onUpdate`.                     |
-| `displayName`      | text                                                                                                   | **required** | The name people see.                                                    |
-| `description`      | text                                                                                                   | **required** | One short sentence, shown on Manage apps.                               |
-| `color`            | `"green"`, `"teal"`, `"sky"`, `"blue"`, `"purple"`, `"pink"`, `"red"`, `"brown"`, `"yellow"`, `"lime"` |              | The colour of the app's icon, and of buttons and switches on its pages. |
-| `author`           | text                                                                                                   |              | Who made the app.                                                       |
-| `license`          | text                                                                                                   |              | Such as "MIT".                                                          |
-| `tags`             | list of text                                                                                           | `[]`         | Words that describe the app.                                            |
-| `minOfftabVersion` | text                                                                                                   |              | The oldest Offtab the app works with.                                   |
-| `ui`               | object                                                                                                 |              | The app's pages.                                                        |
-| `backend`          | object                                                                                                 |              | A program that runs in the background.                                  |
-| `permissions`      | object                                                                                                 |              | What the app needs to use.                                              |
-| `setup`            | object                                                                                                 |              | Shell commands that run in the app folder.                              |
-| `iconPath`         | text                                                                                                   |              | An image for the app's icon.                                            |
-| `highlights`       | list of text                                                                                           | `[]`         | Short lines about what the app does.                                    |
-| `screenshots`      | list of text                                                                                           | `[]`         | Images of the app.                                                      |
-| `screenshotsDark`  | list of text                                                                                           | `[]`         | The same, in the dark theme.                                            |
-| `heroImage`        | text                                                                                                   |              | A large image of the app.                                               |
-| `heroImageDark`    | text                                                                                                   |              | The same, in the dark theme.                                            |
+| Field              | Type                                                                                                   | Default      | What it does                                                                                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------------------------ | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`             | text                                                                                                   | **required** | Identifies the app, such as "rain-check". Never change it. Lower-case letters, numbers and single hyphens, starting with a letter, up to 64 characters. |
+| `version`          | text                                                                                                   | **required** | Such as "1.0.0" or "1.1.0-beta.1". Changing it runs `setup.onUpdate`.                                                                                   |
+| `displayName`      | text                                                                                                   | **required** | The name people see.                                                                                                                                    |
+| `description`      | text                                                                                                   | **required** | One short sentence, shown on Manage apps.                                                                                                               |
+| `color`            | `"green"`, `"teal"`, `"sky"`, `"blue"`, `"purple"`, `"pink"`, `"red"`, `"brown"`, `"yellow"`, `"lime"` |              | The colour of the app's icon, and of buttons and switches on its pages.                                                                                 |
+| `author`           | text                                                                                                   |              | Who made the app.                                                                                                                                       |
+| `license`          | text                                                                                                   |              | Such as "MIT".                                                                                                                                          |
+| `tags`             | list of text                                                                                           | `[]`         | Words that describe the app.                                                                                                                            |
+| `minOfftabVersion` | text                                                                                                   |              | The oldest Offtab the app works with.                                                                                                                   |
+| `ui`               | object                                                                                                 |              | The app's pages.                                                                                                                                        |
+| `backend`          | object                                                                                                 |              | A program that runs in the background.                                                                                                                  |
+| `permissions`      | object                                                                                                 |              | What the app needs to use.                                                                                                                              |
+| `setup`            | object                                                                                                 |              | Shell commands that run in the app folder.                                                                                                              |
+| `iconPath`         | text                                                                                                   |              | An image for the app's icon.                                                                                                                            |
+| `highlights`       | list of text                                                                                           | `[]`         | Short lines about what the app does.                                                                                                                    |
+| `screenshots`      | list of text                                                                                           | `[]`         | Images of the app.                                                                                                                                      |
+| `screenshotsDark`  | list of text                                                                                           | `[]`         | The same, in the dark theme.                                                                                                                            |
+| `heroImage`        | text                                                                                                   |              | A large image of the app.                                                                                                                               |
+| `heroImageDark`    | text                                                                                                   |              | The same, in the dark theme.                                                                                                                            |
 
 ## `ui`
 
@@ -68,33 +64,33 @@ folder. Files for pages must be inside `ui/`.
 
 ## `ui.pages[]`
 
-| Field           | Type          | Default      | What it does                                                       |
-| --------------- | ------------- | ------------ | ------------------------------------------------------------------ |
-| `route`         | text          | **required** | The page's address in the app, such as "/" or "/settings".         |
-| `label`         | text          | **required** | The page's name in the title bar.                                  |
-| `icon`          | text          |              | A Lucide icon name, such as "CloudRain".                           |
-| `entryPoint`    | text          |              | Used instead of `ui.entry` for this page.                          |
-| `mountFunction` | text          |              | The name of the function to call, if it isn't `mount`.             |
-| `settings`      | true or false | `false`      | True for the app's own Settings page. **Manage apps** links to it. |
+| Field           | Type          | Default      | What it does                                                                                                                       |
+| --------------- | ------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `route`         | text          | **required** | The page's address in the app, such as "/" or "/settings". Letters, numbers, "-" and "_" between slashes. Each page needs its own. |
+| `label`         | text          | **required** | The page's name in the title bar.                                                                                                  |
+| `icon`          | text          |              | A Lucide icon name, such as "CloudRain".                                                                                           |
+| `entryPoint`    | text          |              | Used instead of `ui.entry` for this page.                                                                                          |
+| `mountFunction` | text          |              | The name of the function to call, if it isn't `mount`.                                                                             |
+| `settings`      | true or false | `false`      | True for the app's own Settings page. **Manage apps** links to it.                                                                 |
 
 ## `backend`
 
-| Field         | Type                           | Default      | What it does                                         |
-| ------------- | ------------------------------ | ------------ | ---------------------------------------------------- |
-| `entryPoint`  | text                           | **required** | The file to run.                                     |
-| `type`        | `"node"`, `"python"`, `"exec"` |              | How to run it. Worked out from the file if left out. |
-| `port`        | text or whole number           | `"auto"`     | "auto" picks a free port.                            |
-| `healthCheck` | text                           | `"/health"`  | The path Offtab asks to see if the backend is ready. |
+| Field         | Type                           | Default      | What it does                                                   |
+| ------------- | ------------------------------ | ------------ | -------------------------------------------------------------- |
+| `entryPoint`  | text                           | **required** | The file to run.                                               |
+| `type`        | `"node"`, `"python"`, `"exec"` |              | How to run it. Worked out from the file if left out.           |
+| `port`        | text or whole number           | `"auto"`     | "auto" picks a free port. Or give a number from 1024 to 65535. |
+| `healthCheck` | text                           | `"/health"`  | The path Offtab asks to see if the backend is ready.           |
 
 ## `permissions`
 
-| Field           | Type          | Default | What it does                                         |
-| --------------- | ------------- | ------- | ---------------------------------------------------- |
-| `notifications` | true or false | `false` | Send notifications.                                  |
-| `storage`       | true or false | `false` | Save data on the computer.                           |
-| `secrets`       | true or false | `false` | Store secrets, such as access tokens.                |
-| `backend`       | true or false | `false` | Run a program in the background.                     |
-| `network`       | list of text  | `[]`    | Hosts the app connects to, such as "api.github.com". |
+| Field           | Type          | Default | What it does                                                                            |
+| --------------- | ------------- | ------- | --------------------------------------------------------------------------------------- |
+| `notifications` | true or false | `false` | Send notifications.                                                                     |
+| `storage`       | true or false | `false` | Save data on the computer.                                                              |
+| `secrets`       | true or false | `false` | Store secrets, such as access tokens.                                                   |
+| `backend`       | true or false | `false` | Run a program in the background.                                                        |
+| `network`       | list of text  | `[]`    | Host names the app's pages connect to, such as "api.github.com". No "https://" or port. |
 
 ## `setup`
 

@@ -27,7 +27,7 @@ export const ipcContract = {
   },
   /**
    * These are for apps' own processes. Offtab knows which app is calling. The names are public, so
-   * keep them the same: `docs/backends.md` lists them.
+   * keep them the same: `docs/backend-sdk.md` lists them.
    */
   'app.notify': { request: notifyOptionsSchema, response: z.undefined() },
   /** Oldest first. */
