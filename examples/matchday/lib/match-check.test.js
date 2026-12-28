@@ -22,6 +22,7 @@ let config;
 let data;
 let sent;
 let badges;
+let notify;
 let fixtures;
 
 /** A new one has forgotten everything that isn't saved, as after a restart. */
@@ -33,7 +34,7 @@ const start = () => {
     getData: async (key) => JSON.parse(data.get(key) ?? 'null'),
     setData: async (key, value) => void data.set(key, JSON.stringify(value)),
     setBadge: async (badge) => void badges.push(badge),
-    notify: async ({ title, body }) => void sent.push(`${title}: ${body}`),
+    notify,
   });
 };
 
@@ -42,6 +43,7 @@ beforeEach(() => {
   data = new Map();
   sent = [];
   badges = [];
+  notify = async ({ title, body }) => void sent.push(`${title}: ${body}`);
   fixtures = recorded('fixtures');
   vi.useFakeTimers({ now: new Date('2026-12-27T12:00:00Z') });
   vi.stubGlobal('fetch', async (url) =>
@@ -116,6 +118,23 @@ it("doesn't repeat itself after a restart", async () => {
     "Kick-off: Man Utd v Nott'm Forest",
     "Goal for Man Utd: Man Utd 1-0 Nott'm Forest",
   ]);
+});
+
+it('logs each alert that is refused, and carries on', async () => {
+  const log = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+  config.team = MAN_UTD;
+  notify = async () => {
+    throw new Error('Notifications are off.');
+  };
+  vi.setSystemTime(new Date('2026-12-27T16:00:00Z'));
+  await start()();
+  expect(log.mock.calls).toEqual([["Couldn't send an alert: Notifications are off.\n"]]);
+
+  // Kick-off and a goal.
+  vi.setSystemTime(new Date('2026-12-27T16:40:00Z'));
+  changeMatch({ started: true, minutes: 9, team_h_score: 1, team_a_score: 0 });
+  await start()();
+  expect(log).toHaveBeenCalledTimes(3);
 });
 
 it('leaves matches that ended long ago alone', async () => {

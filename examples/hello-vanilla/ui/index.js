@@ -15,6 +15,16 @@ const createText = (tag, className) => {
   return element;
 };
 
+/** Sends a notification, or does nothing if the user has turned them off. */
+const notify = async (context, count) => {
+  try {
+    await context.notify({ title: 'Hello', body: `Hellos so far: ${count}` });
+  } catch (error) {
+    // Anything else is a mistake to fix.
+    if (!error.message.startsWith('PERMISSION_DENIED')) throw error;
+  }
+};
+
 /** Offtab calls this when the page opens, and calls what it returns when the page closes. */
 export const mount = (element, context) => {
   const removeStyles = addStyles();
@@ -42,9 +52,7 @@ export const mount = (element, context) => {
   });
   notifyButton.type = 'button';
   notifyButton.textContent = 'Notify me';
-  notifyButton.addEventListener('click', () => {
-    void context.notify({ title: 'Hello', body: `Hellos so far: ${count}` });
-  });
+  notifyButton.addEventListener('click', () => void notify(context, count));
   showTheme();
   showCount();
   element.classList.add('hello-page');

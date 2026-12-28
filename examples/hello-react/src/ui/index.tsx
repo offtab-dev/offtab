@@ -5,11 +5,11 @@ import {
   useAppInfo,
   useNavBadge,
   useNavigate,
-  useNotifications,
   useTheme,
 } from '@offtab/app-sdk';
 import { useState } from 'react';
 import { Styles } from './styles.tsx';
+import { useNotify } from './use-notify.ts';
 import { useSettings } from './use-settings.ts';
 import type { Settings } from './use-settings.ts';
 
@@ -27,7 +27,7 @@ const SettingsButton = () => {
 const HelloPage = () => {
   const { displayName } = useAppInfo();
   const theme = useTheme();
-  const { notify } = useNotifications();
+  const notify = useNotify();
   const { settings } = useSettings();
   const [count, setCount] = useState(0);
   useNavBadge(settings?.isCountShown ? count : 0);

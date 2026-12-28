@@ -18,6 +18,15 @@ const chooseDelay = (watched, kickOffs, { now, speed }) => {
   return Math.min(HOUR_MS, ...untilNext);
 };
 
+/** A failure only goes in the log, such as when the user has turned off notifications. */
+const sendAlert = async (notify, { title, body }) => {
+  try {
+    await notify({ title, body });
+  } catch (error) {
+    process.stderr.write(`Couldn't send an alert: ${error.message}\n`);
+  }
+};
+
 /**
  * Makes a function that checks the followed team's matches and sends what's new. It gives the
  * milliseconds to wait before the next check.
@@ -44,9 +53,7 @@ export const createMatchCheck =
     // Saved before sending, so that nothing is sent twice if this stops halfway.
     await setData(SAVED_KEY, Object.fromEntries(results.map(({ id, seen }) => [id, seen])));
     await setBadge(watched.some(({ status }) => status === 'live') ? 'Live' : 0);
-    for (const { title, body } of results.flatMap(({ alerts }) => alerts)) {
-      await notify({ title, body });
-    }
+    for (const alert of results.flatMap(({ alerts }) => alerts)) await sendAlert(notify, alert);
 
     const kickOffs = fixtures.map(({ kickOff }) => Date.parse(kickOff));
     return chooseDelay(watched, kickOffs, { now: time, speed: source.speed });

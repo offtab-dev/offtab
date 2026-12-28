@@ -12,6 +12,34 @@ const EXAMPLES_DIR = join(APP_DIR, '../../examples');
 
 const folderFor = (home: TestHome, name: string): string => join(home.dir, 'offtab-apps', name);
 
+/** The page carries on, with no message and no unhandled error. */
+const notifyWhileOff = async (
+  app: ElectronApplication,
+  window: Page,
+  displayName: string,
+): Promise<void> => {
+  const errors: Error[] = [];
+  window.on('pageerror', (error) => errors.push(error));
+  const popups = await popupTitles(app);
+  const main = window.getByRole('main');
+  const permission = main.getByRole('switch', { name: 'Send you notifications' });
+  await openDetails(window, displayName);
+  await permission.click();
+  await expect(permission).not.toBeChecked();
+
+  await sidebarLink(window, displayName).click();
+  await main.getByRole('button', { name: 'Notify me' }).click();
+  await main.getByRole('button', { name: 'Say hello' }).click();
+  await expect(main).toContainText('Hellos so far: 1');
+  await expect(main).not.toContainText('turned off');
+  expect(await popupTitles(app)).toEqual(popups);
+  expect(errors).toEqual([]);
+
+  await openDetails(window, displayName);
+  await permission.click();
+  await expect(permission).toBeChecked();
+};
+
 /** The examples without a backend do the same, so they can be compared. */
 const useExample = async (
   app: ElectronApplication,
@@ -45,6 +73,7 @@ const useExample = async (
   await expect(main).toContainText('Offtab is using its light theme.');
   await expect(main).toContainText('Hellos so far: 1');
 
+  await notifyWhileOff(app, window, displayName);
   await sidebarLink(window, 'Manage apps').click();
   await expect(main.getByRole('heading', { level: 1 })).toHaveText('Manage apps');
 };

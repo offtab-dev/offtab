@@ -12,13 +12,17 @@ export interface Settings {
 /** `settings` is `undefined` until Offtab has read them. */
 export const useSettings = () => {
   const { getAppConfig, setAppConfig } = useStorage();
-  const [config, setConfig] = useLoaded(getAppConfig);
+  const [config, setConfig, fail] = useLoaded(getAppConfig);
   const settings = config as Settings | undefined;
 
   const changeSettings = async (changes: Partial<Settings>) => {
     const changed = { ...config, ...changes };
     setConfig(changed);
-    await setAppConfig(changed);
+    try {
+      await setAppConfig(changed);
+    } catch (error) {
+      fail(error);
+    }
   };
   return { settings, changeSettings };
 };

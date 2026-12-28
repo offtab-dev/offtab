@@ -24,6 +24,19 @@ const NO_RESULTS = {
   problem: null,
 };
 
+/** A failure only goes in the log, such as when the user has turned off notifications. */
+const sendAlert = async (offtab, { repository, number, title, url }) => {
+  try {
+    await offtab.notify({
+      title: `Ready to merge: ${repository} #${number}`,
+      body: title,
+      link: url,
+    });
+  } catch (error) {
+    process.stderr.write(`Couldn't send an alert: ${error.message}\n`);
+  }
+};
+
 /**
  * `check` asks GitHub, sends what's new, and gives the milliseconds to wait before the next one.
  * Without a token it asks nothing. `getResults` gives what the last check found.
@@ -41,13 +54,7 @@ export const createPullRequestCheck = (offtab) => {
     await offtab.setData(SAVED_KEY, ready);
     await offtab.setBadge(ready.ids.length);
     if (!hasAlerts) return;
-    for (const { repository, number, title, url } of newlyReady) {
-      await offtab.notify({
-        title: `Ready to merge: ${repository} #${number}`,
-        body: title,
-        link: url,
-      });
-    }
+    for (const pullRequest of newlyReady) await sendAlert(offtab, pullRequest);
   };
 
   const check = async () => {

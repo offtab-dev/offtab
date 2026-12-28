@@ -25,6 +25,9 @@ const tellBackend = async (): Promise<void> => {
   }
 };
 
+const toError = (error: unknown): Error =>
+  error instanceof Error ? error : new Error(String(error));
+
 /** `settings` is `undefined` until Offtab has read them. */
 export const useSettings = () => {
   const { getAppConfig, setAppConfig } = useStorage();
@@ -36,7 +39,7 @@ export const useSettings = () => {
       try {
         setSettings((await getAppConfig()) as unknown as Settings);
       } catch (error) {
-        setProblem(error instanceof Error ? error : new Error(String(error)));
+        setProblem(toError(error));
       }
     };
     void load();
@@ -49,7 +52,12 @@ export const useSettings = () => {
     if (!settings) return;
     const changed = { ...settings, ...changes };
     setSettings(changed);
-    await setAppConfig({ ...changed });
+    try {
+      await setAppConfig({ ...changed });
+    } catch (error) {
+      setProblem(toError(error));
+      return;
+    }
     await tellBackend();
   };
   return { settings, changeSettings };

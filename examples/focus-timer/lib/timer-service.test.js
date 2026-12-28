@@ -96,3 +96,14 @@ it('logs a failure and tries again', async () => {
   await vi.advanceTimersByTimeAsync(26 * MINUTE_MS);
   expect(offtab.notify.mock.calls).toEqual([[FOCUS_DONE]]);
 });
+
+it('carries on when a notification is refused', async () => {
+  const log = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+  offtab.notify.mockRejectedValue(new Error('Notifications are off.'));
+  const { act } = createTimerService(offtab);
+  await act(start);
+  vi.clearAllTimers();
+  vi.setSystemTime(Date.now() + 25 * MINUTE_MS);
+  expect(await act((timer) => timer)).toMatchObject({ session: 'shortBreak', state: 'running' });
+  expect(log.mock.calls).toEqual([["Couldn't send a notification: Notifications are off.\n"]]);
+});

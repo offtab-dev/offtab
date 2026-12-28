@@ -15,10 +15,19 @@ const createBadge = ({ state, msLeft }) => {
   return `${Math.floor(msLeft / MS_PER_MINUTE)}m`;
 };
 
+/** A failure only goes in the log, such as when the user has turned off notifications. */
+const sendNotification = async (offtab, notification) => {
+  try {
+    await offtab.notify(notification);
+  } catch (error) {
+    process.stderr.write(`Couldn't send a notification: ${error.message}\n`);
+  }
+};
+
 /** `finished` is the session that has just ended, or `null`. `next` is the timer after it. */
 const tellOfftab = async (offtab, { shown, finished, next }) => {
   await offtab.setBadge(createBadge(shown));
-  if (finished) await offtab.notify(createNotification(finished, next));
+  if (finished) await sendNotification(offtab, createNotification(finished, next));
 };
 
 /**

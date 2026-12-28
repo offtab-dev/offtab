@@ -118,7 +118,7 @@ export default Scores;
   and `isRead`, and its `link` or `route`.
 - `onNotification` also hears about the ones your page sends. Stop it when your page closes.
 - The first three return promises, which fail if something is wrong, such as a `link` that isn't
-  allowed.
+  allowed. [Handle the error](#when-a-call-fails).
 - Offtab keeps notifications for 30 days, up to 1,000 across all apps. The user can change both.
 - To use `notify`, add `"notifications": true` to your [permissions](app-json.md#permissions).
 
@@ -162,6 +162,7 @@ export default TeamSetting;
 ```
 
 - `setAppConfig` replaces everything, so pass the settings you want to keep too.
+- A call can fail, so [handle the error](#when-a-call-fails). The example leaves this out.
 - Values must be JSON: text, numbers, `true`, `false`, `null`, lists and objects.
 - They're kept when your app is updated or turned off.
 - Don't save passwords or tokens here, because these files aren't encrypted. Use
@@ -415,10 +416,34 @@ Notifications, storage, secrets and the internet each need a
 [permission](app-json.md#permissions) in `app.json`. Without it, a call fails with an error such as
 `PERMISSION_DENIED: Add "storage": true to "permissions" in app.json.`
 
-- The user can turn a permission off at any time in Manage apps. The next call then fails, so show the
-  error or carry on without the feature.
+- The user can turn a permission off at any time in Manage apps. The next call then fails, so
+  [handle the error](#when-a-call-fails).
 - Apps' pages share one window, so permissions can't stop a page that sets out to get around them. For
   example, it could pretend to be another app, and call that app's hosts. Only turn on apps you trust.
+
+## When a call fails
+
+The functions that return promises can fail at any time, such as when the user turns off a
+permission. Always handle the error:
+
+```js
+const sendGoal = async () => {
+  try {
+    await context.notify({ title: 'Goal', body: 'Everton 1-0' });
+  } catch (error) {
+    // The user can turn off notifications. Anything else is a mistake to fix.
+    if (!error.message.startsWith('PERMISSION_DENIED')) throw error;
+  }
+};
+```
+
+- The message starts with a code, such as `PERMISSION_DENIED`. The
+  [list of codes](backends.md#when-a-call-fails) is the same as for backends.
+- If your page can do without the call, carry on. The user knows they turned off notifications, so
+  don't tell them again.
+- If the user would lose something, such as a note that wasn't saved, tell them.
+- What your page prints isn't in your app's log. Only what your backend prints is. To log a failed
+  call, [make it from your backend](backends.md#when-a-call-fails).
 
 ## SDK level
 

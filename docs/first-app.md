@@ -100,6 +100,7 @@ Edits to `app.json` show up by themselves.
   [Focus Timer](../examples/focus-timer) and [Corkboard](../examples/corkboard) have their own look.
 - [Use React](react.md) for bigger pages.
 - Use the theme, open other pages and show a badge with the [SDK](app-sdk.md).
+- [Handle errors](app-sdk.md#when-a-call-fails), such as when the user turns off a permission.
 - [Style your app](styling.md) to match Offtab.
 - [Add a backend](backends.md) to run code while the page is closed.
 - Keep your code somewhere else and put a symlink to it in the apps folder.

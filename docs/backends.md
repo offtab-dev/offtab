@@ -195,10 +195,38 @@ offtab.set_badge(3)
 - `setup` commands that run Node or Python can use these too. `notify` and `setBadge` need your app
   to be on, so they don't work in `onInstall` or `onEnable`.
 - Add the [permissions](app-json.md#permissions) you need: `notifications` for `notify`, `storage` for
-  settings and data, and `secrets` for secrets. The user can turn one off at any time, so expect calls
-  to fail with `PERMISSION_DENIED`.
+  settings and data, and `secrets` for secrets.
 
-A call that fails gives an `OfftabError`. Its `code` says why:
+### When a call fails
+
+Any call can fail, such as when the user turns off a permission. An error that you don't catch can
+stop your backend, so catch it and print it. What you print goes in your app's log. In Node:
+
+```js
+const sendGoal = async () => {
+  try {
+    await notify({ title: 'Goal', body: 'Everton 1-0' });
+  } catch (error) {
+    console.error(`Couldn't send a notification: ${error.message}`);
+  }
+};
+```
+
+In Python:
+
+```python
+import sys
+
+try:
+    offtab.notify("Goal", "Everton 1-0")
+except offtab.OfftabError as error:
+    print(f"Couldn't send a notification: {error}", file=sys.stderr)
+```
+
+Catch each call that your backend can do without on its own, as above. Then a notification that's
+refused doesn't stop the rest of the work.
+
+The error is an `OfftabError`. Its `code` says why:
 
 | Code                 | What it means                                                                   |
 | -------------------- | ------------------------------------------------------------------------------- |

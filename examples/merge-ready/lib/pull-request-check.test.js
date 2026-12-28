@@ -116,6 +116,17 @@ it('logs a check that fails, keeps the last results, and tries again', async () 
   expect(getResults().problem).toBeNull();
 });
 
+it('logs an alert that is refused, without showing a problem', async () => {
+  const log = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+  offtab.notify.mockRejectedValue(new Error('Notifications are off.'));
+  const { check, getResults } = createPullRequestCheck(offtab);
+  await check();
+  approve(482);
+  expect(await check()).toBe(3 * MINUTE_MS);
+  expect(log.mock.calls).toEqual([["Couldn't send an alert: Notifications are off.\n"]]);
+  expect(getResults().problem).toBeNull();
+});
+
 it('checks as often as the settings say, from when they change', async () => {
   const checkNow = checkForever(createPullRequestCheck(offtab).check);
   await vi.advanceTimersByTimeAsync(MINUTE_MS);
