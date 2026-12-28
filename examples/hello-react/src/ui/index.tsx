@@ -34,7 +34,7 @@ const HelloPage = () => {
   if (!settings) return null;
 
   return (
-    <div className="flex flex-col gap-5 px-7 py-6">
+    <div className="flex flex-col gap-5 px-7 pt-2 pb-7">
       <Styles />
       <PageHeader title={displayName} actions={<SettingsButton />}>
         Offtab is using its {theme} theme.

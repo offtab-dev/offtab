@@ -57,7 +57,7 @@ const SettingsButton = () => {
 const MatchdayPage = () => {
   const { matchday, problem, refresh } = useMatchday();
   return (
-    <div className="flex max-w-240 flex-col gap-5 px-7 py-6">
+    <div className="flex max-w-240 flex-col gap-5 px-7 pt-2 pb-7">
       <Styles />
       <PageHeader
         title="Matchday"

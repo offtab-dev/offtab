@@ -51,7 +51,7 @@ import './index.css';
 const STYLES = new URL(/* @vite-ignore */ 'index.css', import.meta.url).href;
 
 const Page = () => (
-  <div className="px-7 py-6">
+  <div className="px-7 pt-2 pb-7">
     <link rel="stylesheet" href={STYLES} precedence="default" />
     <p className="text-muted">Hello</p>
   </div>

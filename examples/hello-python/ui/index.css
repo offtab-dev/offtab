@@ -1,12 +1,12 @@
 /* Offtab's page uses these styles too, so every class starts with `hello-`. */
 
 .hello-page {
-  padding: 24px 28px;
+  padding: 8px 28px 28px;
 }
 
 .hello-title {
-  font-size: 18px;
-  font-weight: 600;
+  font-size: 22px;
+  font-weight: 700;
 }
 
 .hello-muted {
@@ -15,7 +15,7 @@
 
 .hello-button {
   margin: 20px 8px 8px 0;
-  padding: 6px 10px;
+  padding: 6px 14px;
   border-radius: var(--offtab-radius-md);
   background: var(--offtab-color-accent);
   color: var(--offtab-color-on-accent);

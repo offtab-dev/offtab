@@ -26,7 +26,7 @@ const SettingsPage = () => {
   if (!settings) return null;
 
   return (
-    <div className="flex max-w-190 flex-col gap-5 px-7 py-6">
+    <div className="flex max-w-190 flex-col gap-5 px-7 pt-2 pb-7">
       <Styles />
       <Header />
       <SettingsSection title="Notifications">

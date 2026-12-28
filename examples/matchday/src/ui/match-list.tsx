@@ -116,7 +116,7 @@ interface MatchListProps {
 
 export const MatchList = ({ group: { title, matches }, team, labelOf }: MatchListProps) => (
   <section aria-label={title} className="flex flex-col gap-2">
-    <h2 className="text-[13px] font-semibold">
+    <h2 className="font-semibold">
       {title} {title === 'Live' && <span className="font-medium text-muted">{matches.length}</span>}
     </h2>
     <Card className="overflow-hidden p-0">

@@ -23,7 +23,7 @@ const StateLabel = ({ state }: { readonly state: State }) => {
   const { label, colour } = STATES.find((each) => each.state === state) ?? {};
   if (state === 'ready') return <Badge tone="accent">{label}</Badge>;
   return (
-    <span className={`flex shrink-0 items-center gap-1.5 text-xs font-medium ${colour ?? ''}`}>
+    <span className={`flex shrink-0 items-center gap-1.5 text-xs font-semibold ${colour ?? ''}`}>
       <span className="size-1.75 rounded-full bg-current" />
       {label}
     </span>
@@ -43,10 +43,10 @@ const PullRequestRow = ({ pullRequest }: { readonly pullRequest: PullRequest }) 
       href={pullRequest.url}
       target="_blank"
       rel="noreferrer"
-      className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-hover"
+      className="flex items-center gap-3 px-4 py-3 hover:bg-hover"
     >
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-medium">{pullRequest.title}</span>
+        <span className="block truncate font-semibold">{pullRequest.title}</span>
         <span className="block truncate text-xs text-muted">{describe(pullRequest)}</span>
       </span>
       <StateLabel state={pullRequest.state} />

@@ -15,6 +15,7 @@ export const PageHeader = ({ title, children, actions }: PageHeaderProps) => (
       <h1 className="text-[22px] leading-tight font-bold">{title}</h1>
       {children !== undefined && <p className="text-xs text-muted">{children}</p>}
     </div>
-    {actions}
+    {/* Together, so they move to the next line as one. */}
+    <div className="flex flex-wrap items-center gap-2">{actions}</div>
   </header>
 );

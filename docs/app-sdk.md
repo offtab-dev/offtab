@@ -290,7 +290,7 @@ const Reminders = () => {
   const [isOn, setIsOn] = useState(true);
 
   return (
-    <div style={{ padding: '24px 28px' }}>
+    <div style={{ padding: '8px 28px 28px' }}>
       <PageHeader title="Reminders" actions={<Button variant="primary">Add</Button>} />
       <Card style={{ marginTop: 20 }}>
         <label>
@@ -379,7 +379,7 @@ const SettingsPage = () => {
 
   if (!config) return null;
   return (
-    <div style={{ padding: '24px 28px' }}>
+    <div style={{ padding: '8px 28px 28px' }}>
       <PageHeader title="Settings" actions={<Button onClick={() => navigate('/')}>Back</Button>} />
       <SettingsSection title="GitHub">
         <SettingsCard>

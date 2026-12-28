@@ -46,7 +46,11 @@ const COLUMNS = 'grid grid-cols-[minmax(0,1fr)_--spacing(24)_minmax(0,1fr)] gap-
 
 /** The followed team's match, large. */
 export const FollowedMatch = ({ match, settings }: FollowedMatchProps) => (
-  <Card role="region" aria-label="Your team" className="flex flex-col gap-3 border-accent! px-5!">
+  <Card
+    role="region"
+    aria-label="Your team"
+    className="flex flex-col gap-3 border border-accent px-5!"
+  >
     <p className="flex items-center gap-2 text-xs text-muted">
       <Summary match={match} settings={settings} />
     </p>
