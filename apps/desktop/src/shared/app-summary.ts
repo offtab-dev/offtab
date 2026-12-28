@@ -32,6 +32,8 @@ export const appSummarySchema = z.object({
   icon: z.string().nullable(),
   /** `null` while it's off or has a problem. Its icon is then grey. */
   color: z.enum(APP_COLOR_NAMES).nullable(),
+  /** The colour in its `app.json`, for its pages. They're orange without one. */
+  chosenColor: z.enum(APP_COLOR_NAMES).nullable(),
   pages: z.array(appPageSchema),
   /** Whether its pages are in a shadow root, apart from Offtab's styles. */
   isIsolated: z.boolean(),

@@ -13,6 +13,7 @@ const appWith = (name: string, changes: Partial<AppSummary> = {}): AppSummary =>
   description: null,
   icon: null,
   color: null,
+  chosenColor: null,
   pages: [PAGE],
   isIsolated: false,
   styles: [],

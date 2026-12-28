@@ -4,24 +4,26 @@ import type { AppColorName } from '@offtab/manifest/app-color-names';
 interface AppColor {
   readonly background: string;
   readonly icon: string;
+  /** How much of it goes in coloured text, so that it's readable in both themes. */
+  readonly textStrength: string;
 }
 
-const LIGHT_ICON = '#ffffff';
-const DARK_ICON = '#15171a';
+const DARKER = { icon: '#ffffff', textStrength: '60%' };
+const BRIGHTER = { icon: '#15171a', textStrength: '40%' };
 const HASH_FACTOR = 31;
 
 /** The same in both themes. */
 export const APP_COLORS: Readonly<Record<AppColorName, AppColor>> = {
-  green: { background: '#08824a', icon: LIGHT_ICON },
-  teal: { background: '#0b7f88', icon: LIGHT_ICON },
-  sky: { background: '#3cb4ee', icon: DARK_ICON },
-  blue: { background: '#2f6be6', icon: LIGHT_ICON },
-  purple: { background: '#7a4fd6', icon: LIGHT_ICON },
-  pink: { background: '#cc2f76', icon: LIGHT_ICON },
-  red: { background: '#d8362e', icon: LIGHT_ICON },
-  brown: { background: '#96603a', icon: LIGHT_ICON },
-  yellow: { background: '#ffc928', icon: DARK_ICON },
-  lime: { background: '#a3d12f', icon: DARK_ICON },
+  green: { background: '#08824a', ...DARKER },
+  teal: { background: '#0b7f88', ...DARKER },
+  sky: { background: '#3cb4ee', ...BRIGHTER },
+  blue: { background: '#2f6be6', ...DARKER },
+  purple: { background: '#7a4fd6', ...DARKER },
+  pink: { background: '#cc2f76', ...DARKER },
+  red: { background: '#d8362e', ...DARKER },
+  brown: { background: '#96603a', ...DARKER },
+  yellow: { background: '#ffc928', ...BRIGHTER },
+  lime: { background: '#a3d12f', ...BRIGHTER },
 };
 
 /** For an app that doesn't choose a colour. The same name always gets the same one. */

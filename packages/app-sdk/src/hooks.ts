@@ -41,5 +41,5 @@ export const useSecrets = (): AppSecrets => useAppContext();
 /** `fetch`, for calling websites and APIs. It stays the same between renders. */
 export const useNetwork = (): AppNetwork => useAppContext();
 
-/** Where to put menus and dialogs, so an isolated app's styles reach them. */
+/** Where to put menus and dialogs, so your app's colour and styles reach them. */
 export const usePortalContainer = (): HTMLElement => useAppContext().portalContainer;

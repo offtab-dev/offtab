@@ -306,6 +306,7 @@ describe('forget', () => {
     description: null,
     icon: null,
     color: null,
+    chosenColor: null,
     pages: [],
     isIsolated: false,
     styles: [],

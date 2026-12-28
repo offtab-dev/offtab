@@ -13,6 +13,7 @@ const MANIFEST = {
   version: '1.0.0',
   displayName: 'Books',
   description: 'A reading list.',
+  color: 'pink',
   ui: { entry: 'ui/index.js', pages: [{ route: '/', label: 'Books' }] },
 };
 
@@ -39,6 +40,16 @@ const buildApp = async (home: TestHome): Promise<void> => {
   await writeFile(join(folder, 'app.json'), JSON.stringify(MANIFEST));
 };
 
+const PINK = 'rgb(204, 47, 118)';
+const ORANGE = 'rgb(217, 119, 6)';
+
+/** The main button, and what the app adds to the end of the body. */
+const expectAccent = async (window: Page, colour: string): Promise<void> => {
+  const button = window.getByRole('main').getByRole('button', { name: 'Add book' });
+  await expect(button).toHaveCSS('background-color', colour);
+  await expect(window.getByText('In a menu')).toHaveCSS('background-color', colour);
+};
+
 const expectColours = async (window: Page, colours: typeof DARK): Promise<void> => {
   const main = window.getByRole('main');
   await expect(main.getByTestId('card')).toHaveCSS('background-color', colours.panel);
@@ -61,6 +72,7 @@ test("the SDK's components and Tailwind preset match Offtab, and leave its frame
   await expectColours(window, DARK);
   await window.emulateMedia({ colorScheme: 'light' });
   await expectColours(window, LIGHT);
+  await expectAccent(window, PINK);
 
   const toggle = main.getByRole('switch', { name: 'Remind me' });
   await toggle.click();
@@ -71,4 +83,9 @@ test("the SDK's components and Tailwind preset match Offtab, and leave its frame
   await expect(window.getByText('In the body')).toHaveCSS('padding', '17px');
   await expect(main.getByText('In the page')).toHaveCSS('border-radius', '13px');
   await expect(row).toHaveCSS('border-radius', '8px');
+
+  // Without a colour in app.json, the page is orange.
+  const manifestPath = join(home.dir, 'offtab-apps', 'books', 'app.json');
+  await writeFile(manifestPath, JSON.stringify({ ...MANIFEST, color: undefined }));
+  await expectAccent(window, ORANGE);
 });

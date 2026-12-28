@@ -1,4 +1,13 @@
-import { Badge, Button, Card, EmptyState, Input, PageHeader, Toggle } from '@offtab/app-sdk';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  Input,
+  PageHeader,
+  Toggle,
+  usePortalContainer,
+} from '@offtab/app-sdk';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import './index.css';
@@ -21,6 +30,10 @@ const Page = () => {
       <EmptyState title="No books yet">Add one to start.</EmptyState>
       <p className="rounded-md p-[17px] text-muted">In the page</p>
       {createPortal(<p className="fixed bottom-0 p-[17px]">In the body</p>, document.body)}
+      {createPortal(
+        <p className="fixed right-0 bottom-0 bg-accent">In a menu</p>,
+        usePortalContainer(),
+      )}
     </div>
   );
 };

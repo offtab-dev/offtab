@@ -12,7 +12,8 @@ Offtab checks every field below, but doesn't use all of them yet:
 - **Not used yet:** `minOfftabVersion`, `author`, `license`, `tags`,
   `highlights`, and the screenshot and hero images.
 - **`iconPath`** is only used in pop-up notifications. Use a PNG or JPEG.
-- **`color`** is the square behind your app's icon. Leave it out, and Offtab picks one from the app's
+- **`color`** is for your app's icon, and the [buttons and switches](styling.md#your-apps-colour) on its
+  pages. Leave it out, and the pages are orange and Offtab picks the icon's colour from the app's
   `name`. The icon is grey while the app is off or has a problem.
 - **`permissions`** are shown when you turn an app on, and you can turn off each one later on the app's
   page in Manage apps. Offtab refuses calls that need a permission your app doesn't have. An app
@@ -34,27 +35,27 @@ folder. Files for pages must be inside `ui/`.
 
 ## Top level
 
-| Field              | Type                                                                                                   | Default      | What it does                                                    |
-| ------------------ | ------------------------------------------------------------------------------------------------------ | ------------ | --------------------------------------------------------------- |
-| `name`             | text                                                                                                   | **required** | Identifies the app. Never change it.                            |
-| `version`          | text                                                                                                   | **required** | Such as "1.0.0". Changing it runs `setup.onUpdate`.             |
-| `displayName`      | text                                                                                                   | **required** | The name people see.                                            |
-| `description`      | text                                                                                                   | **required** | One short sentence, shown on Manage apps.                       |
-| `color`            | `"green"`, `"teal"`, `"sky"`, `"blue"`, `"purple"`, `"pink"`, `"red"`, `"brown"`, `"yellow"`, `"lime"` |              | The square behind the app's icon. Offtab picks one if left out. |
-| `author`           | text                                                                                                   |              | Who made the app.                                               |
-| `license`          | text                                                                                                   |              | Such as "MIT".                                                  |
-| `tags`             | list of text                                                                                           | `[]`         | Words that describe the app.                                    |
-| `minOfftabVersion` | text                                                                                                   |              | The oldest Offtab the app works with.                           |
-| `ui`               | object                                                                                                 |              | The app's pages.                                                |
-| `backend`          | object                                                                                                 |              | A program that runs in the background.                          |
-| `permissions`      | object                                                                                                 |              | What the app needs to use.                                      |
-| `setup`            | object                                                                                                 |              | Shell commands that run in the app folder.                      |
-| `iconPath`         | text                                                                                                   |              | An image for the app's icon.                                    |
-| `highlights`       | list of text                                                                                           | `[]`         | Short lines about what the app does.                            |
-| `screenshots`      | list of text                                                                                           | `[]`         | Images of the app.                                              |
-| `screenshotsDark`  | list of text                                                                                           | `[]`         | The same, in the dark theme.                                    |
-| `heroImage`        | text                                                                                                   |              | A large image of the app.                                       |
-| `heroImageDark`    | text                                                                                                   |              | The same, in the dark theme.                                    |
+| Field              | Type                                                                                                   | Default      | What it does                                                            |
+| ------------------ | ------------------------------------------------------------------------------------------------------ | ------------ | ----------------------------------------------------------------------- |
+| `name`             | text                                                                                                   | **required** | Identifies the app. Never change it.                                    |
+| `version`          | text                                                                                                   | **required** | Such as "1.0.0". Changing it runs `setup.onUpdate`.                     |
+| `displayName`      | text                                                                                                   | **required** | The name people see.                                                    |
+| `description`      | text                                                                                                   | **required** | One short sentence, shown on Manage apps.                               |
+| `color`            | `"green"`, `"teal"`, `"sky"`, `"blue"`, `"purple"`, `"pink"`, `"red"`, `"brown"`, `"yellow"`, `"lime"` |              | The colour of the app's icon, and of buttons and switches on its pages. |
+| `author`           | text                                                                                                   |              | Who made the app.                                                       |
+| `license`          | text                                                                                                   |              | Such as "MIT".                                                          |
+| `tags`             | list of text                                                                                           | `[]`         | Words that describe the app.                                            |
+| `minOfftabVersion` | text                                                                                                   |              | The oldest Offtab the app works with.                                   |
+| `ui`               | object                                                                                                 |              | The app's pages.                                                        |
+| `backend`          | object                                                                                                 |              | A program that runs in the background.                                  |
+| `permissions`      | object                                                                                                 |              | What the app needs to use.                                              |
+| `setup`            | object                                                                                                 |              | Shell commands that run in the app folder.                              |
+| `iconPath`         | text                                                                                                   |              | An image for the app's icon.                                            |
+| `highlights`       | list of text                                                                                           | `[]`         | Short lines about what the app does.                                    |
+| `screenshots`      | list of text                                                                                           | `[]`         | Images of the app.                                                      |
+| `screenshotsDark`  | list of text                                                                                           | `[]`         | The same, in the dark theme.                                            |
+| `heroImage`        | text                                                                                                   |              | A large image of the app.                                               |
+| `heroImageDark`    | text                                                                                                   |              | The same, in the dark theme.                                            |
 
 ## `ui`
 

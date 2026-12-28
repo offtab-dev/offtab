@@ -8,6 +8,7 @@ import { popupTitles, recordPopups } from './matchday';
 import { APP_DIR } from './test-home';
 import type { TestHome } from './test-home';
 
+const ORANGE = 'rgb(245, 158, 11)';
 const EXAMPLES_DIR = join(APP_DIR, '../../examples');
 
 const folderFor = (home: TestHome, name: string): string => join(home.dir, 'offtab-apps', name);
@@ -45,6 +46,7 @@ const useExample = async (
   app: ElectronApplication,
   window: Page,
   displayName: string,
+  colour: string,
 ): Promise<void> => {
   await recordPopups(app);
   await window.getByRole('switch', { name: `Enable ${displayName}` }).click();
@@ -56,10 +58,12 @@ const useExample = async (
   await expect(main.getByRole('heading', { level: 1 })).toHaveText(displayName);
   await expect(main).toContainText('Offtab is using its dark theme.');
   const button = main.getByRole('button', { name: 'Say hello' });
-  await expect(button).toHaveCSS('background-color', 'rgb(245, 158, 11)');
+  await expect(button).toHaveCSS('background-color', colour);
   await button.click();
   await expect(main).toContainText('Hellos so far: 1');
   await expect(row).toHaveText(`${displayName}1`);
+  // Offtab's own parts stay orange.
+  await expect(row.getByText('1', { exact: true })).toHaveCSS('background-color', ORANGE);
 
   await main.getByRole('button', { name: 'Notify me' }).click();
   await expect.poll(() => popupTitles(app)).toEqual([`${displayName}: Hello`]);
@@ -85,7 +89,7 @@ test('hello-react works', async ({ app, home, window }) => {
   // Built here with its own config, so the test never uses an old build.
   await build({ root: source, logLevel: 'silent', build: { outDir: join(folder, 'ui') } });
   await copyFile(join(source, 'app.json'), join(folder, 'app.json'));
-  await useExample(app, window, 'Hello React');
+  await useExample(app, window, 'Hello React', 'rgb(60, 180, 238)');
 
   await openDetails(window, 'Hello React');
   await window.getByRole('link', { name: "Open Hello React's settings" }).click();
@@ -103,7 +107,7 @@ test('hello-react works', async ({ app, home, window }) => {
 test('hello-vanilla works, and takes its styles with it', async ({ app, home, window }) => {
   const folder = folderFor(home, 'hello-vanilla');
   await cp(join(EXAMPLES_DIR, 'hello-vanilla'), folder, { recursive: true });
-  await useExample(app, window, 'Hello Vanilla');
+  await useExample(app, window, 'Hello Vanilla', 'rgb(204, 47, 118)');
   await expect(window.locator('link[href*="/hello-vanilla/"]')).toHaveCount(0);
 });
 

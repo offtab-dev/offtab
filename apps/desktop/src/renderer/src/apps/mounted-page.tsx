@@ -1,11 +1,13 @@
 import { OfftabProvider } from '@offtab/app-sdk';
 import { useEffect, useState } from 'react';
 import type { AppPageSummary, AppSummary } from '../../../shared/app-summary';
+import { accentStyleOf } from './accent-style';
 import { AppErrorBoundary } from './app-error-boundary';
 import { loadEntry, withRevision } from './app-entry';
 import type { AppEntry } from './app-entry';
 import { IsolatedPage } from './isolated-page';
 import { MountHost } from './mount-host';
+import { PlainPage } from './plain-page';
 import { usePageContext } from './use-page-context';
 import { useRestartStore } from './restart-store';
 import { useUiRevision } from './use-ui-revision';
@@ -63,7 +65,13 @@ const PageContent = ({ app, page, revision }: PageContentProps) => {
 
   const { entry } = loaded;
   if (!app.isIsolated) {
-    return <EntryView app={app} entry={entry} portalContainer={document.body} />;
+    return (
+      <PlainPage accentStyle={accentStyleOf(app.chosenColor)}>
+        {(portalContainer) => (
+          <EntryView app={app} entry={entry} portalContainer={portalContainer} />
+        )}
+      </PlainPage>
+    );
   }
   return (
     <IsolatedPage styles={app.styles.map((url) => withRevision(url, revision))}>
@@ -88,7 +96,7 @@ export const MountedPage = ({ app, page }: PageProps) => {
       }}
     >
       {/* The SDK's tailwind.css looks for this attribute, to keep an app's classes to its page. */}
-      <div data-offtab-app={app.name} className="h-full">
+      <div data-offtab-app={app.name} style={accentStyleOf(app.chosenColor)} className="h-full">
         <PageContent app={app} page={page} revision={revision} />
       </div>
     </AppErrorBoundary>

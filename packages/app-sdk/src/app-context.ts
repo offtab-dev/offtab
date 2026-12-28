@@ -25,7 +25,7 @@ export interface AppContext extends AppNotifications, AppStorage, AppSecrets, Ap
    * changes it. 0 or empty text removes it.
    */
   readonly setNavBadge: (badge: number | string) => void;
-  /** Where to put menus and dialogs, so an isolated app's styles reach them. */
+  /** Where to put menus and dialogs, so your app's colour and styles reach them. */
   readonly portalContainer: HTMLElement;
 }
 

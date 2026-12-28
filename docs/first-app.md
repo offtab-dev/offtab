@@ -37,7 +37,7 @@ Put this in `app.json`:
 ```
 
 The icon is a name from [Lucide](https://lucide.dev/icons). It's shown on a square of the app's
-colour. The [`app.json` reference](app-json.md) lists the colours, and every other field.
+colour, which its main buttons can use too. The [`app.json` reference](app-json.md) lists the colours, and every other field.
 
 ## 3. Add the page
 

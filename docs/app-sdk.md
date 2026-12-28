@@ -14,19 +14,19 @@ npm install --save-dev ../offtab/packages/app-sdk
 
 ## Hooks and functions
 
-| In React               | In `mount(element, context)`      | What it does                                                                               |
-| ---------------------- | --------------------------------- | ------------------------------------------------------------------------------------------ |
-| `useAppInfo()`         | `context.app`                     | The app's `name`, `displayName` and `version`                                              |
-| `useTheme()`           | `context.getTheme()`              | `"dark"` or `"light"`                                                                      |
-|                        | `context.onThemeChange(listener)` | Calls `listener(theme)`; returns a function that stops it                                  |
-| `useNavigate()`        | `context.navigate(route)`         | Opens another of your pages, such as `/settings`                                           |
-| `useNavBadge(badge)`   | `context.setNavBadge(badge)`      | Shows a number or short word beside your app in the sidebar; 0 clears it                   |
-| `useNotifications()`   | `context`                         | [Sends and reads notifications](#notifications)                                            |
-| `useStorage()`         | `context`                         | [Saves settings and data](#settings-and-data)                                              |
-| `useSecrets()`         | `context`                         | [Saves passwords and tokens](#secrets)                                                     |
-| `useNetwork()`         | `context`                         | [Calls websites and APIs](#websites-and-apis)                                              |
-| `usePortalContainer()` | `context.portalContainer`         | Where to put menus and dialogs in an [isolated app](styling.md#give-your-app-its-own-look) |
-| `loadFonts(fonts)`     | `loadFonts(fonts)`                | Loads [fonts](styling.md#fonts) from your app's files                                      |
+| In React               | In `mount(element, context)`      | What it does                                                               |
+| ---------------------- | --------------------------------- | -------------------------------------------------------------------------- |
+| `useAppInfo()`         | `context.app`                     | The app's `name`, `displayName` and `version`                              |
+| `useTheme()`           | `context.getTheme()`              | `"dark"` or `"light"`                                                      |
+|                        | `context.onThemeChange(listener)` | Calls `listener(theme)`; returns a function that stops it                  |
+| `useNavigate()`        | `context.navigate(route)`         | Opens another of your pages, such as `/settings`                           |
+| `useNavBadge(badge)`   | `context.setNavBadge(badge)`      | Shows a number or short word beside your app in the sidebar; 0 clears it   |
+| `useNotifications()`   | `context`                         | [Sends and reads notifications](#notifications)                            |
+| `useStorage()`         | `context`                         | [Saves settings and data](#settings-and-data)                              |
+| `useSecrets()`         | `context`                         | [Saves passwords and tokens](#secrets)                                     |
+| `useNetwork()`         | `context`                         | [Calls websites and APIs](#websites-and-apis)                              |
+| `usePortalContainer()` | `context.portalContainer`         | Where to put menus and dialogs, so your app's colour and styles reach them |
+| `loadFonts(fonts)`     | `loadFonts(fonts)`                | Loads [fonts](styling.md#fonts) from your app's files                      |
 
 A badge can be a whole number, or up to 8 characters, such as "Live". Offtab cuts longer text. Your
 [backend](backends.md#call-offtab) can set the same badge. A badge stays after your page closes.

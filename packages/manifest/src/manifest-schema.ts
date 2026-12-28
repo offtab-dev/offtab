@@ -90,7 +90,7 @@ export const manifestSchema = z.looseObject({
   color: z
     .enum(APP_COLOR_NAMES)
     .optional()
-    .describe("The square behind the app's icon. Offtab picks one if left out."),
+    .describe("The colour of the app's icon, and of buttons and switches on its pages."),
   author: z.string().optional().describe('Who made the app.'),
   license: z.string().optional().describe('Such as "MIT".'),
   tags: z.array(z.string()).default([]).describe('Words that describe the app.'),

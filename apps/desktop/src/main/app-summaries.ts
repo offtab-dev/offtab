@@ -53,13 +53,14 @@ const pagesOf = ({ name, ui }: Manifest): AppPageSummary[] =>
   }));
 
 const describe = (manifest: Manifest) => {
-  const { name, displayName, version, description, ui } = manifest;
+  const { name, displayName, version, description, color, ui } = manifest;
   return {
     name,
     displayName,
     version,
     description,
     icon: ui?.pages[0]?.icon ?? null,
+    chosenColor: color ?? null,
     pages: pagesOf(manifest),
     isIsolated: ui?.isolation === 'shadow',
     styles: (ui?.styles ?? []).map((path) => uiFileUrl(name, path)),
@@ -85,6 +86,7 @@ const summariseInvalid = (
     version: null,
     description: null,
     icon: null,
+    chosenColor: null,
     pages: [],
     isIsolated: false,
     styles: [],
@@ -114,7 +116,7 @@ const summariseFound = (
   const state = savedStateOf(saved);
   const needsReview = asksForMore(saved, result.manifest);
   const isEnabled = state === 'enabled';
-  const color = isEnabled ? (result.manifest.color ?? pickAppColor(name)) : null;
+  const color = isEnabled ? (summary.chosenColor ?? pickAppColor(name)) : null;
   return { ...summary, state, isEnabled, color, needsReview, problems: [] };
 };
 
@@ -127,6 +129,7 @@ const summariseMissing = (name: string, app: InstalledApp, location: string): Ap
   description: null,
   icon: null,
   color: null,
+  chosenColor: null,
   pages: [],
   isIsolated: false,
   styles: [],

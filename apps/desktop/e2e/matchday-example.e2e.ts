@@ -99,7 +99,7 @@ test("matchday's page follows a live match without reloading", async ({ home, wi
   const card = window.getByRole('region', { name: 'Your team' });
   await expect(card).toContainText('LIVE 9′');
   await expect(card).toContainText('0 – 0');
-  await expect(card).toHaveCSS('border-color', 'rgb(245, 158, 11)');
+  await expect(card).toHaveCSS('border-color', 'rgb(8, 130, 74)');
 
   await answerWith(window, [1, 0], 11);
   await window.clock.runFor(30_000);
