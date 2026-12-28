@@ -20,14 +20,14 @@ export const NotificationRow = ({ notification, onOpen, onMarkRead }: Notificati
       <button
         type="button"
         onClick={onOpen}
-        className="flex w-full flex-col gap-0.5 rounded-md py-1.5 pr-10 pl-6.5 text-left hover:bg-hover"
+        className="flex w-full flex-col gap-0.5 rounded-md py-1.5 pr-10 pl-10.5 text-left hover:bg-hover"
       >
         {!isRead && (
-          <span className="absolute top-3.5 left-2.5 size-2 rounded-full bg-accent">
+          <span className="absolute top-3.5 left-4 size-2 rounded-full bg-accent">
             <span className="sr-only">Unread</span>
           </span>
         )}
-        <span className={`flex items-center gap-1.5 ${isRead ? 'text-muted' : 'font-medium'}`}>
+        <span className={`flex items-center gap-1.5 ${isRead ? 'text-muted' : 'font-semibold'}`}>
           <span className="line-clamp-2 break-words">{title}</span>
           {target?.kind === 'link' && (
             <ExternalLink size={LINK_ICON_SIZE} aria-hidden="true" className="shrink-0" />
@@ -36,7 +36,7 @@ export const NotificationRow = ({ notification, onOpen, onMarkRead }: Notificati
         <span className="line-clamp-3 text-xs break-words whitespace-pre-line text-muted">
           {body}
         </span>
-        <span className="text-[11px] text-muted">{formatSentTime(createdAt, new Date())}</span>
+        <span className="text-xs text-muted">{formatSentTime(createdAt, new Date())}</span>
       </button>
       {!isRead && (
         <IconButton

@@ -12,28 +12,31 @@ import { unreadIds } from './unread-ids';
 
 const PanelHeader = () => {
   const { notifications, markRead, remove } = useNotificationsStore();
-  const { isOn, setOn } = useDoNotDisturbStore();
   const unread = unreadIds(notifications);
 
   return (
-    <header className="flex flex-col gap-3 border-b border-line p-3.5">
-      <div className="flex items-center gap-2">
-        <DialogTitle className="m-0 mr-auto text-sm font-semibold">Notifications</DialogTitle>
-        <Button disabled={unread.length === 0} onClick={() => void markRead(unread)}>
-          Mark all read
-        </Button>
-        <Button
-          disabled={notifications.length === 0}
-          onClick={() => void remove(notifications.map(({ id }) => id))}
-        >
-          Clear
-        </Button>
-      </div>
-      <div className="flex items-center justify-between">
-        <span>Do not disturb</span>
-        <Toggle label="Do not disturb" isOn={isOn} onChange={setOn} />
-      </div>
+    <header className="flex h-14 shrink-0 items-center gap-2 pr-3 pl-4.5">
+      <DialogTitle className="m-0 mr-auto text-base font-bold">Notifications</DialogTitle>
+      <Button disabled={unread.length === 0} onClick={() => void markRead(unread)}>
+        Mark all read
+      </Button>
+      <Button
+        disabled={notifications.length === 0}
+        onClick={() => void remove(notifications.map(({ id }) => id))}
+      >
+        Clear
+      </Button>
     </header>
+  );
+};
+
+const PanelFooter = () => {
+  const { isOn, setOn } = useDoNotDisturbStore();
+  return (
+    <footer className="flex shrink-0 items-center justify-between border-t border-line px-4.5 py-3.5">
+      <span>Do not disturb</span>
+      <Toggle label="Do not disturb" isOn={isOn} onChange={setOn} />
+    </footer>
   );
 };
 
@@ -44,7 +47,7 @@ const GroupSection = ({ group }: { readonly group: NotificationGroup }) => {
 
   return (
     <section aria-label={group.displayName}>
-      <h3 className="m-0 flex items-center gap-2 px-2 py-1 text-xs font-medium text-muted">
+      <h3 className="m-0 flex items-center gap-2.5 px-2 py-1 font-bold">
         <AppGlyph icon={group.icon} color={group.color} />
         <span className="truncate">{group.displayName}</span>
       </h3>
@@ -74,7 +77,7 @@ export const NotificationsPanel = () => {
   return (
     <>
       <PanelHeader />
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-2">
+      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-2.5 pt-1 pb-3">
         {groups.length === 0 && (
           <p className="m-0 py-8 text-center text-muted">Nothing here yet.</p>
         )}
@@ -82,6 +85,7 @@ export const NotificationsPanel = () => {
           <GroupSection key={group.app} group={group} />
         ))}
       </div>
+      <PanelFooter />
     </>
   );
 };

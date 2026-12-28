@@ -18,9 +18,9 @@ export const AppDialogFrame = ({ title, onClose, children, actions }: AppDialogF
     }}
   >
     <DialogContent className="flex max-h-[calc(100%-128px)] flex-col">
-      <DialogTitle className="m-0 px-5 pt-4 text-[15px] font-semibold">{title}</DialogTitle>
+      <DialogTitle className="m-0 px-5 pt-4.5 text-base font-bold">{title}</DialogTitle>
       <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-5 py-3">{children}</div>
-      <div className="flex justify-end gap-2 border-t border-line px-5 py-3">{actions}</div>
+      <div className="flex justify-end gap-2 px-5 pt-2 pb-5">{actions}</div>
     </DialogContent>
   </Dialog>
 );

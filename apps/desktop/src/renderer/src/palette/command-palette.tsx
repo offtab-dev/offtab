@@ -31,9 +31,13 @@ const PaletteItem = ({ command, onSelect }: PaletteItemProps) => {
   return (
     <CommandItem value={command.title} keywords={keywords} onSelect={onSelect}>
       {command.appFolder !== undefined && <AppIcon folder={command.appFolder} />}
-      {command.icon && <command.icon size={16} aria-hidden="true" />}
+      {command.icon && (
+        <span className="flex w-6 shrink-0 justify-center text-muted">
+          <command.icon size={16} aria-hidden="true" />
+        </span>
+      )}
       <span className="flex-1">{command.title}</span>
-      {command.hint && <span className="font-mono text-[11px] text-muted">{command.hint}</span>}
+      {command.hint && <span className="text-xs font-medium text-muted">{command.hint}</span>}
     </CommandItem>
   );
 };

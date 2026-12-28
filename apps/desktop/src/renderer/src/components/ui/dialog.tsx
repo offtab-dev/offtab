@@ -18,7 +18,7 @@ export const DialogContent = ({
     <DialogPrimitive.Overlay className="fixed inset-0 bg-shade" />
     <DialogPrimitive.Content
       aria-describedby={undefined}
-      className={`fixed top-24 left-1/2 w-140 max-w-[calc(100%-32px)] -translate-x-1/2 overflow-hidden rounded-lg border border-line bg-panel shadow-[0_20px_48px_var(--offtab-color-shade)] ${className}`}
+      className={`fixed top-24 left-1/2 w-140 max-w-[calc(100%-32px)] -translate-x-1/2 overflow-hidden rounded-lg bg-panel ${className}`}
       {...props}
     >
       {children}
