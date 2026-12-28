@@ -17,8 +17,8 @@ const MANIFEST = {
 };
 
 /** From `tokens.css`. */
-const DARK = { panel: 'rgb(34, 32, 28)', muted: 'rgb(168, 160, 150)', ok: 'rgb(74, 222, 128)' };
-const LIGHT = { panel: 'rgb(255, 255, 255)', muted: 'rgb(99, 92, 84)', ok: 'rgb(21, 128, 61)' };
+const DARK = { panel: 'rgb(37, 40, 55)', muted: 'rgb(163, 167, 186)', ok: 'rgb(79, 208, 138)' };
+const LIGHT = { panel: 'rgb(255, 255, 255)', muted: 'rgb(90, 95, 115)', ok: 'rgb(10, 122, 69)' };
 
 /** Builds `apps/styled` with Vite and Tailwind, as an app author would. */
 const buildApp = async (home: TestHome): Promise<void> => {
@@ -70,5 +70,5 @@ test("the SDK's components and Tailwind preset match Offtab, and leave its frame
   await expect(main.getByText('In the page')).toHaveCSS('padding', '17px');
   await expect(window.getByText('In the body')).toHaveCSS('padding', '17px');
   await expect(main.getByText('In the page')).toHaveCSS('border-radius', '13px');
-  await expect(row).toHaveCSS('border-radius', '6px');
+  await expect(row).toHaveCSS('border-radius', '8px');
 });

@@ -21,6 +21,8 @@
   --color-accent-text: var(--offtab-color-accent-text);
   --color-accent-bg: var(--offtab-color-accent-bg);
   --color-on-accent: var(--offtab-color-on-accent);
+  --color-control: var(--offtab-color-control);
+  --color-control-hover: var(--offtab-color-control-hover);
   --color-knob: var(--offtab-color-knob);
   --color-ok: var(--offtab-color-ok);
   --color-danger: var(--offtab-color-danger);
@@ -29,6 +31,9 @@
 
   --font-sans: var(--offtab-font-sans);
   --font-mono: var(--offtab-font-mono);
+
+  --text-xs: var(--offtab-text-small);
+  --text-xs--line-height: var(--offtab-line-height);
 
   --spacing: var(--offtab-spacing);
   --spacing-row: var(--offtab-row-height);

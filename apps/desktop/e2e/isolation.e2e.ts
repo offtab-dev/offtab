@@ -53,7 +53,7 @@ test("an isolated app's CSS and Offtab's don't affect each other", async ({ home
   // The browser's own styles, not Offtab's.
   await expect(heading).toHaveCSS('font-size', '32px');
   await expect(heading).not.toHaveCSS('margin-top', '0px');
-  await expect(heading).not.toHaveCSS('font-family', /Inter/);
+  await expect(heading).not.toHaveCSS('font-family', /Archivo/);
 
   const manageApps = sidebarLink(window, 'Manage apps');
   await expect(manageApps).not.toHaveCSS('color', RED);

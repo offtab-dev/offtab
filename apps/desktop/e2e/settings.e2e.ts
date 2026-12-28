@@ -33,14 +33,14 @@ test('the theme changes straight away, and stays after a restart', async ({ laun
 
   await window.getByRole('button', { name: 'Light', exact: true }).click();
   await expect(page).not.toHaveClass(/dark/);
-  await expect.poll(() => backgroundOf(first)).toBe('#fbfaf8');
+  await expect.poll(() => backgroundOf(first)).toBe('#e9ebf2');
   await quit(first);
 
   const second = await launchApp();
   const reopened = await second.firstWindow();
   await openSettings(reopened);
   await expect(reopened.locator('html')).not.toHaveClass(/dark/);
-  expect(await backgroundOf(second)).toBe('#fbfaf8');
+  expect(await backgroundOf(second)).toBe('#e9ebf2');
 });
 
 test("System follows the computer's theme", async ({ app, window }) => {

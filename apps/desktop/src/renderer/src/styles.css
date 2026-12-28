@@ -1,5 +1,5 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/inter';
+@import '@fontsource-variable/archivo';
 @import '@fontsource-variable/jetbrains-mono';
 @import '@offtab/app-sdk/tailwind-theme.css';
 @import './theme/tokens.css';

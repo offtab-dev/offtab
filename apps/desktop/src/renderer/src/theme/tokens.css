@@ -7,33 +7,41 @@
 :root {
   color-scheme: light;
 
-  --offtab-color-bg: #fbfaf8;
-  --offtab-color-sidebar: #f3f1ed;
+  --offtab-color-bg: #e9ebf2;
+  --offtab-color-sidebar: #ffffff;
   --offtab-color-panel: #ffffff;
-  --offtab-color-hover: #eae6e0;
-  --offtab-color-line: #e6e2db;
-  --offtab-color-text: #1c1917;
-  --offtab-color-muted: #635c54;
+  --offtab-color-hover: #e3e6ef;
+  --offtab-color-line: #e3e6ef;
+  --offtab-color-text: #1b1d29;
+  --offtab-color-muted: #5a5f73;
   --offtab-color-accent: #d97706;
   --offtab-color-accent-text: #a44a08;
-  --offtab-color-accent-bg: #fdf0dc;
-  --offtab-color-on-accent: #1c1917;
+  --offtab-color-accent-bg: #faecdc;
+  --offtab-color-on-accent: #1b1d29;
+  /* Buttons and fields. Cards and dialogs change it for what's inside them. */
+  --offtab-color-control: var(--offtab-color-panel);
+  --offtab-color-control-hover: color-mix(
+    in srgb,
+    var(--offtab-color-text) 14%,
+    var(--offtab-color-hover)
+  );
   --offtab-color-knob: #ffffff;
-  --offtab-color-ok: #15803d;
-  --offtab-color-danger: #b91c1c;
-  --offtab-color-warn: #8a5a06;
-  --offtab-color-shade: rgb(28 25 23 / 30%);
+  --offtab-color-ok: #0a7a45;
+  --offtab-color-danger: #b3261e;
+  --offtab-color-warn: #7d5700;
+  --offtab-color-shade: rgb(27 29 41 / 40%);
 
-  --offtab-font-sans: 'Inter Variable', system-ui, sans-serif;
+  --offtab-font-sans: 'Archivo Variable', system-ui, sans-serif;
   --offtab-font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
-  --offtab-text-base: 13px;
-  --offtab-line-height: 1.45;
+  --offtab-text-base: 14px;
+  --offtab-text-small: 13px;
+  --offtab-line-height: 1.4;
 
   --offtab-spacing: 4px;
-  --offtab-row-height: 32px;
-  --offtab-radius-sm: 4px;
-  --offtab-radius-md: 6px;
-  --offtab-radius-lg: 10px;
+  --offtab-row-height: 40px;
+  --offtab-radius-sm: 6px;
+  --offtab-radius-md: 8px;
+  --offtab-radius-lg: 14px;
 
   --offtab-duration: 150ms;
 }
@@ -41,21 +49,21 @@
 .dark {
   color-scheme: dark;
 
-  --offtab-color-bg: #151311;
-  --offtab-color-sidebar: #1b1916;
-  --offtab-color-panel: #22201c;
-  --offtab-color-hover: #2c2925;
-  --offtab-color-line: #33302b;
-  --offtab-color-text: #edeae5;
-  --offtab-color-muted: #a8a096;
+  --offtab-color-bg: #1b1d29;
+  --offtab-color-sidebar: #252837;
+  --offtab-color-panel: #252837;
+  --offtab-color-hover: #33374a;
+  --offtab-color-line: #32364a;
+  --offtab-color-text: #ffffff;
+  --offtab-color-muted: #a3a7ba;
   --offtab-color-accent: #f59e0b;
   --offtab-color-accent-text: #fbbf24;
-  --offtab-color-accent-bg: #3b2a10;
-  --offtab-color-on-accent: #1c1917;
-  --offtab-color-ok: #4ade80;
-  --offtab-color-danger: #f87171;
-  --offtab-color-warn: #facc15;
-  --offtab-color-shade: rgb(0 0 0 / 55%);
+  --offtab-color-accent-bg: #423931;
+  --offtab-color-on-accent: #1b1d29;
+  --offtab-color-ok: #4fd08a;
+  --offtab-color-danger: #ff8f87;
+  --offtab-color-warn: #f2cf4a;
+  --offtab-color-shade: rgb(12 13 20 / 60%);
 }
 
 @media (prefers-reduced-motion: reduce) {

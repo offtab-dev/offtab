@@ -1,6 +1,7 @@
 allister
 angulo
 appimage
+Archivo
 beto
 branthwaite
 cmdk

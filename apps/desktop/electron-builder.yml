@@ -19,8 +19,8 @@ extraResources:
     to: licences/main.md
   - from: out/renderer/licences.md
     to: licences/window.md
-  - from: node_modules/@fontsource-variable/inter/LICENSE
-    to: licences/inter-font.txt
+  - from: node_modules/@fontsource-variable/archivo/LICENSE
+    to: licences/archivo-font.txt
   - from: node_modules/@fontsource-variable/jetbrains-mono/LICENSE
     to: licences/jetbrains-mono-font.txt
 

@@ -84,29 +84,34 @@ To add a colour, put it after those lines. You can then use `bg-brand` and `text
 Use these in any CSS, such as `color: var(--offtab-color-muted)`. With Tailwind, a colour's class
 uses the last part of its name: `--offtab-color-muted` is `text-muted`.
 
-| Variable                                   | What it's for                                  |
-| ------------------------------------------ | ---------------------------------------------- |
-| `--offtab-color-bg`                        | The page                                       |
-| `--offtab-color-sidebar`                   | The sidebar                                    |
-| `--offtab-color-panel`                     | Cards, menus and dialogs                       |
-| `--offtab-color-hover`                     | Something under the pointer                    |
-| `--offtab-color-line`                      | Borders                                        |
-| `--offtab-color-text`                      | Text                                           |
-| `--offtab-color-muted`                     | Less important text                            |
-| `--offtab-color-accent`                    | Main buttons and switches                      |
-| `--offtab-color-on-accent`                 | Text on `accent`                               |
-| `--offtab-color-accent-text`               | Text in the accent colour                      |
-| `--offtab-color-accent-bg`                 | A soft background for `accent-text`            |
-| `--offtab-color-knob`                      | The moving part of a switch                    |
-| `--offtab-color-ok`, `-warn`, `-danger`    | Text about something's state                   |
-| `--offtab-color-shade`                     | Shadows, and the layer behind a dialog         |
-| `--offtab-font-sans`, `--offtab-font-mono` | Fonts for text and code                        |
-| `--offtab-text-base`                       | The usual text size                            |
-| `--offtab-line-height`                     | The usual line height                          |
-| `--offtab-spacing`                         | One step of space; use multiples of it         |
-| `--offtab-row-height`                      | A row in a list                                |
-| `--offtab-radius-sm`, `-md`, `-lg`         | Rounded corners                                |
-| `--offtab-duration`                        | Transitions; 0 when the user wants less motion |
+| Variable                                    | What it's for                                  |
+| ------------------------------------------- | ---------------------------------------------- |
+| `--offtab-color-bg`                         | The page                                       |
+| `--offtab-color-sidebar`                    | The sidebar                                    |
+| `--offtab-color-panel`                      | Cards, menus and dialogs                       |
+| `--offtab-color-hover`                      | Something under the pointer, or selected       |
+| `--offtab-color-control`                    | Buttons and fields                             |
+| `--offtab-color-control-hover`              | A button under the pointer                     |
+| `--offtab-color-line`                       | Lines between rows                             |
+| `--offtab-color-text`                       | Text                                           |
+| `--offtab-color-muted`                      | Less important text                            |
+| `--offtab-color-accent`                     | Main buttons and switches                      |
+| `--offtab-color-on-accent`                  | Text on `accent`                               |
+| `--offtab-color-accent-text`                | Text in the accent colour                      |
+| `--offtab-color-accent-bg`                  | A soft background for `accent-text`            |
+| `--offtab-color-knob`                       | The moving part of a switch                    |
+| `--offtab-color-ok`, `-warn`, `-danger`     | Text about something's state                   |
+| `--offtab-color-shade`                      | The layer behind a dialog                      |
+| `--offtab-font-sans`, `--offtab-font-mono`  | Fonts for text and code                        |
+| `--offtab-text-base`, `--offtab-text-small` | The usual text size, and a smaller one         |
+| `--offtab-line-height`                      | The usual line height                          |
+| `--offtab-spacing`                          | One step of space; use multiples of it         |
+| `--offtab-row-height`                       | A row in a list                                |
+| `--offtab-radius-sm`, `-md`, `-lg`          | Rounded corners                                |
+| `--offtab-duration`                         | Transitions; 0 when the user wants less motion |
+
+Inside a `Card`, `control` is lighter or darker than on the page, so buttons stand out there too. Give
+your own buttons `var(--offtab-color-control)` and they do the same.
 
 ## Your own CSS
 

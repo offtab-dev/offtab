@@ -64,8 +64,8 @@ test("focus-timer keeps its own look, and doesn't change Offtab's", async ({ hom
   await expect(main.getByRole('button', { name: 'Start' })).toHaveCSS('font-family', /Metropolis/);
   // The app has rules for every `button`.
   const bell = window.getByRole('button', { name: 'Notifications' });
-  await expect(bell).toHaveCSS('font-family', /Inter/);
-  await expect(bell).toHaveCSS('font-size', '13px');
+  await expect(bell).toHaveCSS('font-family', /Archivo/);
+  await expect(bell).toHaveCSS('font-size', '14px');
 });
 
 test('focus-timer works from the keyboard, and keeps going on other pages', async ({
