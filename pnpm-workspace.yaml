@@ -2,6 +2,7 @@ packages:
   - apps/*
   - packages/*
   - examples/*
+  - templates/*
 
 # lefthook's install script only fetches its binary; `pnpm prepare` installs the hooks instead.
 ignoredBuiltDependencies:

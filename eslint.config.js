@@ -26,6 +26,8 @@ export default defineConfig(
       'examples/matchday/ui/',
       'examples/merge-ready/ui/',
       'examples/corkboard/ui/',
+      'templates/starter/ui/',
+      'templates/starter/backend/',
     ],
   },
   js.configs.recommended,

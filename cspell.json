@@ -22,6 +22,8 @@
     "examples/matchday/ui",
     "examples/merge-ready/ui",
     "examples/corkboard/ui",
+    "templates/starter/ui",
+    "templates/starter/backend",
     ".vale",
     "pnpm-lock.yaml",
     "apps/desktop/electron-builder.yml",

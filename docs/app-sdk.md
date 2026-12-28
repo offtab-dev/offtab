@@ -6,11 +6,15 @@
 ## Install it
 
 You only need the package for its types and its [Tailwind theme](styling.md#use-tailwind). It isn't on
-npm yet, so install it from a copy of Offtab's source, after `pnpm install` there:
+npm yet, so pack it from a copy of Offtab's source, after `pnpm install` there. In your app's folder, with
+Offtab's source beside it:
 
 ```sh
-npm install --save-dev ../offtab/packages/app-sdk
+pnpm --dir ../offtab/packages/app-sdk pack --pack-destination "$PWD"
+npm install --save-dev ./offtab-app-sdk-0.1.0.tgz
 ```
+
+The [starter template](react.md#start-from-the-template) does this for you.
 
 ## Hooks and functions
 

@@ -22,6 +22,7 @@
   "devDependencies": {
     "@offtab/app-sdk": "workspace:*",
     "@offtab/client-py": "workspace:*",
+    "@offtab/create-app": "workspace:*",
     "@offtab/manifest": "workspace:*",
     "@playwright/test": "1.66.1",
     "@radix-ui/react-dropdown-menu": "2.3.1",

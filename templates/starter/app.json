@@ -1,0 +1,12 @@
+{
+  "name": "starter",
+  "version": "0.1.0",
+  "displayName": "Starter",
+  "description": "A new app.",
+  "permissions": { "backend": true },
+  "ui": {
+    "entry": "ui/index.js",
+    "pages": [{ "route": "/", "label": "Home", "icon": "AppWindow" }]
+  },
+  "backend": { "entryPoint": "backend/index.js" }
+}

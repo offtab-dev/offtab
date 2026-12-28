@@ -239,7 +239,8 @@ First, look at the app's log. Open **Manage apps** and choose your app.
   [Merge Ready](../examples/merge-ready) uses a secret token.
   [Focus Timer](../examples/focus-timer) and [Corkboard](../examples/corkboard) have their own look.
 - See every field of `app.json`, with its colours and icons, in the [reference](app-json.md).
-- [Use React](react.md) for bigger pages.
+- [Use TypeScript and React](react.md#start-from-the-template) for bigger apps. One command makes one
+  to start from.
 - Use the theme, open other pages and show a badge with the [SDK](app-sdk.md).
 - [Handle errors](app-sdk.md#when-a-call-fails), such as when the user turns off a permission.
 - [Style your app](styling.md) to match Offtab.

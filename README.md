@@ -30,20 +30,21 @@ pnpm install
 pnpm dev
 ```
 
-| Command             | What it does                                           |
-| ------------------- | ------------------------------------------------------ |
-| `pnpm dev`          | Start the desktop app with hot reload                  |
-| `pnpm build`        | Build every package                                    |
-| `pnpm package`      | Make installers for the system you're on               |
-| `pnpm lint`         | Lint every package with ESLint                         |
-| `pnpm format`       | Format every file with Prettier                        |
-| `pnpm format:check` | Check formatting without changing files                |
-| `pnpm typecheck`    | Type-check every package                               |
-| `pnpm test`         | Run unit tests                                         |
-| `pnpm test:e2e`     | Build the app and run end-to-end tests with Playwright |
-| `pnpm check`        | Lint, check formatting and type-check                  |
-| `pnpm spell`        | Check spelling with cspell                             |
-| `pnpm licences`     | Check production dependencies have allowed licences    |
+| Command             | What it does                                                                   |
+| ------------------- | ------------------------------------------------------------------------------ |
+| `pnpm dev`          | Start the desktop app with hot reload                                          |
+| `pnpm new-app`      | Make an app from the [starter template](docs/react.md#start-from-the-template) |
+| `pnpm build`        | Build every package                                                            |
+| `pnpm package`      | Make installers for the system you're on                                       |
+| `pnpm lint`         | Lint every package with ESLint                                                 |
+| `pnpm format`       | Format every file with Prettier                                                |
+| `pnpm format:check` | Check formatting without changing files                                        |
+| `pnpm typecheck`    | Type-check every package                                                       |
+| `pnpm test`         | Run unit tests                                                                 |
+| `pnpm test:e2e`     | Build the app and run end-to-end tests with Playwright                         |
+| `pnpm check`        | Lint, check formatting and type-check                                          |
+| `pnpm spell`        | Check spelling with cspell                                                     |
+| `pnpm licences`     | Check production dependencies have allowed licences                            |
 
 ## Layout
 
@@ -52,6 +53,7 @@ apps/       the desktop app
 packages/   the app SDK, backend clients and manifest schema
 docs/       docs for people who make apps
 examples/   example apps
+templates/  what new apps start from
 ```
 
 ## Licence

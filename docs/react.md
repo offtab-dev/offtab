@@ -13,9 +13,24 @@ const Counter = () => {
 export default Counter;
 ```
 
-The [Hello React example](../examples/hello-react) is a whole app to copy from.
-
 JSX needs a build step. Your `app.json` points at the file it makes, such as `ui/index.js`.
+
+## Start from the template
+
+This makes an app in TypeScript and React, with a page and a backend. Run it in a copy of Offtab's
+source, after `pnpm install` there:
+
+```sh
+pnpm new-app rain-check
+```
+
+It puts the app in your apps folder, installs its packages and builds it. Then turn it on in **Manage
+apps**. To put it somewhere else, add `--to` and a folder.
+
+The app's `README.md` says what each file is for, and how to build it after an edit. The
+[Hello React example](../examples/hello-react) also has a Settings page and notifications.
+
+The rest of this page explains how to set up an app by hand.
 
 ## Leave React out of your bundle
 

@@ -225,11 +225,12 @@ threading.Thread(target=check_forever, daemon=True).start()
 Offtab provides `offtab` when it runs your app. To start your backend yourself, such as in a test,
 your terminal needs to find it too. So does your editor, to show its types.
 
-In Node, install it as a package. It isn't on npm yet, so install it from a copy of Offtab's source,
-after `pnpm install` there:
+In Node, install it as a package. It isn't on npm yet, so pack it from a copy of Offtab's source,
+after `pnpm install` there. In your app's folder, with Offtab's source beside it:
 
 ```sh
-npm install --save-dev ../offtab/packages/client-node
+pnpm --dir ../offtab/packages/client-node pack --pack-destination "$PWD"
+npm install --save-dev ./offtab-0.1.0.tgz
 ```
 
 In Python, there's nothing to install. Offtab keeps the module in `~/.offtab/lib/python`. Add that
