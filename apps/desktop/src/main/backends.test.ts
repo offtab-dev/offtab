@@ -68,7 +68,7 @@ const run = (backend: object, version = '1.0.0'): void => {
 
 const waitForConnection = (previous?: BackendConnection): Promise<BackendConnection> =>
   vi.waitFor(async () => {
-    const connection = backends.connectionTo('hello');
+    const connection = await backends.connectionTo('hello');
     if (connection && connection !== previous) return connection;
     throw new Error(`The backend isn't ready. Its log:\n${await readLog()}`);
   }, WAIT);
@@ -138,7 +138,7 @@ it('starts again when the app changes, but not otherwise', async () => {
   run({ entryPoint: 'server.ts' });
   const first = await waitForConnection();
   run({ entryPoint: 'server.ts' });
-  expect(backends.connectionTo('hello')).toBe(first);
+  expect(await backends.connectionTo('hello')).toBe(first);
 
   const { pids } = await readStarted(dataFolder);
   run({ entryPoint: 'server.ts' }, '1.1.0');
@@ -152,7 +152,7 @@ it('says why a backend fails, and keeps trying', async () => {
   await vi.waitFor(async () => {
     expect(await readLog()).toMatch(/Out of milk[\s\S]*starting again in 1s[\s\S]*in 2s/);
   }, WAIT);
-  expect(backends.connectionTo('hello')).toBeUndefined();
+  expect(await backends.connectionTo('hello')).toBeUndefined();
 
   run({ entryPoint: 'gone.js' });
   await vi.waitFor(async () => {
@@ -168,8 +168,36 @@ it("doesn't take another program on the same port for the backend", async () => 
   await vi.waitFor(async () => {
     expect(await readLog()).toContain(`Port ${String(port)} can't be used`);
   }, WAIT);
-  expect(backends.connectionTo('hello')).toBeUndefined();
+  expect(await backends.connectionTo('hello')).toBeUndefined();
   other.close();
+});
+
+it('holds a request while the backend starts, and after a restart', async () => {
+  const deps = { findAppFolder: () => folder, connectionTo: backends.connectionTo };
+  const ask = () => answerApiRequest(new Request('offtab://apps/hello/api/goals'), deps);
+  run({ entryPoint: 'api.ts' });
+  expect(await (await ask())?.text()).toBe('GET /api/goals ');
+  const first = await backends.connectionTo('hello');
+
+  void backends.stop('hello');
+  run({ entryPoint: 'api.ts' });
+  expect(await (await ask())?.text()).toBe('GET /api/goals ');
+  expect((await backends.connectionTo('hello'))?.secret).not.toBe(first?.secret);
+});
+
+it('stops waiting for a backend that fails or is stopped', async () => {
+  const startedAt = Date.now();
+  await writeFile(join(folder, 'app', 'broken.js'), 'throw new Error("Out of milk")');
+  run({ entryPoint: 'broken.js' });
+  expect(await backends.connectionTo('hello')).toBeUndefined();
+  expect(backends.statusOf('hello')).toBe('failing');
+
+  run({ entryPoint: 'server.ts' });
+  const connection = backends.connectionTo('hello');
+  await backends.stop('hello');
+  expect(await connection).toBeUndefined();
+  // Well before the longest wait, which is 10 seconds.
+  expect(Date.now() - startedAt).toBeLessThan(8000);
 });
 
 it('starts nothing after Offtab begins to quit', async () => {

@@ -20,6 +20,8 @@ export interface Backend {
   /** `undefined` while it isn't ready for requests. */
   readonly getConnection: () => BackendConnection | undefined;
   readonly getStatus: () => BackendStatus;
+  /** Resolves the first time it's ready, fails or is stopped. */
+  readonly started: Promise<void>;
   /** Stops it for good. Resolves once every process has gone. */
   readonly stop: () => Promise<void>;
 }
@@ -107,9 +109,11 @@ export const runBackend = (
   const stopping = controller.signal;
   let connection: BackendConnection | undefined;
   let hasFailed = false;
+  const firstResult = new AbortController();
   const onConnection: RunOptions['onConnection'] = (current) => {
     connection = current;
     hasFailed ||= current === undefined;
+    firstResult.abort();
   };
   const getStatus = (): BackendStatus => {
     if (stopping.aborted) return 'stopping';
@@ -131,6 +135,7 @@ export const runBackend = (
   return {
     getConnection: () => connection,
     getStatus,
+    started: waitFor(AbortSignal.any([stopping, firstResult.signal])),
     stop: async () => {
       controller.abort();
       await finished;

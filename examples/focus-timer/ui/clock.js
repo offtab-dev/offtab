@@ -34,7 +34,7 @@ export const createClock = (view) => {
       timer = await ask();
       view.show(timer);
     } catch (error) {
-      // Such as while the backend is starting.
+      // Such as when the backend has crashed.
       problem = error.message;
     }
     view.showProblem(problem);

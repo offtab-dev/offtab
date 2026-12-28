@@ -7,13 +7,13 @@ export interface Status {
   readonly gameweek: number;
 }
 
-/** What Offtab answers while the backend is starting. */
+/** What Offtab answers when the backend isn't running, such as after a crash. */
 const UNAVAILABLE = 503;
 
 export class ApiError extends Error {
   constructor(
     message: string,
-    readonly isStarting: boolean,
+    readonly isUnavailable: boolean,
   ) {
     super(message);
   }

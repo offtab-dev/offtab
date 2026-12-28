@@ -9,7 +9,7 @@ const API_PATH = /^\/([^/]+)(\/api\/.*)$/;
 
 export interface AppApiDeps {
   readonly findAppFolder: FindAppFolder;
-  readonly connectionTo: (name: string) => BackendConnection | undefined;
+  readonly connectionTo: (name: string) => Promise<BackendConnection | undefined>;
 }
 
 const errorResponse = (status: number, code: string, message: string): Response =>
@@ -28,7 +28,7 @@ export const answerApiRequest = async (
   }
 
   const message = `The backend isn't running. See ~/.offtab/logs/apps/${name}.log.`;
-  const connection = connectionTo(name);
+  const connection = await connectionTo(name);
   if (!connection) return errorResponse(UNAVAILABLE, 'BACKEND_UNAVAILABLE', message);
   try {
     return await sendToBackend(request, path + search, connection);

@@ -32,7 +32,7 @@ const ask = async (
 ): Promise<Response> => {
   const answer = await answerApiRequest(new Request(`offtab://apps/${path}`, options), {
     findAppFolder: (name) => (name === 'hello' ? '/apps/hello' : undefined),
-    connectionTo: () => connection,
+    connectionTo: () => Promise.resolve(connection),
   });
   if (!answer) throw new Error('Not an API request');
   return answer;

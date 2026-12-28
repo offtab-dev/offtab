@@ -36,8 +36,8 @@ export const useMatchday = () => {
       return REFRESH_MS;
     } catch (error) {
       setProblem(error instanceof Error ? error.message : String(error));
-      const isStarting = error instanceof ApiError && error.isStarting;
-      return isStarting ? RETRY_MS : REFRESH_MS;
+      const isUnavailable = error instanceof ApiError && error.isUnavailable;
+      return isUnavailable ? RETRY_MS : REFRESH_MS;
     }
   }, [getAppConfig]);
 

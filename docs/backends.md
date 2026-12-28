@@ -68,7 +68,8 @@ const scores = await response.json();
 Your backend gets the path from `/api/` on, here `/api/scores?team=8`. Any method, headers and body
 work. The answer arrives as your backend sends it, so you can stream.
 
-If your backend isn't running, or drops the request, the status is 503. The body is JSON with a
+While your backend is starting, such as after a restart, requests wait up to 10 seconds for it. If it
+isn't running after that, or drops the request, the status is 503. The body is JSON with a
 `code` of `BACKEND_UNAVAILABLE` and a `message`.
 
 ## Check that requests come from Offtab

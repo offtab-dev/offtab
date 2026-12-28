@@ -3,13 +3,13 @@ import type { PullRequest } from '../../lib/read-pull-request.js';
 
 export type { PullRequest, Results };
 
-/** What Offtab answers while the backend is starting. */
+/** What Offtab answers when the backend isn't running, such as after a crash. */
 const UNAVAILABLE = 503;
 
 export class ApiError extends Error {
   constructor(
     message: string,
-    readonly isStarting: boolean,
+    readonly isUnavailable: boolean,
   ) {
     super(message);
   }

@@ -116,32 +116,19 @@ export const mount = (element) => {
   const problem = document.createElement('p');
   problem.style.margin = '8px 28px';
 
-  let nextTry;
-
   // GET asks if the reminders are on. POST switches them on or off.
   const askBackend = async (method) => {
     const response = await fetch(BACKEND, { method });
     const answer = await response.json();
-    button.disabled = !response.ok;
-    if (response.ok) {
-      problem.textContent = '';
-      button.textContent = answer.isOn ? 'Stop' : 'Start';
-      return;
-    }
-    problem.textContent = answer.message;
-    nextTry = setTimeout(() => askBackend('GET'), 1000);
+    problem.textContent = response.ok ? '' : answer.message;
+    if (response.ok) button.textContent = answer.isOn ? 'Stop' : 'Start';
   };
 
-  button.disabled = true;
   button.addEventListener('click', () => askBackend('POST'));
   element.append(button, problem);
   askBackend('GET');
-  return () => clearTimeout(nextTry);
 };
 ```
-
-A backend takes a moment to start, so the page asks again each second until it answers. Offtab calls the
-function that `mount` returns when the page closes. Use it to stop timers.
 
 Last, replace everything in `app.json`. It now has a `backend`, and asks for the two permissions that
 Stretch needs:
@@ -240,8 +227,7 @@ First, look at the app's log. Open **Manage apps** and choose your app.
   **Manage apps** says what.
 - **The page says "Stretch stopped working":** the card shows the error. Fix it, then choose
   **Try again**.
-- **The page keeps saying the backend isn't running:** the log says why. Fix it, then choose
-  **Restart**.
+- **The page says the backend isn't running:** the log says why. Fix it, then choose **Restart**.
 - **No notification comes:** check that **Send you notifications** is on, on the app's page in
   **Manage apps**. Then check that **Do not disturb** is off, in Offtab and on your computer.
 

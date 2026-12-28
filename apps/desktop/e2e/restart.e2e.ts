@@ -46,17 +46,18 @@ test('Restart in the title bar shows changes to the page and the backend', async
   const folder = await openApp(home, window, WITH_BACKEND);
   const heading = headingOf(window);
   await expect(heading).toHaveCSS('text-indent', '5px');
-  await expect.poll(() => askBackend(window), READY).toBe('First draft');
+  // Asked once, as Offtab waits for a backend that's starting.
+  expect(await askBackend(window)).toBe('First draft');
 
   for (const file of ['text.js', 'style.css']) {
     await copyFile(join(LATER, file), join(folder, 'ui', file));
   }
   await restartButton(window).click();
   await expect(heading).toHaveText('Second draft');
+  expect(await askBackend(window)).toBe('Second draft');
   await expect(heading).toHaveCSS('outline-offset', '9px');
   await expect(heading).toHaveCSS('text-indent', '0px');
   await expect(window).toHaveURL(/#\/apps\/draft$/);
-  await expect.poll(() => askBackend(window), READY).toBe('Second draft');
 
   await writeFile(join(folder, 'ui', 'text.js'), 'this is not JavaScript');
   await restartButton(window).click();
