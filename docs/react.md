@@ -13,7 +13,7 @@ const Counter = () => {
 export default Counter;
 ```
 
-JSX needs a build step. Your `app.json` points at the file it makes, such as `ui/index.js`.
+JSX has to be built before it can run. Offtab does that for you.
 
 ## Start from the template
 
@@ -24,16 +24,56 @@ source, after `pnpm install` there:
 pnpm new-app rain-check
 ```
 
-It puts the app in your apps folder, installs its packages and builds it. Then turn it on in **Manage
-apps**. To put it somewhere else, add `--to` and a folder.
+It puts the app in your apps folder and installs its packages. Then turn it on in **Manage apps**. To
+put it somewhere else, add `--to` and a folder.
 
-The app's `README.md` says what each file is for, and how to build it after an edit. Its `AGENTS.md`
-teaches AI tools, such as Claude Code or Cursor, to write Offtab apps. The
-[Hello React example](../examples/hello-react) also has a Settings page and notifications.
+The app's `README.md` says what each file is for. Its `AGENTS.md` teaches AI tools, such as Claude Code
+or Cursor, to write Offtab apps. The [Hello React example](../examples/hello-react) also has a Settings
+page and notifications.
 
-The rest of this page explains how to set up an app by hand.
+## How Offtab builds your app
 
-## Leave React out of your bundle
+Put your source in `src`. In `app.json`, name the files that Offtab makes from it:
+
+| You write               | Offtab makes       |
+| ----------------------- | ------------------ |
+| `src/ui/index.tsx`      | `ui/index.js`      |
+| `src/ui/settings.tsx`   | `ui/settings.js`   |
+| `src/backend/index.ts`  | `backend/index.js` |
+| CSS that a page imports | `ui/index.css`     |
+| `public/`               | The same, in `ui/` |
+
+`.ts`, `.jsx` and `.js` files work too. You don't need Node or any build tools.
+
+Offtab builds your app when you turn it on and when you choose
+[**Restart**](first-app.md#change-it). It also does when it opens, if you've edited the source since.
+
+- **If there's a mistake,** Offtab shows the file and line. The app keeps running with its last working
+  files. The app's log has every mistake.
+- **Don't edit `ui` or `backend`.** Each build replaces the whole folder. Offtab won't replace one that
+  has files it didn't build.
+- **Import images and fonts** from your code or CSS, or put them in `public`.
+- **[Tailwind](styling.md#use-tailwind)** works with nothing to install.
+- **Types aren't checked.** Run `npm run typecheck` in an app from the template, or use your editor.
+
+### Packages
+
+Install packages in your app's folder as usual, such as with `npm install`. Offtab puts the ones you
+import in the built files. React and the [SDK](app-sdk.md) are already there.
+
+### What it won't do
+
+- **Run your code while it builds.** Tailwind plugins and config files written in JavaScript don't work.
+- **Use files outside your app's folder,** even through a link. The exception is packages in a
+  `node_modules` folder above it, as in a monorepo.
+- **Build Vue, Svelte or CSS modules.** For those, use your own build.
+
+## Use your own build
+
+Offtab leaves your app alone if its `package.json` has a `build` script. You then run the build yourself
+after each edit, before you choose **Restart**. The rest of this page is about that.
+
+### Leave React out of your bundle
 
 Mark these as **external** in your build, so your app uses Offtab's copy (React 19):
 
@@ -50,7 +90,7 @@ and you get an error such as `Cannot read properties of null (reading 'useState'
 A component without hooks may still work, so you might not notice until you add one. Offtab writes a
 warning in `~/.offtab/logs/main.log` when an app contains its own React.
 
-## Build with Vite
+### Build with Vite
 
 Install the tools:
 
@@ -78,8 +118,8 @@ export default defineConfig({
 });
 ```
 
-Then run `npx vite build`. It empties `ui/` first, so keep only built files there. This needs Vite 8
-or newer; in older versions, `rolldownOptions` is called `rollupOptions`.
+Add `"build": "vite build"` to `scripts` in your `package.json`, then run `npm run build`. It empties
+`ui/` first, so keep only built files there. This needs Vite 8 or newer; in older versions, `rolldownOptions` is called `rollupOptions`.
 
 To build each time you save, run `npx vite build --watch`. Then
 [restart your app](first-app.md#change-it) to see the edit.
@@ -87,7 +127,7 @@ To build each time you save, run `npx vite build --watch`. Then
 Build for production, as above. Offtab doesn't share `react/jsx-dev-runtime`, which development
 builds use.
 
-## If you must bundle React
+### If you must bundle React
 
 Export `mount` instead of a component, and render with your own copy:
 

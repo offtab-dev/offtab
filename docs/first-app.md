@@ -213,7 +213,8 @@ sidebar.
 A reminder every minute is too many. Change `MINUTES` to `45` in `server.js`, and save it.
 
 After an edit, choose **Restart** in the title bar. It starts your page and your backend again with the
-latest files. The same button is on your app's page in **Manage apps**. Edits to `app.json` show up by
+latest files. The same button is on your app's page in **Manage apps**. If your app is in TypeScript or
+JSX, Offtab [builds it](react.md#how-offtab-builds-your-app) first. Edits to `app.json` show up by
 themselves.
 
 Stretch is off after a restart, so choose **Start** again. The same happens when you quit Offtab. To

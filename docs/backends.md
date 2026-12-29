@@ -32,6 +32,9 @@ Set `type` to `"node"`, `"python"` or `"exec"` to choose for yourself. The
 Node removes TypeScript's types without checking them. Features that need compiling, such as `enum`,
 don't work.
 
+To use those, or packages from npm, put the source in `src/backend/index.ts` and set `entryPoint` to
+`backend/index.js`. Offtab then [builds it](react.md#how-offtab-builds-your-app) into one file.
+
 ## Write the server
 
 Listen on `127.0.0.1` and the port in `PORT`. Answer `/health` with a 2xx status when you're ready:

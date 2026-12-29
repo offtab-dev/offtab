@@ -1,12 +1,12 @@
 # App SDK reference
 
-`@offtab/app-sdk` connects a page to Offtab. Offtab provides it when your app runs, like
-[React](react.md#leave-react-out-of-your-bundle), so mark it as external in your build.
+`@offtab/app-sdk` connects a page to Offtab. Offtab provides it when your app runs, so there's nothing to
+add to your app. If you use [your own build](react.md#use-your-own-build), mark it as external.
 
 ## Install it
 
-You only need the package for its types and its [Tailwind theme](styling.md#use-tailwind). It isn't on
-npm yet, so pack it from a copy of Offtab's source, after `pnpm install` there. In your app's folder, with
+You only need the package for its types, or for its [Tailwind theme](styling.md#use-tailwind) in your own
+build. It isn't on npm yet, so pack it from a copy of Offtab's source, after `pnpm install` there. In your app's folder, with
 Offtab's source beside it:
 
 ```sh
@@ -15,6 +15,9 @@ npm install --save-dev ./offtab-app-sdk-0.1.0.tgz
 ```
 
 The [starter template](react.md#start-from-the-template) does this for you.
+
+For the types of the stylesheets and images you import, add `@offtab/app-sdk/assets` to `types` in your
+`tsconfig.json`.
 
 ## Hooks and functions
 
