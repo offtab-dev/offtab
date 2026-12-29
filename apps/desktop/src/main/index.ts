@@ -2,9 +2,12 @@ import { join } from 'node:path';
 import { app, dialog, session, shell } from 'electron';
 import type { BrowserWindow, Tray } from 'electron';
 import { AppBackends } from './app-backends';
+import { createAppBuilder } from './app-builder';
+import type { AppBuilder } from './app-builder';
 import { startAppCallServer } from './app-call-server';
 import type { AppCallServer } from './app-call-server';
 import { appLogFile, createAppLogs } from './app-log';
+import type { OpenAppLog } from './app-log';
 import { setAppMenu } from './app-menu';
 import { createAppCatalogue, keepRefreshing } from './app-catalogue';
 import { APP_DATA_DIR, deleteAppData, ensureSecretsFolder } from './app-data';
@@ -23,6 +26,7 @@ import { writeClientFiles } from './client-files';
 import { CommandRunner } from './command-runner';
 import { devCsp } from './content-security-policy';
 import { ensureDataDir } from './data-folder';
+import { loadEsbuild } from './esbuild-program';
 import { findHiddenPaths } from './hidden-paths';
 import { HookRunner } from './hook-runner';
 import { loadInstalledApps } from './installed-apps';
@@ -30,6 +34,7 @@ import { registerIpc } from './ipc';
 import { createDispatcher } from './ipc-handlers';
 import { createMainWindow, revealWindow, showPage } from './main-window';
 import { createLogger, LOG_DIR, setUpLogging } from './logger';
+import type { Logger } from './logger';
 import { guardNavigation } from './navigation';
 import { writeNodeShim } from './node-shim';
 import { loadNotifications } from './notification-store';
@@ -39,6 +44,7 @@ import type { Notifier } from './notifier';
 import { showPopup } from './popup';
 import { handleOfftabProtocol, registerSchemePrivileges } from './protocol';
 import { createSandbox } from './sandbox';
+import type { Sandbox } from './sandbox';
 import { createTray, showUnread } from './tray';
 import { canShowTrayIcon } from './tray-support';
 import { siteOf, UI_ENTRY_URL } from './ui-url';
@@ -103,10 +109,32 @@ const lookForApps = async ({
   appBackends.sync();
 };
 
+/** Builds apps that were edited while Offtab was closed, before their pages and backends start. */
+const buildEditedApps = async (
+  { catalogue }: Pick<Apps, 'catalogue'>,
+  builder: AppBuilder,
+): Promise<void> => {
+  await catalogue.refresh();
+  const enabled = catalogue.list().flatMap(({ name, isEnabled }) => {
+    if (name === null || !isEnabled) return [];
+    return catalogue.find(name) ?? [];
+  });
+  await builder.buildChanged(enabled);
+};
+
+const startSandbox = async (store: AppStateStore, logger: Logger): Promise<Sandbox> => {
+  await ensureSecretsFolder();
+  const getLevel = () => store.get().sandboxLevel;
+  return createSandbox({ hiddenPaths: findHiddenPaths(), getLevel, logger });
+};
+
 const createLogs = (): Pick<Apps, 'openLog' | 'logFileOf'> => ({
   openLog: createAppLogs(APP_LOG_DIR),
   logFileOf: (name) => appLogFile(APP_LOG_DIR, name),
 });
+
+const createBuilder = (openLog: OpenAppLog, logger: Logger): AppBuilder =>
+  createAppBuilder({ loadEsbuild, openLog, version: app.getVersion(), logger });
 
 const startApps = async (
   appsDirectory: AppsDirectory,
@@ -117,17 +145,14 @@ const startApps = async (
   const installedApps = await loadInstalledApps(appsLogger);
   const catalogue = createAppCatalogue({ appsDirectory, installedApps, logger: appsLogger });
   const logs = createLogs();
-  const { openLog } = logs;
-  await ensureSecretsFolder();
-  const getLevel = () => store.get().sandboxLevel;
-  const sandbox = createSandbox({ hiddenPaths: findHiddenPaths(), getLevel, logger: appsLogger });
-  const commands = new CommandRunner(openLog, sandbox);
+  const sandbox = await startSandbox(store, appsLogger);
+  const commands = new CommandRunner(logs.openLog, sandbox);
   const clients = await writeClientFiles();
   const binDir = await writeNodeShim(clients);
   const resolvePython = createAppPythonResolver({ commands, sandbox, logger: appsLogger });
   const backends = createBackends({
     findPython: ({ name, path }, signal) => resolvePython(name, path, signal),
-    openLog,
+    openLog: logs.openLog,
     dataRoot: APP_DATA_DIR,
     binDir,
     clients,
@@ -137,16 +162,19 @@ const startApps = async (
   });
   stopAppsOnQuit(commands, backends);
   const appBackends = new AppBackends({ backends, catalogue, installedApps, logger: appsLogger });
+  const builder = createBuilder(logs.openLog, appsLogger);
   const lifecycle = new AppLifecycle({
     backends: appBackends,
+    builder,
     catalogue,
     installedApps,
     hooks: new HookRunner({ commands, binDir, clients, callServer, dataRoot: APP_DATA_DIR }),
     deleteData: deleteAppData,
     logger: appsLogger,
   });
+  await buildEditedApps({ catalogue }, builder);
   await keepRefreshing(() => lookForApps({ catalogue, lifecycle, appBackends }), appsLogger);
-  return { catalogue, lifecycle, installedApps, backends, appBackends, sandbox, ...logs };
+  return { catalogue, lifecycle, installedApps, backends, appBackends, builder, sandbox, ...logs };
 };
 
 const startNotifier = (

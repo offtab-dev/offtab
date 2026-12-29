@@ -37,6 +37,7 @@ let steps: string[];
 let pendingInHooks: boolean[];
 let runs: HookRun[];
 let results: Partial<Record<string, CommandResult>>;
+let buildResult: () => Promise<void>;
 let lifecycle: AppLifecycle;
 
 const setManifest = (setup: object, version?: string): void => {
@@ -54,6 +55,7 @@ beforeEach(() => {
   pendingInHooks = [];
   runs = [];
   results = {};
+  buildResult = () => Promise.resolve();
   setManifest(ALL_HOOKS);
   lifecycle = new AppLifecycle({
     backends: {
@@ -63,6 +65,12 @@ beforeEach(() => {
       },
       release: (name) => steps.push(`release ${name}`),
       sync: () => steps.push('sync'),
+    },
+    builder: {
+      build: () => {
+        steps.push('build');
+        return buildResult();
+      },
     },
     catalogue: { find: () => app, list: () => listed, refresh: () => Promise.resolve() },
     deleteData,
@@ -101,8 +109,25 @@ describe('enable', () => {
     await expect(lifecycle.enable('hello')).rejects.toMatchObject({ code: 'APP_NEEDS_REVIEW' });
     steps = [];
     await lifecycle.enable('hello', currentApproval());
-    expect(steps).toEqual(['hold hello', 'new update', 'release hello']);
+    expect(steps).toEqual(['hold hello', 'new update', 'build', 'release hello']);
     expect(saved.get('hello')).toMatchObject({ isEnabled: true, lastSeenVersion: '2.0.0' });
+  });
+
+  it('builds between onInstall and onEnable, and stays off if that fails', async () => {
+    buildResult = () => Promise.reject(new Error('no build'));
+    await expect(lifecycle.enable('hello', currentApproval())).rejects.toThrow('no build');
+    expect(steps).toEqual(['install', 'build', 'release hello']);
+    expect(saved.get('hello')?.isEnabled).toBe(false);
+
+    buildResult = () => Promise.resolve();
+    steps = [];
+    await lifecycle.enable('hello');
+    expect(steps).toEqual(['build', 'enable', 'release hello']);
+  });
+
+  it('builds nothing until the app is reviewed', async () => {
+    await expect(lifecycle.enable('hello')).rejects.toMatchObject({ code: 'APP_NEEDS_REVIEW' });
+    expect(steps).not.toContain('build');
   });
 
   it('needs no review when an app asks for less', async () => {

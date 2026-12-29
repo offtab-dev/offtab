@@ -1,5 +1,6 @@
 import { shell } from 'electron';
 import type { AppBackends } from './app-backends';
+import type { AppBuilder } from './app-builder';
 import type { AppCatalogue } from './app-catalogue';
 import type { AppLifecycle } from './app-lifecycle';
 import type { OpenAppLog } from './app-log';
@@ -18,6 +19,7 @@ export interface Apps {
   readonly installedApps: InstalledApps;
   readonly backends: Pick<Backends, 'connectionTo'>;
   readonly appBackends: AppBackends;
+  readonly builder: AppBuilder;
   readonly openLog: OpenAppLog;
   readonly logFileOf: (appName: string) => string;
   readonly sandbox: Pick<Sandbox, 'isAvailable'>;
@@ -33,10 +35,13 @@ const handleApprovals = (dispatcher: IpcDispatcher, lifecycle: AppLifecycle): vo
 
 const handleRestart = (
   dispatcher: IpcDispatcher,
-  { catalogue, lifecycle, appBackends, openLog }: Apps,
+  { catalogue, lifecycle, installedApps, appBackends, builder, openLog }: Apps,
 ): void => {
   dispatcher.handle('apps.restart', async ({ name }) => {
     await catalogue.refresh();
+    const app = catalogue.find(name);
+    // Before anything stops, so the app keeps running if this fails.
+    if (app && installedApps.getAll().get(name)?.isEnabled) await builder.build(app);
     // First, so a new version's backend waits for onUpdate.
     void lifecycle.updateChanged();
     appBackends.restart(name);

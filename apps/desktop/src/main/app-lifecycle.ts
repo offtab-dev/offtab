@@ -6,6 +6,7 @@ import type { HookName } from '../shared/hook-names';
 import type { PermissionName } from '../shared/permissions';
 import { approvalFor, isCovered } from './app-approval';
 import type { AppBackends } from './app-backends';
+import type { AppBuilder } from './app-builder';
 import type { AppCatalogue, UsableApp } from './app-catalogue';
 import type { CommandResult } from './command-runner';
 import type { HookRunner } from './hook-runner';
@@ -19,6 +20,7 @@ const DEFAULT_TIMEOUT_SECONDS = 30;
 
 interface LifecycleDeps {
   readonly backends: Pick<AppBackends, 'hold' | 'release' | 'sync'>;
+  readonly builder: Pick<AppBuilder, 'build'>;
   readonly catalogue: Pick<AppCatalogue, 'find' | 'list' | 'refresh'>;
   readonly installedApps: Pick<InstalledApps, 'getAll' | 'set' | 'remove'>;
   readonly deleteData: (name: string) => Promise<void>;
@@ -97,8 +99,8 @@ export class AppLifecycle {
 
   /**
    * Enables an app. `approval` is what the user just agreed to. It's needed for a new app, and
-   * when the app asks for more than last time. If a hook fails, the app stays disabled. For an app
-   * that's already on, this only saves the new approval, and runs `onUpdate` if it's due.
+   * when the app asks for more than last time. If a hook or the build fails, the app stays disabled.
+   * For an app that's already on, this saves the new approval, runs `onUpdate` if it's due and builds.
    */
   async enable(name: string, approval?: AppApproval): Promise<void> {
     await this.exclusively(name, async () => {
@@ -111,6 +113,8 @@ export class AppLifecycle {
 
       this.pending.set(name, current);
       const installed = await this.install(app, current, saved);
+      // After onInstall, which may install packages.
+      await this.deps.builder.build(app);
       if (installed.isEnabled) return;
 
       await this.runOrThrow(app, 'onEnable', current);
