@@ -1,4 +1,1 @@
 @import '@offtab/app-sdk/tailwind.css';
-
-/* Tailwind shouldn't read the built files. */
-@source not '../../ui';

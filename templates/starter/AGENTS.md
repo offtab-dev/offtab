@@ -34,10 +34,14 @@ src/ui/settings.tsx      the Settings page, if there is one
 src/ui/styles.tsx        <Styles />, which every page needs
 src/ui/index.css         Tailwind with Offtab's theme
 src/backend/index.ts     the backend
-ui/  backend/            built files; never edit these
+ui/  backend/            built by Offtab; never edit these
 ```
 
-For each page you add, add a line to `entry` in `vite.config.ts`, and to `pages` in `app.json`.
+For each page you add, add a line to `pages` in `app.json`. Its `entryPoint` is the built file: Offtab makes
+`ui/settings.js` from `src/ui/settings.tsx`.
+
+Offtab builds the app when the user turns it on or chooses **Restart**. Never add a `build` script, a bundler,
+a Tailwind plugin or a Tailwind config file. Files in `public/` are copied to `ui/`.
 
 ## Rules
 
@@ -55,7 +59,7 @@ For each page you add, add a line to `entry` in `vite.config.ts`, and to `pages`
 ### Pages
 
 - Import React from `react`, and Offtab's components and calls from `@offtab/app-sdk`. Offtab provides
-  both when the app runs, so leave them as they are in the Vite config.
+  both when the app runs.
 - Start with `<div className="flex flex-col gap-5 px-7 pt-2 pb-7">`, `<Styles />` and a `PageHeader`.
 - Use the SDK's components first, then Tailwind classes with Offtab's colours: `text-muted`, `bg-panel`,
   `bg-hover`, `border-line`, `bg-accent` with `text-on-accent`, `text-accent-text`, `text-ok`, `text-warn`
@@ -134,12 +138,6 @@ Rain check looks at the forecast every 15 minutes, and tells you once when rain 
     }
   }
 }
-```
-
-In `vite.config.ts`, `entry` has both pages:
-
-```ts
-entry: { index: 'src/ui/index.tsx', settings: 'src/ui/settings.tsx' },
 ```
 
 The backend checks the forecast and answers the page:
@@ -420,9 +418,9 @@ Write TypeScript unless the user asks for Python, or the app needs a Python libr
 
 ## Before you say it's done
 
-1. Run `npm run build` and `npm run typecheck`, and fix every error.
+1. Run `npm run typecheck`, and fix every error.
 2. You can't open Offtab, so ask the user to. The first time, they turn the app on in **Manage apps**. After
    that, they choose **Restart** in the title bar, and **Review permissions** if you added any.
-3. If something fails, read the app's log: `~/.offtab/logs/apps/{name}.log`.
+3. If the build or anything else fails, read the app's log: `~/.offtab/logs/apps/{name}.log`.
 4. Tell the user what the app does, what they must set up, and anything you couldn't check. Keep it
    short, and don't describe the code unless they ask.

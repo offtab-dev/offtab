@@ -1,7 +1,6 @@
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
-import { basename, dirname, join } from 'node:path';
+import { dirname, join } from 'node:path';
 import type { Page } from '@playwright/test';
-import { build } from 'vite';
 import { expect, test } from './fixtures';
 import { sidebarLink } from './links';
 import { clickLastPopup, popupTitles, recordPopups } from './matchday';
@@ -9,7 +8,8 @@ import { APP_DIR } from './test-home';
 import type { TestHome } from './test-home';
 
 const SOURCE = join(APP_DIR, '../../examples/matchday');
-const NOT_COPIED = ['node_modules', 'ui'];
+/** Offtab builds the pages, and nothing needs to be installed. */
+const NOT_COPIED = [join(SOURCE, 'node_modules'), join(SOURCE, 'ui')];
 
 /** The demo match, because the other source needs the internet. */
 const DEMO = { source: 'demo' };
@@ -23,10 +23,8 @@ const turnOnMatchday = async (home: TestHome, window: Page, config: object = DEM
   const folder = join(home.dir, 'offtab-apps', 'matchday');
   await cp(SOURCE, folder, {
     recursive: true,
-    filter: (path) => !NOT_COPIED.includes(basename(path)),
+    filter: (path) => !NOT_COPIED.includes(path),
   });
-  // Built here with its own config, so the test never uses an old build.
-  await build({ root: SOURCE, logLevel: 'silent', build: { outDir: join(folder, 'ui') } });
   await window.getByRole('switch', { name: 'Enable Matchday' }).click();
   await window.getByRole('button', { name: 'Turn on' }).click();
   const running = window.getByRole('listitem').getByTitle('Backend running');

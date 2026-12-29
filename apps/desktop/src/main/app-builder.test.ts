@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
+import { createApp } from '@offtab/create-app/create-app';
 import { manifestSchema } from '@offtab/manifest/manifest-schema';
 import * as esbuild from 'esbuild';
 import { createElement } from 'react';
@@ -209,6 +210,26 @@ describe('which apps it builds', () => {
   it('says which source is missing', async () => {
     await rm(join(folder, 'src/ui/settings.ts'));
     await expect(build()).rejects.toThrow('app.json names ui/settings.js');
+  });
+
+  it('builds the starter template with nothing installed', async () => {
+    const starter = await createApp('rain-check', home);
+    await builder.build(await appIn(starter));
+    expect(await readdir(starter)).not.toContain('node_modules');
+    const built = ['index.css', 'index.js'];
+    expect(await readdir(join(starter, 'ui'))).toEqual(expect.arrayContaining(built));
+    expect(await readdir(join(starter, 'backend'))).toContain('index.js');
+    expect(await readFile(join(starter, 'ui/index.css'), 'utf8')).toContain('.px-7');
+  });
+
+  it('builds the example in the guide for AI tools', async () => {
+    const starter = await createApp('rain-check', home);
+    const guide = await readFile(join(starter, 'AGENTS.md'), 'utf8');
+    const files = [...guide.matchAll(/^```\w+ title="([^"]+)"\n(.*?)^```/gms)];
+    for (const [, path = '', code = ''] of files) await writeFile(join(starter, path), code);
+    await builder.build(await appIn(starter));
+    const built = ['index.css', 'index.js', 'settings.js'];
+    expect(await readdir(join(starter, 'ui'))).toEqual(expect.arrayContaining(built));
   });
 });
 

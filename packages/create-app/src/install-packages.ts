@@ -32,8 +32,8 @@ const pack = async (folder: string, app: string): Promise<readonly [string, stri
   return [name, `file:packages/${file}`];
 };
 
-/** Installs a new app's packages, then builds it. */
-export const installAndBuild = async (app: string): Promise<void> => {
+/** Installs a new app's packages, which its types come from. Offtab builds the app without them. */
+export const installPackages = async (app: string): Promise<void> => {
   await mkdir(join(app, 'packages'));
   const packed: (readonly [string, string])[] = [];
   for (const folder of UNPUBLISHED) packed.push(await pack(join(PACKAGES, folder), app));
@@ -43,5 +43,4 @@ export const installAndBuild = async (app: string): Promise<void> => {
   const text = JSON.stringify({ ...file, devDependencies }, null, INDENT);
   await writeFile(join(app, 'package.json'), `${text}\n`);
   run('npm', ['install', '--no-audit', '--no-fund'], app);
-  run('npm', ['run', 'build'], app);
 };

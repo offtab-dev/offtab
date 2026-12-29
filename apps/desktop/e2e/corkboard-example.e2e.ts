@@ -1,27 +1,20 @@
-import { cp, readFile } from 'node:fs/promises';
-import { basename, join } from 'node:path';
+import { readFile, symlink } from 'node:fs/promises';
+import { join } from 'node:path';
 import type { Page } from '@playwright/test';
-import { build } from 'vite';
 import { expect, quit, test } from './fixtures';
 import { sidebarLink } from './links';
 import { APP_DIR } from './test-home';
 import type { TestHome } from './test-home';
 
 const SOURCE = join(APP_DIR, '../../examples/corkboard');
-const NOT_COPIED = ['node_modules', 'ui'];
 const FRAME = 'rgb(122, 78, 42)';
 const PINK = 'rgb(255, 184, 203)';
 const BLUE = 'rgb(174, 217, 255)';
 const YELLOW = 'rgb(255, 230, 128)';
 
 const turnOnCorkboard = async (home: TestHome, window: Page): Promise<void> => {
-  const folder = join(home.dir, 'offtab-apps', 'corkboard');
-  await cp(SOURCE, folder, {
-    recursive: true,
-    filter: (path) => path === SOURCE || !NOT_COPIED.includes(basename(path)),
-  });
-  // Built here with its own config, so the test never uses an old build.
-  await build({ root: SOURCE, logLevel: 'silent', build: { outDir: join(folder, 'ui') } });
+  // Linked, because the package for its menus is installed in this repo.
+  await symlink(SOURCE, join(home.dir, 'offtab-apps', 'corkboard'), 'junction');
   await window.getByRole('switch', { name: 'Enable Corkboard' }).click();
   await window.getByRole('button', { name: 'Turn on' }).click();
   await sidebarLink(window, 'Corkboard').click();

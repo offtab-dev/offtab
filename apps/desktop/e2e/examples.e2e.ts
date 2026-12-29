@@ -1,7 +1,6 @@
-import { copyFile, cp, mkdir, readFile } from 'node:fs/promises';
+import { cp, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { ElectronApplication, Page } from '@playwright/test';
-import { build } from 'vite';
 import { expect, test } from './fixtures';
 import { openDetails, sidebarLink } from './links';
 import { popupTitles, recordPopups } from './matchday';
@@ -85,10 +84,9 @@ const useExample = async (
 test('hello-react works', async ({ app, home, window }) => {
   const source = join(EXAMPLES_DIR, 'hello-react');
   const folder = folderFor(home, 'hello-react');
-  await mkdir(folder);
-  // Built here with its own config, so the test never uses an old build.
-  await build({ root: source, logLevel: 'silent', build: { outDir: join(folder, 'ui') } });
-  await copyFile(join(source, 'app.json'), join(folder, 'app.json'));
+  // Only its source: Offtab builds the pages, and nothing needs to be installed.
+  await cp(join(source, 'src'), join(folder, 'src'), { recursive: true });
+  await cp(join(source, 'app.json'), join(folder, 'app.json'));
   await useExample(app, window, 'Hello React', 'rgb(60, 180, 238)');
 
   await openDetails(window, 'Hello React');

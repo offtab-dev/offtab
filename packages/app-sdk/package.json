@@ -13,11 +13,15 @@
   "sideEffects": false,
   "files": [
     "dist",
+    "assets.d.ts",
     "tailwind.css",
     "tailwind-theme.css"
   ],
   "exports": {
     ".": "./src/index.ts",
+    "./assets": {
+      "types": "./assets.d.ts"
+    },
     "./tailwind.css": "./tailwind.css",
     "./tailwind-theme.css": "./tailwind-theme.css"
   },
@@ -27,6 +31,9 @@
       ".": {
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
+      },
+      "./assets": {
+        "types": "./assets.d.ts"
       },
       "./tailwind.css": "./tailwind.css",
       "./tailwind-theme.css": "./tailwind-theme.css"

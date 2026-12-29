@@ -3,7 +3,7 @@ import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { createApp } from './create-app.ts';
-import { installAndBuild } from './install-packages.ts';
+import { installPackages } from './install-packages.ts';
 
 const USAGE = 'Usage: pnpm new-app <name> [--to <folder>]';
 const OFFTAB_CONFIG = join(homedir(), '.offtab', 'config.json');
@@ -26,7 +26,7 @@ const newApp = async (): Promise<void> => {
 
   const appsDirectory = values.to === undefined ? await findAppsDirectory() : resolve(values.to);
   const folder = await createApp(name, appsDirectory);
-  await installAndBuild(folder);
+  await installPackages(folder);
   process.stdout.write(`\nMade ${folder}\nTurn it on in Manage apps.\n`);
 };
 

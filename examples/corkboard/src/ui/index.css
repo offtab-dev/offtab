@@ -1,7 +1,6 @@
 /* This app is isolated, so it uses Tailwind itself, not Offtab's theme. */
 
 @import 'tailwindcss';
-@source not '../../ui';
 
 @theme {
   --font-hand: 'Corkboard Crayon', cursive;

@@ -5,6 +5,6 @@ export const loadFont = () =>
   loadFonts([
     {
       family: 'Corkboard Crayon',
-      src: new URL(/* @vite-ignore */ 'fonts/crayon-libre.woff2', import.meta.url).href,
+      src: new URL('fonts/crayon-libre.woff2', import.meta.url).href,
     },
   ]);

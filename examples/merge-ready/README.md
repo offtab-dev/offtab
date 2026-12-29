@@ -10,7 +10,6 @@ From the root of this repo:
 
 ```sh
 pnpm install
-pnpm --filter merge-ready build
 ```
 
 Copy this folder into your apps folder, or put a symlink to it there. Then turn on **Merge Ready** in
@@ -38,12 +37,10 @@ ready, and the sidebar shows how many are ready now.
 
 ## Change it
 
-After an edit, [restart the app](../../docs/first-app.md#change-it) to see it. This needs the symlink,
-because a copy doesn't change.
+After an edit, [restart the app](../../docs/first-app.md#change-it). Offtab builds the pages and shows the
+change. This needs the symlink, because a copy doesn't change.
 
-- **The pages:** run `pnpm --filter merge-ready watch`, which builds them each time you save.
-- **The backend:** there's nothing to build.
-- **Tests:** run `pnpm --filter merge-ready test`.
+To run the tests, use `pnpm --filter merge-ready test`.
 
 ## What's here
 
@@ -56,6 +53,5 @@ because a copy doesn't change.
 - `lib/check-forever.js`: the timer.
 - `src/ui/index.tsx`: the page with the pull requests.
 - `src/ui/settings.tsx` and `src/ui/token-settings.tsx`: the Settings page.
-- `vite.config.ts`: builds the pages into `ui/`.
 
 See [Secrets](../../docs/app-sdk.md#secrets) and [Add a backend](../../docs/backends.md).

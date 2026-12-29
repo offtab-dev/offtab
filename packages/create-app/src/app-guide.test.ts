@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createJsonSchema } from '@offtab/manifest/json-schema';
@@ -9,7 +9,7 @@ import { createApp } from './create-app.ts';
 
 const PACKAGES = join(import.meta.dirname, '../../../templates/starter/node_modules');
 
-// Three programs run one after the other, which can be slow on a CI runner.
+// Type-checking can be slow on a CI runner.
 vi.setConfig({ testTimeout: 60_000 });
 
 let apps: string;
@@ -35,14 +35,13 @@ const filesIn = (guide: string): ReadonlyMap<string, string> =>
     ]),
   );
 
-/** Runs one of the packages' own programs with Node, and gives what it printed if it failed. */
-const run = (program: string, ...args: readonly string[]): string => {
-  const options = { cwd: app, encoding: 'utf8' } as const;
-  const { status, stdout, stderr } = spawnSync(
-    process.execPath,
-    [join('node_modules', program), ...args],
-    options,
-  );
+/** Gives what the type-checker says about the app, or nothing if it's all right. */
+const typecheck = (): string => {
+  const program = join('node_modules', 'typescript/bin/tsc');
+  const { status, stdout, stderr } = spawnSync(process.execPath, [program], {
+    cwd: app,
+    encoding: 'utf8',
+  });
   return status === 0 ? '' : stdout + stderr;
 };
 
@@ -67,21 +66,12 @@ it('has an app.json that Offtab accepts, with only fields it knows', async () =>
   expect(unknownFields(JSON.parse(text), createJsonSchema() as Schema)).toEqual([]);
 });
 
-it('has an example that type-checks and builds', async () => {
+it('has an example that type-checks', async () => {
   const guide = await readGuide();
   for (const [path, code] of filesIn(guide)) await writeFile(join(app, path), code);
-  const [entry = ''] = /^entry: \{.*\},$/m.exec(guide) ?? [];
-  const config = await readFile(join(app, 'vite.config.ts'), 'utf8');
-  const changed = config.replace(/entry: \{.*?\},/, entry);
-  expect(changed).not.toBe(config);
-  await writeFile(join(app, 'vite.config.ts'), changed);
   await symlink(PACKAGES, join(app, 'node_modules'), 'junction');
 
-  expect(run('typescript/bin/tsc')).toBe('');
-  expect(run('vite/bin/vite.js', 'build')).toBe('');
-  expect(run('vite/bin/vite.js', 'build', '--config', 'vite.backend.config.ts')).toBe('');
-  const built = ['index.css', 'index.js', 'settings.js'];
-  expect(await readdir(join(app, 'ui'))).toEqual(expect.arrayContaining(built));
+  expect(typecheck()).toBe('');
 });
 
 it('reaches Claude Code too', async () => {

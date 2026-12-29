@@ -9,11 +9,10 @@ From the root of this repo:
 
 ```sh
 pnpm install
-pnpm --filter corkboard build
 ```
 
-Copy this folder into your apps folder, or put a symlink to it there. Then turn on **Corkboard** in
-**Manage apps**.
+Put a symlink to this folder in your apps folder, then turn on **Corkboard** in **Manage apps**. A copy
+doesn't work, because the package for its menus is installed in this repo.
 
 - **With the mouse:** drag a note to move it, or click it to edit the text.
 - **From the keyboard:** use Tab to go between notes, Enter to edit, Escape to finish and the arrow
@@ -34,9 +33,7 @@ See [Give your app its own look](../../docs/styling.md#give-your-app-its-own-loo
 
 ## Change it
 
-Run `pnpm --filter corkboard watch`, which builds each time you save. Then
-[restart the app](../../docs/first-app.md#change-it) to see the edit. This needs the symlink,
-because a copy doesn't change.
+After an edit, [restart the app](../../docs/first-app.md#change-it). Offtab builds it and shows the change.
 
 To run the tests, use `pnpm --filter corkboard test`.
 
@@ -51,4 +48,3 @@ To run the tests, use `pnpm --filter corkboard test`.
 - `src/ui/settings.tsx`: the Settings page.
 - `public/fonts/`: [Crayon Libre](https://opengameart.org/node/190289) by GGBotNet, which is in the
   public domain (CC0). It only has the letters of European languages that use the Latin alphabet.
-- `vite.config.ts`: builds the pages into `ui/`.

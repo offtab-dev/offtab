@@ -9,25 +9,21 @@ An app for [Offtab](https://offtab.org), made with TypeScript and React.
 - `src/ui/index.css`: Tailwind with Offtab's theme.
 - `src/backend/index.ts`: the backend, which runs even when the page is closed.
 
-After an edit, build it, then choose **Restart** in Offtab's title bar:
-
-```sh
-npm run build
-```
+After an edit, choose **Restart** in Offtab's title bar. Offtab builds the app and shows the change. If
+there's a mistake, it shows the file and line.
 
 Don't edit `ui/` or `backend/`. Each build replaces them.
 
-`npm run typecheck` checks the types, which building doesn't.
+`npm run typecheck` checks the types, which Offtab doesn't.
 
 To have an AI tool change it, open this folder in one, such as Claude Code or Cursor. `AGENTS.md`
 teaches it how to write Offtab apps.
 
 ## If you don't need a backend
 
-1. Delete `src/backend`, `backend` and `vite.backend.config.ts`.
-2. In `package.json`, change `build` to `vite build`.
-3. In `app.json`, delete `backend` and `permissions`.
-4. In `src/ui/index.tsx`, delete the button and `sayHello`.
+1. Delete `src/backend` and `backend`.
+2. In `app.json`, delete `backend` and `permissions`.
+3. In `src/ui/index.tsx`, delete the button and `sayHello`.
 
 ## Learn more
 

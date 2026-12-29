@@ -9,7 +9,6 @@ From the root of this repo:
 
 ```sh
 pnpm install
-pnpm --filter matchday build
 ```
 
 Copy this folder into your apps folder, or put a symlink to it there. Then turn on **Matchday** in
@@ -32,12 +31,10 @@ If it stops working, Matchday says why. The files to fix are `lib/fpl-source.js`
 
 ## Change it
 
-After an edit, [restart the app](../../docs/first-app.md#change-it) to see it. This needs the symlink,
-because a copy doesn't change.
+After an edit, [restart the app](../../docs/first-app.md#change-it). Offtab builds the pages and shows the
+change. This needs the symlink, because a copy doesn't change.
 
-- **The pages:** run `pnpm --filter matchday watch`, which builds them each time you save.
-- **The backend:** there's nothing to build.
-- **Tests:** run `pnpm --filter matchday test`.
+To run the tests, use `pnpm --filter matchday test`.
 
 ## What's here
 
@@ -50,7 +47,6 @@ because a copy doesn't change.
 - `lib/check-forever.js`: the timer.
 - `src/ui/index.tsx`: the page with the scores.
 - `src/ui/settings.tsx`: the Settings page.
-- `vite.config.ts`: builds the pages into `ui/`.
 
 See [Add a backend](../../docs/backends.md), [Use React](../../docs/react.md) and the
 [App SDK reference](../../docs/app-sdk.md).

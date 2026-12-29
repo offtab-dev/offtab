@@ -9,7 +9,6 @@ From the root of this repo:
 
 ```sh
 pnpm install
-pnpm --filter hello-react build
 ```
 
 Copy this folder into your apps folder, or put a symlink to it there. Then turn on **Hello React** in
@@ -17,9 +16,8 @@ Copy this folder into your apps folder, or put a symlink to it there. Then turn 
 
 ## Change it
 
-Run `pnpm --filter hello-react watch`, which builds each time you save. Then
-[restart the app](../../docs/first-app.md#change-it) to see the edit. This needs the symlink,
-because a copy doesn't change.
+After an edit, [restart the app](../../docs/first-app.md#change-it). Offtab builds it and shows the change.
+This needs the symlink, because a copy doesn't change.
 
 ## What's here
 
@@ -29,6 +27,5 @@ because a copy doesn't change.
 - `src/ui/use-settings.ts`: loads and saves the settings.
 - `src/ui/styles.tsx`: adds the stylesheet to a page.
 - `src/ui/index.css`: Tailwind with Offtab's theme.
-- `vite.config.ts`: builds the pages into `ui/`.
 
 See [Use React](../../docs/react.md) and [Style your app](../../docs/styling.md).

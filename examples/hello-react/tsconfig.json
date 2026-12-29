@@ -3,7 +3,7 @@
   "compilerOptions": {
     "lib": ["ES2023", "DOM"],
     "jsx": "react-jsx",
-    "types": ["vite/client"]
+    "types": ["@offtab/app-sdk/assets"]
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src"]
 }

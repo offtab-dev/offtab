@@ -4,7 +4,7 @@
     "lib": ["ES2024", "DOM"],
     "jsx": "react-jsx",
     "allowJs": true,
-    "types": ["vite/client", "node"]
+    "types": ["@offtab/app-sdk/assets", "node"]
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src"]
 }

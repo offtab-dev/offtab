@@ -1,20 +1,11 @@
-import { symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createApp } from '@offtab/create-app/create-app';
-import { build } from 'vite';
 import { expect, test } from './fixtures';
 import { sidebarLink } from './links';
-import { APP_DIR } from './test-home';
-
-const PACKAGES = join(APP_DIR, '../../templates/starter/node_modules');
 
 test('an app made from the starter template works as it is', async ({ home, window }) => {
-  const root = await createApp('rain-check', join(home.dir, 'offtab-apps'));
-  // The packages `pnpm install` already has, instead of downloading them again.
-  await symlink(PACKAGES, join(root, 'node_modules'), 'junction');
-  for (const config of ['vite.config.ts', 'vite.backend.config.ts']) {
-    await build({ root, configFile: join(root, config), logLevel: 'silent' });
-  }
+  // Nothing is installed or built first.
+  await createApp('rain-check', join(home.dir, 'offtab-apps'));
 
   await window.getByRole('switch', { name: 'Enable Rain check' }).click();
   await window.getByRole('button', { name: 'Turn on' }).click();
