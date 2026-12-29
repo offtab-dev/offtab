@@ -1,0 +1,15 @@
+{
+  "name": "workshop",
+  "version": "1.0.0",
+  "displayName": "Workshop",
+  "description": "Has everything that Offtab can build.",
+  "permissions": { "backend": true },
+  "ui": {
+    "entry": "ui/index.js",
+    "pages": [
+      { "route": "/", "label": "Home" },
+      { "route": "/settings", "label": "Settings", "entryPoint": "ui/settings.js" }
+    ]
+  },
+  "backend": { "entryPoint": "backend/index.js" }
+}

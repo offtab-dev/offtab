@@ -112,6 +112,10 @@ export default defineConfig(
     ...tseslint.configs.disableTypeChecked,
   },
   {
+    files: ['**/*.cjs'],
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
+  {
     files: ['**/e2e/apps/**/*.js', 'examples/**/*.js'],
     languageOptions: { globals: { document: 'readonly' } },
   },

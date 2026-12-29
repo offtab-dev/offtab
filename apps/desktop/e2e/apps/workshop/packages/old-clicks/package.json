@@ -1,0 +1,11 @@
+{
+  "name": "old-clicks",
+  "version": "1.0.0",
+  "description": "A package from before ES modules. Tests copy it into node_modules.",
+  "main": "index.cjs",
+  "exports": {
+    ".": "./index.cjs",
+    "./system": "./system.cjs",
+    "./style.css": "./style.css"
+  }
+}
