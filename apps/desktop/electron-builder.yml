@@ -7,6 +7,9 @@ extraMetadata:
   # Windows names the install folder after it.
   name: offtab
 
+# Adds esbuild, which builds people's apps.
+afterPack: build/add-esbuild.ts
+
 files:
   - out/**
   - resources/**

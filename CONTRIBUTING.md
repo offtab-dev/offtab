@@ -155,6 +155,8 @@ pnpm package AppImage
 - The settings are in `apps/desktop/electron-builder.yml`.
 - The app icon is `build/icon.svg`, and `build/icon-mac.svg` with macOS's margin. After a change, export
   the PNG files again. `resources/icon.png` is the 512-pixel one.
+- esbuild is a program for one system and processor, so `build/add-esbuild.ts` puts the right one in each
+  installer. The macOS ones are for two processors: run `pnpm install --cpu=x64 --cpu=arm64` first.
 - Packages from npm are bundled into the app, with their licences. Add the licence of a new font to
   `extraResources`.
 - Never use `--no-sandbox`. See [Install Offtab](docs/install.md#if-the-appimage-doesnt-start).

@@ -4,6 +4,7 @@
     "types": ["node", "vite/types/importMeta.d.ts"]
   },
   "include": [
+    "build",
     "electron.vite.config.ts",
     "playwright.config.ts",
     "shared-modules-plugin.ts",
