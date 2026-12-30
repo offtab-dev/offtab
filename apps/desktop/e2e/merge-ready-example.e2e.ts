@@ -97,6 +97,7 @@ test("merge-ready's settings test a token, and never show it", async ({ home, wi
   await answerWith(window, { login: null, checkedAt: null, problem });
   await main.getByLabel('Token').fill('made-up-token');
   await main.getByRole('button', { name: 'Save' }).click();
+  await expect(main.getByText('Saved', { exact: true })).toBeVisible();
   await expect(main.getByRole('status')).toHaveText(problem);
   expect(await main.innerHTML()).not.toContain('made-up-token');
 
