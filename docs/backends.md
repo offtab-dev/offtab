@@ -313,6 +313,9 @@ Python 3.10 or newer must be installed. Offtab uses the first of these that fits
 2. If your app has a `.venv` that works, Offtab uses that.
 3. Otherwise, it uses the computer's Python.
 
+To install packages, Offtab uses the computer's pip. Some systems leave pip out: on Ubuntu, it's in the
+`python3-pip` package.
+
 If `requirements.txt` points to other files, folders or URLs, Offtab installs it each time the
 backend starts.
 

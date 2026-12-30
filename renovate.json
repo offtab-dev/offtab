@@ -8,6 +8,11 @@
   "lockFileMaintenance": { "enabled": true, "schedule": ["before 6am on monday"] },
   "packageRules": [
     {
+      "description": "pnpm 12 is a separate program for each system, so Offtab can't run it on Electron.",
+      "matchPackageNames": ["pnpm"],
+      "allowedVersions": "<11"
+    },
+    {
       "groupName": "non-major dependencies",
       "matchUpdateTypes": ["minor", "patch"]
     },

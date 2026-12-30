@@ -159,6 +159,8 @@ pnpm package AppImage
   installer. The macOS ones are for two processors: run `pnpm install --cpu=x64 --cpu=arm64` first.
 - Packages from npm are bundled into the app, with their licences. Add the licence of a new font to
   `extraResources`.
+- pnpm goes in the installers as it is, to install apps' npm packages. Keep it on version 10: version 12 is
+  a separate program for each system.
 - Never use `--no-sandbox`. See [Install Offtab](docs/install.md#if-the-appimage-doesnt-start).
 
 ## Dependencies

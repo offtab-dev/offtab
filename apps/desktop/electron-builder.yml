@@ -17,6 +17,13 @@ files:
   - '!node_modules/**'
   - '!out/*/licences.md'
 extraResources:
+  # Installs apps' npm packages. Node runs it, so it can't be in the app's archive.
+  - from: node_modules/pnpm
+    to: pnpm
+    filter:
+      - '**/*'
+      # Offtab doesn't use these programs. See `pnpm-runner.ts`.
+      - '!**/*.node'
   # The packages in `out`, whose licences must be included.
   - from: out/main/licences.md
     to: licences/main.md
