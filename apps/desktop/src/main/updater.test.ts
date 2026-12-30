@@ -50,6 +50,8 @@ describe('check', () => {
     });
     source.download.mockReturnValue(download);
 
+    const listener = vi.fn();
+    updater.onChange(listener);
     const checking = updater.check();
     await vi.waitFor(() => {
       expect(updater.getStatus()).toEqual({ state: 'downloading', version: '0.2.0' });
@@ -57,6 +59,7 @@ describe('check', () => {
     finishDownload();
     await checking;
     expect(updater.getStatus()).toEqual({ state: 'ready', version: '0.2.0' });
+    expect(listener).toHaveBeenLastCalledWith({ state: 'ready', version: '0.2.0' });
   });
 
   it('does one check at a time', async () => {

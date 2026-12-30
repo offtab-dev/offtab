@@ -10,6 +10,7 @@ import { CommandPalette } from '../palette/command-palette';
 import { useCoreCommands } from '../palette/use-core-commands';
 import { usePaletteShortcut } from '../palette/use-palette-shortcut';
 import { initTheme } from '../theme/theme-store';
+import { useUpdatesStore } from '../updates/updates-store';
 import { Sidebar } from './sidebar';
 import { initSidebar } from './sidebar-store';
 import { TitleBar } from './title-bar';
@@ -24,6 +25,7 @@ export const appShellLoader = async () => {
     useNotificationsStore.getState().refresh(),
     useBackendsStore.getState().refresh(),
     useNavBadgeStore.getState().refresh(),
+    useUpdatesStore.getState().refresh(),
   ]);
   if (useAppsStore.getState().directory?.state !== 'ready') return redirect('/welcome');
 
@@ -42,6 +44,7 @@ export const AppShell = () => {
   usePolling(useNotificationsStore((state) => state.refresh));
   usePolling(useBackendsStore((state) => state.refresh));
   usePolling(useNavBadgeStore((state) => state.refresh));
+  usePolling(useUpdatesStore((state) => state.refresh));
 
   return (
     <div className="flex h-full">

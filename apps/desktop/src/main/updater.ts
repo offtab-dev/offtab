@@ -1,4 +1,3 @@
-import { setTimeout as sleep } from 'node:timers/promises';
 import type { UpdateStatus } from '../shared/update-status';
 import type { Logger } from './logger';
 
@@ -19,6 +18,8 @@ export interface UpdateSource {
 
 export interface Updater {
   readonly getStatus: () => UpdateStatus;
+  /** Calls `listener` each time the status changes. */
+  readonly onChange: (listener: (status: UpdateStatus) => void) => void;
   /** Looks for a newer version and downloads it. Never throws: the status says if it failed. */
   readonly check: () => Promise<void>;
   /** Stops apps, installs the update and opens it. Does nothing until one is ready. Never throws. */
@@ -54,29 +55,50 @@ const findAndDownload = async (
   setStatus({ state: 'ready', version });
 };
 
+const showStatus = (): Promise<void> =>
+  new Promise((resolve) => {
+    setTimeout(resolve, SHOW_STATUS_MS);
+  });
+
+const createStatus = (initial: UpdateStatus, logger: Logger) => {
+  const listeners: ((status: UpdateStatus) => void)[] = [];
+  let status = initial;
+  return {
+    get: () => status,
+    set: (next: UpdateStatus): void => {
+      status = next;
+      for (const listener of listeners) listener(next);
+      logger.info('Update status', next);
+    },
+    onChange: (listener: (status: UpdateStatus) => void): void => {
+      listeners.push(listener);
+    },
+  };
+};
+
 export const createUpdater = (deps: UpdaterDeps): Updater => {
   const { source, logger } = deps;
-  let status: UpdateStatus = source ? { state: 'idle', checkedAt: null } : { state: 'off' };
-  const setStatus = (next: UpdateStatus): void => {
-    status = next;
-    logger.info('Update status', next);
-  };
+  const status = createStatus(
+    source ? { state: 'idle', checkedAt: null } : { state: 'off' },
+    logger,
+  );
 
   const check = async (): Promise<void> => {
-    if (!source || !canCheck(status)) return;
+    if (!source || !canCheck(status.get())) return;
     try {
-      await findAndDownload(source, setStatus);
+      await findAndDownload(source, status.set);
     } catch (error) {
       logger.warn("Offtab couldn't get an update", error);
-      setStatus({ state: 'failed' });
+      status.set({ state: 'failed' });
     }
   };
 
   const install = async (): Promise<void> => {
-    if (!source || status.state !== 'ready') return;
-    setStatus({ state: 'installing', version: status.version });
+    const current = status.get();
+    if (!source || current.state !== 'ready') return;
+    status.set({ state: 'installing', version: current.version });
     try {
-      await Promise.all([deps.stopApps(), sleep(SHOW_STATUS_MS)]);
+      await Promise.all([deps.stopApps(), showStatus()]);
       await source.install();
     } catch (error) {
       logger.error("Offtab couldn't install an update", error);
@@ -85,7 +107,8 @@ export const createUpdater = (deps: UpdaterDeps): Updater => {
   };
 
   return {
-    getStatus: () => status,
+    getStatus: status.get,
+    onChange: status.onChange,
     check,
     install,
     keepChecking: () => {

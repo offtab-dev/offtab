@@ -1,10 +1,7 @@
 import { Menu, nativeImage, Tray } from 'electron';
 import { resourcePath } from './resources';
-
-interface TrayActions {
-  readonly open: () => void;
-  readonly quit: () => void;
-}
+import { trayMenu } from './tray-menu';
+import type { TrayActions } from './tray-menu';
 
 const trayIcon = (hasUnread: boolean): Electron.NativeImage => {
   const name = hasUnread ? 'trayUnread' : 'tray';
@@ -13,18 +10,19 @@ const trayIcon = (hasUnread: boolean): Electron.NativeImage => {
   return nativeImage.createFromPath(resourcePath(file));
 };
 
-export const createTray = ({ open, quit }: TrayActions): Tray => {
+/** Shows the menu, with an item for an update once one is ready. */
+export const setTrayMenu = (tray: Tray, actions: TrayActions, isUpdateReady: boolean): void => {
+  // An update can still finish downloading while Offtab quits.
+  if (tray.isDestroyed()) return;
+  tray.setContextMenu(Menu.buildFromTemplate(trayMenu(actions, isUpdateReady)));
+};
+
+export const createTray = (actions: TrayActions): Tray => {
   const tray = new Tray(trayIcon(false));
   tray.setToolTip('Offtab');
-  tray.setContextMenu(
-    Menu.buildFromTemplate([
-      { label: 'Open Offtab', click: open },
-      { type: 'separator' },
-      { label: 'Quit', click: quit },
-    ]),
-  );
+  setTrayMenu(tray, actions, false);
   // Windows and some Linux trays send clicks; AppIndicator trays only show the menu.
-  tray.on('click', open);
+  tray.on('click', actions.open);
   return tray;
 };
 

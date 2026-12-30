@@ -1,6 +1,7 @@
 import { LayoutGrid, Settings } from 'lucide-react';
 import { useMatch } from 'react-router';
 import { NotificationsButton } from '../notifications/notifications-button';
+import { UpdateButton } from '../updates/update-button';
 import { NavItem } from './nav-item';
 import { SearchButton } from './search-button';
 import { SidebarApps } from './sidebar-apps';
@@ -31,6 +32,7 @@ export const Sidebar = ({ platform }: SidebarProps) => {
       <SidebarApps isCollapsed={isCollapsed} />
 
       <div className="mt-auto flex shrink-0 flex-col gap-0.5 pt-2">
+        <UpdateButton isCollapsed={isCollapsed} />
         <NavItem
           to="/apps"
           label="Manage apps"
