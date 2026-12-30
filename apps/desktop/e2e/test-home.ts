@@ -37,6 +37,7 @@ export const createTestHome = async (): Promise<TestHome> => {
     dir,
     env: { ...env, HOME: dir, USERPROFILE: dir },
     userDataArg: `--user-data-dir=${join(dir, 'electron')}`,
-    remove: () => rm(dir, { recursive: true, force: true }),
+    // A killed Electron's helpers can still be writing here.
+    remove: () => rm(dir, { recursive: true, force: true, maxRetries: 5 }),
   };
 };
