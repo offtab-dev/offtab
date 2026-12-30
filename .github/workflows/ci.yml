@@ -4,12 +4,15 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The release workflow runs all of this too.
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # Called from a release, `github.workflow` is the release's name, so it doesn't cancel CI on main.
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:

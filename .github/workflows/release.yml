@@ -1,0 +1,93 @@
+name: Release
+
+# A version tag gets a release ready. The Run workflow button is a rehearsal, which publishes nothing.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check the version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Every commit, to see if this one is on main.
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+        with:
+          cache: false
+
+      - name: Check the tag is on main
+        if: github.ref_type == 'tag'
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+
+      - name: Check the tag matches the versions
+        if: github.ref_type == 'tag'
+        run: node scripts/check-release.ts "$GITHUB_REF_NAME"
+
+  tests:
+    name: CI
+    needs: check
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    name: Build (${{ matrix.os }})
+    needs: check
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            program: linux-unpacked/offtab
+          # This runner has Apple silicon, so it can only try that version.
+          - os: macos-latest
+            program: mac-arm64/Offtab.app/Contents/MacOS/Offtab
+          - os: windows-latest
+            program: win-unpacked/Offtab.exe
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          cache: false
+
+      - name: Install rpmbuild (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install --yes rpm
+
+      # One job makes both macOS versions, so that `latest-mac.yml` lists both.
+      - name: Install esbuild for both processors (macOS)
+        if: runner.os == 'macOS'
+        run: pnpm install --frozen-lockfile --cpu=x64 --cpu=arm64
+
+      - name: Make the installers
+        run: pnpm package
+
+      - name: List the files
+        run: ls -l apps/desktop/dist
+        shell: bash
+
+      # As in ci.yml.
+      - name: Allow sandboxes (Linux)
+        if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: Try the packaged app
+        working-directory: apps/desktop
+        env:
+          OFFTAB_PROGRAM: ${{ github.workspace }}/apps/desktop/dist/${{ matrix.program }}
+        run: ${{ runner.os == 'Linux' && 'xvfb-run -a' || '' }} pnpm exec playwright test add-app
+
+      - name: Upload Playwright results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: packaged-results-${{ matrix.os }}
+          path: apps/desktop/test-results/
+          if-no-files-found: ignore

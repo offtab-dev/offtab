@@ -1,5 +1,9 @@
 name: Set up
 description: Install pnpm, Node from .nvmrc and the locked dependencies.
+inputs:
+  cache:
+    description: Whether to keep pnpm's downloads for the next run. Not for releases, which must not use files from another run.
+    default: 'true'
 runs:
   using: composite
   steps:
@@ -9,7 +13,7 @@ runs:
     - uses: actions/setup-node@v7
       with:
         node-version-file: .nvmrc
-        cache: pnpm
+        cache: ${{ inputs.cache == 'true' && 'pnpm' || '' }}
 
     - run: pnpm install --frozen-lockfile
       shell: bash
