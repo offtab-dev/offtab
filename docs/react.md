@@ -17,15 +17,8 @@ JSX has to be built before it can run. Offtab does that for you.
 
 ## Start from the template
 
-This makes an app in TypeScript and React, with a page and a backend. Run it in a copy of Offtab's
-source, after `pnpm install` there:
-
-```sh
-pnpm new-app rain-check
-```
-
-It puts the app in your apps folder and installs its packages. Then turn it on in **Manage apps**. To
-put it somewhere else, add `--to` and a folder.
+Open **Manage apps**, choose **Add app** and type a name. Offtab makes an app in TypeScript and React, with
+a page and a backend, in your apps folder. It works as it is, with nothing to install. Turn it on to see it.
 
 The app's `README.md` says what each file is for. Its `AGENTS.md` teaches AI tools, such as Claude Code
 or Cursor, to write Offtab apps. The [Hello React example](../examples/hello-react) also has a Settings

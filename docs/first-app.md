@@ -1,9 +1,20 @@
 # Make your first app
 
-You'll make **Stretch**, an app that reminds you to stand up, even while its page is closed. It has
-three files and needs no build tools. Each part gives you something that works.
-
 Offtab has no installer yet, so [run it from the source](../README.md#develop) first.
+
+## The quick way
+
+1. Open **Manage apps** and choose **Add app**.
+2. Type a name, then choose **Create**. Offtab makes a small app that works, with a page and a backend.
+3. Build it with an AI tool: choose **Copy prompt**, open the app's folder in the tool, and paste. Say what
+   you want in place of `[describe your app]`. Or [edit the files yourself](react.md#start-from-the-template).
+4. Turn the app on in **Manage apps**. After each edit, choose **Restart** in the title bar.
+
+## Learn how an app works
+
+The rest of this page makes an app by hand, to show what each part does. You'll make **Stretch**, which
+reminds you to stand up, even while its page is closed. It has three files and needs no build tools. Each
+part gives you something that works.
 
 ## 1. Add a page
 
@@ -240,8 +251,8 @@ First, look at the app's log. Open **Manage apps** and choose your app.
   [Merge Ready](../examples/merge-ready) uses a secret token.
   [Focus Timer](../examples/focus-timer) and [Corkboard](../examples/corkboard) have their own look.
 - See every field of `app.json`, with its colours and icons, in the [reference](app-json.md).
-- [Use TypeScript and React](react.md#start-from-the-template) for bigger apps. One command makes one
-  to start from.
+- [Use TypeScript and React](react.md#start-from-the-template) for bigger apps. **Add app** makes one to
+  start from.
 - Use the theme, open other pages and show a badge with the [SDK](app-sdk.md).
 - [Handle errors](app-sdk.md#when-a-call-fails), such as when the user turns off a permission.
 - [Style your app](styling.md) to match Offtab.

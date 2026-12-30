@@ -143,6 +143,17 @@ or remove a failing test; don't leave it failing.
 No code inside strings. Put test apps and scripts in real files, such as in
 `apps/desktop/e2e/apps`, so they're highlighted, formatted and checked.
 
+## Make an app from the source
+
+**Add app** in Offtab makes an app from `templates/starter`. This does the same from a terminal, and also
+installs the packages that check the app's types:
+
+```sh
+pnpm new-app rain-check
+```
+
+It puts the app in your apps folder. To put it somewhere else, add `--to` and a folder.
+
 ## Make an installer
 
 `pnpm package` makes the installers for the system you're on, in `apps/desktop/dist`. On Linux, the
