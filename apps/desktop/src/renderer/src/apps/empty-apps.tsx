@@ -1,10 +1,23 @@
 import { Button, EmptyState } from '@offtab/app-sdk';
 import { useNavigate } from 'react-router';
-import { OpenAppsFolderButton } from './manage-apps-header';
+import { AddAppButton, OpenAppsFolderButton } from './manage-apps-header';
 
-export const NoApps = ({ path }: { readonly path: string }) => (
-  <EmptyState title="No apps yet" actions={<OpenAppsFolderButton />}>
-    Copy an app's folder into <span className="font-mono text-text">{path}</span>.
+interface NoAppsProps {
+  readonly path: string;
+  readonly onAdd: () => void;
+}
+
+export const NoApps = ({ path, onAdd }: NoAppsProps) => (
+  <EmptyState
+    title="No apps yet"
+    actions={
+      <div className="flex gap-2">
+        <OpenAppsFolderButton />
+        <AddAppButton variant="primary" onClick={onAdd} />
+      </div>
+    }
+  >
+    Add a new app, or copy an app's folder into <span className="font-mono text-text">{path}</span>.
   </EmptyState>
 );
 

@@ -1,5 +1,8 @@
+import { manifestSchema } from '@offtab/manifest/manifest-schema';
 import { expect, it } from 'vitest';
 import { findNameProblem, toAppName } from './new-app-name';
+
+const isAllowed = (name: string): boolean => manifestSchema.shape.name.safeParse(name).success;
 
 it.each([
   ['Rain check', 'rain-check'],
@@ -9,6 +12,7 @@ it.each([
 ])('makes a name from "%s"', (typed, name) => {
   expect(toAppName(typed)).toBe(name);
   expect(findNameProblem(name)).toBeUndefined();
+  expect(isAllowed(name)).toBe(true);
 });
 
 it.each(['', '!!!', '3D viewer', '天気'])('says why "%s" does not work', (typed) => {
@@ -16,6 +20,9 @@ it.each(['', '!!!', '3D viewer', '天気'])('says why "%s" does not work', (type
 });
 
 it('says when a name is too long', () => {
-  expect(findNameProblem(toAppName('x'.repeat(64)))).toBeUndefined();
-  expect(findNameProblem(toAppName('x'.repeat(65)))).toBe('That name is too long.');
+  const longest = 'x'.repeat(64);
+  expect(findNameProblem(longest)).toBeUndefined();
+  expect(isAllowed(longest)).toBe(true);
+  expect(findNameProblem(`${longest}x`)).toBe('That name is too long.');
+  expect(isAllowed(`${longest}x`)).toBe(false);
 });

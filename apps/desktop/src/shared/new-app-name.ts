@@ -1,4 +1,5 @@
-import { manifestSchema } from '@offtab/manifest/manifest-schema';
+/** The longest `name` that `app.json` can have. Its schema is too big to load in the window for this. */
+const MAX_LENGTH = 64;
 
 /** The app's name in `app.json`, from what the user typed. Gives `rain-check` for "Rain check". */
 export const toAppName = (typed: string): string =>
@@ -13,6 +14,6 @@ export const toAppName = (typed: string): string =>
 /** Why `toAppName` gave a name that an app can't have. */
 export const findNameProblem = (name: string): string | undefined => {
   if (!/^[a-z]/.test(name)) return 'Start the name with a letter from A to Z.';
-  if (!manifestSchema.shape.name.safeParse(name).success) return 'That name is too long.';
+  if (name.length > MAX_LENGTH) return 'That name is too long.';
   return undefined;
 };

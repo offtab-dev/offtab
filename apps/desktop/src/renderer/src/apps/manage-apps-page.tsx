@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import type { AppSummary } from '../../../shared/app-summary';
+import { AddAppDialog } from './add-app-dialog';
 import { useAppSwitchStore } from './app-switch-store';
 import { AppTile } from './app-tile';
 import { useAppsStore } from './apps-store';
@@ -50,20 +52,37 @@ const AppGrid = ({ apps }: { readonly apps: readonly AppSummary[] }) => {
 
 export const ManageAppsPage = () => {
   const { apps, wasReset, directory } = useAppsStore();
+  const [isAdding, setIsAdding] = useState(false);
   if (!apps || !directory) return null;
 
   const present = apps.filter((app) => app.state !== 'missing');
   const missing = apps.filter((app) => app.state === 'missing');
   const { path } = directory;
+  const isReady = directory.state === 'ready';
+  const add = (): void => {
+    setIsAdding(true);
+  };
 
   return (
     <div className="flex max-w-270 flex-col gap-5 px-7 pt-2 pb-7">
-      <ManageAppsHeader path={path} hasApps={present.length > 0} />
+      <ManageAppsHeader
+        path={path}
+        hasApps={present.length > 0}
+        onAdd={isReady ? add : undefined}
+      />
       {wasReset && <LostListNotice />}
-      {directory.state !== 'ready' && <AppsDirectoryGone path={path} />}
-      {directory.state === 'ready' && present.length === 0 && <NoApps path={path} />}
+      {!isReady && <AppsDirectoryGone path={path} />}
+      {isReady && present.length === 0 && <NoApps path={path} onAdd={add} />}
       <AppGrid apps={present} />
       <MissingApps apps={missing} />
+      {isAdding && (
+        <AddAppDialog
+          directory={path}
+          onClose={() => {
+            setIsAdding(false);
+          }}
+        />
+      )}
     </div>
   );
 };
