@@ -78,6 +78,12 @@ export const ipcContract = {
     /** `wasReset` means `apps.json` was corrupt, so every app is new again. */
     response: z.object({ apps: z.array(appSummarySchema), wasReset: z.boolean() }),
   },
+  /** Makes a new app from the starter template. `displayName` is what the user typed. */
+  'apps.create': {
+    request: z.object({ displayName: z.string() }),
+    /** `location` is the app's folder, for display. */
+    response: z.object({ name: z.string(), location: z.string() }),
+  },
   'apps.rescan': { request: z.undefined(), response: z.undefined() },
   'apps.showInFolder': { request: z.object({ folder: z.string() }), response: z.undefined() },
   /** Forgets an app whose folder has gone. */

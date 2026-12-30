@@ -1,11 +1,13 @@
-import { join } from 'node:path';
-import { createApp } from '@offtab/create-app/create-app';
+import type { OfftabApi } from '../src/preload';
 import { expect, test } from './fixtures';
 import { sidebarLink } from './links';
 
-test('an app made from the starter template works as it is', async ({ home, window }) => {
+test('an app made from the starter template works as it is', async ({ window }) => {
   // Nothing is installed or built first.
-  await createApp('rain-check', join(home.dir, 'offtab-apps'));
+  await window.evaluate(async () => {
+    const { offtab } = globalThis as unknown as { offtab: OfftabApi };
+    await offtab.invoke('apps.create', { displayName: 'Rain check' });
+  });
 
   await window.getByRole('switch', { name: 'Enable Rain check' }).click();
   await window.getByRole('button', { name: 'Turn on' }).click();

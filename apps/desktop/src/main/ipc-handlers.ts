@@ -18,10 +18,12 @@ import { IpcDispatcher } from './ipc-dispatcher';
 import type { AccessCheck } from './ipc-dispatcher';
 import { showKeyringHintOnce } from './keyring-hint';
 import type { Logger } from './logger';
+import { createAddApp } from './new-app';
 import { handleNetwork } from './network-handlers';
 import { handleNotifications } from './notification-handlers';
 import type { NotificationStore } from './notification-store';
 import type { Notifier } from './notifier';
+import { starterTemplate } from './resources';
 import { handleSandbox } from './sandbox-handlers';
 import { secretCipher } from './secret-cipher';
 import { sendRequest } from './send-request';
@@ -98,7 +100,8 @@ export const createDispatcher = ({
   const dispatcher = createLoggingDispatcher(createPermissionCheck(permissionDeps), logger);
   handleAppInfo(dispatcher);
   const badges = createBadges(apps.catalogue);
-  handleApps(dispatcher, apps, badges);
+  const addApp = createAddApp({ appsDirectory, ...apps, template: starterTemplate() });
+  handleApps(dispatcher, { apps, addApp, badges });
   const storage = createAppStorage({ catalogue: apps.catalogue, dataRoot: APP_DATA_DIR });
   const secrets = createAppSecrets({
     cipher: secretCipher,

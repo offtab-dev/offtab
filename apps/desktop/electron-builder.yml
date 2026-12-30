@@ -24,6 +24,12 @@ extraResources:
       - '**/*'
       # Offtab doesn't use these programs. See `pnpm-runner.ts`.
       - '!**/*.node'
+  # What new apps are made from.
+  - from: ../../templates/starter
+    to: starter
+    filter:
+      - '**/*'
+      - '!node_modules/**'
   # The packages in `out`, whose licences must be included.
   - from: out/main/licences.md
     to: licences/main.md

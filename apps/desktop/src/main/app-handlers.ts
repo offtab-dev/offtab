@@ -8,6 +8,7 @@ import type { Backends } from './backends';
 import type { Badges } from './badges';
 import type { InstalledApps } from './installed-apps';
 import type { IpcDispatcher } from './ipc-dispatcher';
+import type { AddApp } from './new-app';
 import type { Sandbox } from './sandbox';
 import { stampUiFolder } from './ui-stamp';
 import { OfftabError } from '../shared/errors';
@@ -51,12 +52,22 @@ const handleRestart = (
   });
 };
 
-export const handleApps = (dispatcher: IpcDispatcher, apps: Apps, badges: Badges): void => {
+interface AppHandlerDeps {
+  readonly apps: Apps;
+  readonly addApp: AddApp;
+  readonly badges: Badges;
+}
+
+export const handleApps = (
+  dispatcher: IpcDispatcher,
+  { apps, addApp, badges }: AppHandlerDeps,
+): void => {
   const { catalogue, lifecycle, installedApps } = apps;
   dispatcher.handle('apps.list', () => ({
     apps: [...catalogue.list()],
     wasReset: installedApps.wasReset,
   }));
+  dispatcher.handle('apps.create', ({ displayName }) => addApp(displayName));
   dispatcher.handle('apps.rescan', () => catalogue.refresh());
   handleApprovals(dispatcher, lifecycle);
   handleRestart(dispatcher, apps);
