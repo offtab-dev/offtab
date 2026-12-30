@@ -11,3 +11,7 @@ ignoredBuiltDependencies:
   - lefthook
   # Only for a Windows installer that Offtab doesn't make.
   - electron-winstaller
+
+overrides:
+  # electron-builder asks for tar 7, whose security holes are only fixed in 8. Its version 27 uses 8 itself.
+  tar@7: 8.2.2
