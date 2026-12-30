@@ -4,6 +4,7 @@ import { app } from 'electron';
 import type { AppUpdater } from 'electron-updater';
 import { createLogger } from './logger';
 import type { Logger } from './logger';
+import { restartAfterFailure } from './restart-after-failure';
 import { createUpdater } from './updater';
 import type { Updater, UpdateSource } from './updater';
 
@@ -36,6 +37,15 @@ const canUpdate = (): boolean => {
   return process.platform !== 'linux' || isInstalledOnLinux();
 };
 
+/** The library reports a failure as an event, before `quitAndInstall` returns. */
+const installNow = (library: AppUpdater): void => {
+  const failures: Error[] = [];
+  library.once('error', (error) => failures.push(error));
+  library.quitAndInstall();
+  const [failure] = failures;
+  if (failure) throw failure;
+};
+
 /** `undefined` when this Offtab can't update itself. */
 const createUpdateSource = (logger: Logger): UpdateSource | undefined => {
   if (!canUpdate()) return undefined;
@@ -52,11 +62,22 @@ const createUpdateSource = (logger: Logger): UpdateSource | undefined => {
       const library = await load();
       await library.downloadUpdate();
     },
+    install: async () => {
+      const library = await load();
+      // The new version can open before this one has closed, and would quit if it saw it.
+      app.releaseSingleInstanceLock();
+      installNow(library);
+    },
   };
 };
 
 /** Updates Offtab from its releases on GitHub. */
-export const createReleaseUpdater = (): Updater => {
+export const createReleaseUpdater = (stopApps: () => Promise<void>): Updater => {
   const logger = createLogger('updates');
-  return createUpdater({ source: createUpdateSource(logger), logger });
+  return createUpdater({
+    source: createUpdateSource(logger),
+    stopApps,
+    restartAfterFailure,
+    logger,
+  });
 };

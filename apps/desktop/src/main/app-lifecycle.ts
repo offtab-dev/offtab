@@ -8,6 +8,7 @@ import { approvalFor, isCovered } from './app-approval';
 import type { AppBackends } from './app-backends';
 import type { AppBuilder } from './app-builder';
 import type { AppCatalogue, UsableApp } from './app-catalogue';
+import { CLOSING_CODE } from './command-runner';
 import type { CommandResult } from './command-runner';
 import type { HookRunner } from './hook-runner';
 import type { InstalledApp, InstalledApps } from './installed-apps';
@@ -47,6 +48,9 @@ const failureMessage = (
   }
   return `${hook} failed. ${log}`;
 };
+
+const isClosing = (error: unknown): boolean =>
+  error instanceof OfftabError && error.code === CLOSING_CODE;
 
 /** Whether the user agreed to what an app asks for, either just now or the last time. */
 const hasAgreed = (
@@ -274,7 +278,10 @@ export class AppLifecycle {
     throw new OfftabError('APP_HOOK_FAILED', failureMessage(name, hook, seconds, result), cause);
   }
 
-  /** Runs a hook as it was approved, for steps that must finish whatever the hook does. */
+  /**
+   * Runs a hook as it was approved, for steps that must finish whatever the hook does. Throws only if
+   * Offtab is closing, so that nothing is saved as done and the hook runs again next time.
+   */
   private async runOrWarn(
     name: string,
     hook: HookName,
@@ -286,6 +293,7 @@ export class AppLifecycle {
     try {
       await this.runOrThrow(app, hook, approved, env);
     } catch (error) {
+      if (isClosing(error)) throw error;
       this.deps.logger.warn('A setup hook failed', { app: name, hook, error });
     }
   }

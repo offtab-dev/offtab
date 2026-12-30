@@ -20,7 +20,6 @@ import { loadAppsDirectory } from './apps-directory';
 import type { AppsDirectory } from './apps-directory';
 import { createBackendKeeper } from './backend-keeper';
 import { createBackends } from './backends';
-import type { Backends } from './backends';
 import { explainSandbox, isSandboxOff } from './chromium-sandbox';
 import { writeClientFiles } from './client-files';
 import { CommandRunner } from './command-runner';
@@ -46,6 +45,7 @@ import { handleOfftabProtocol, registerSchemePrivileges } from './protocol';
 import { createReleaseUpdater } from './release-updater';
 import { createSandbox } from './sandbox';
 import type { Sandbox } from './sandbox';
+import { createAppProcesses, stopAppsOnQuit } from './stop-apps';
 import { createTray, showUnread } from './tray';
 import { canShowTrayIcon } from './tray-support';
 import { siteOf, UI_ENTRY_URL } from './ui-url';
@@ -85,20 +85,6 @@ const applyDevCsp = (serverUrl: string): void => {
   );
 };
 
-/** Stops everything apps are running, giving their backends time to finish. */
-const stopAppsOnQuit = (commands: CommandRunner, backends: Backends): void => {
-  const stopBackends = async (): Promise<void> => {
-    await backends.stopAll();
-    app.exit();
-  };
-  app.on('will-quit', (event) => {
-    commands.stopAll();
-    if (backends.names().length === 0) return;
-    event.preventDefault();
-    void stopBackends();
-  });
-};
-
 const lookForApps = async ({
   catalogue,
   lifecycle,
@@ -121,6 +107,15 @@ const buildEditedApps = async (
     return catalogue.find(name) ?? [];
   });
   await builder.buildChanged(enabled);
+};
+
+const startLookingForApps = async (
+  apps: Parameters<typeof lookForApps>[0],
+  builder: AppBuilder,
+  logger: Logger,
+): Promise<void> => {
+  await buildEditedApps(apps, builder);
+  await keepRefreshing(() => lookForApps(apps), logger);
 };
 
 const startSandbox = async (store: AppStateStore, logger: Logger): Promise<Sandbox> => {
@@ -151,17 +146,16 @@ const startApps = async (
   const clients = await writeClientFiles();
   const binDir = await writeNodeShim(clients);
   const resolvePython = createAppPythonResolver({ commands, sandbox, logger: appsLogger });
+  const forApps = { binDir, clients, callServer, dataRoot: APP_DATA_DIR };
   const backends = createBackends({
+    ...forApps,
     findPython: ({ name, path }, signal) => resolvePython(name, path, signal),
     openLog: logs.openLog,
-    dataRoot: APP_DATA_DIR,
-    binDir,
-    clients,
     keeper: await createBackendKeeper(appsLogger),
     sandbox,
-    callServer,
   });
-  stopAppsOnQuit(commands, backends);
+  const processes = createAppProcesses(commands, backends);
+  stopAppsOnQuit(processes);
   const appBackends = new AppBackends({ backends, catalogue, installedApps, logger: appsLogger });
   const builder = createBuilder(logs.openLog, appsLogger);
   const lifecycle = new AppLifecycle({
@@ -169,13 +163,13 @@ const startApps = async (
     builder,
     catalogue,
     installedApps,
-    hooks: new HookRunner({ commands, binDir, clients, callServer, dataRoot: APP_DATA_DIR }),
+    hooks: new HookRunner({ commands, ...forApps }),
     deleteData: deleteAppData,
     logger: appsLogger,
   });
-  await buildEditedApps({ catalogue }, builder);
-  await keepRefreshing(() => lookForApps({ catalogue, lifecycle, appBackends }), appsLogger);
-  return { catalogue, lifecycle, installedApps, backends, appBackends, builder, sandbox, ...logs };
+  const found = { catalogue, lifecycle, appBackends };
+  await startLookingForApps(found, builder, appsLogger);
+  return { ...found, installedApps, backends, builder, sandbox, processes, ...logs };
 };
 
 const startNotifier = (
@@ -271,7 +265,7 @@ const start = async (): Promise<void> => {
   // Same tick as loadURL, so this runs before the page can make a call.
   const ipcLogger = createLogger('ipc');
   const notifier = startNotifier(apps, notifications, store, window);
-  const updater = createReleaseUpdater();
+  const updater = createReleaseUpdater(apps.processes.stopAll);
   const dispatcher = createDispatcher({
     apps,
     appsDirectory,

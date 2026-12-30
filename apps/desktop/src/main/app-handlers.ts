@@ -10,6 +10,7 @@ import type { InstalledApps } from './installed-apps';
 import type { IpcDispatcher } from './ipc-dispatcher';
 import type { AddApp } from './new-app';
 import type { Sandbox } from './sandbox';
+import type { AppProcesses } from './stop-apps';
 import { stampUiFolder } from './ui-stamp';
 import { OfftabError } from '../shared/errors';
 
@@ -24,6 +25,7 @@ export interface Apps {
   readonly openLog: OpenAppLog;
   readonly logFileOf: (appName: string) => string;
   readonly sandbox: Pick<Sandbox, 'isAvailable'>;
+  readonly processes: AppProcesses;
 }
 
 const handleApprovals = (dispatcher: IpcDispatcher, lifecycle: AppLifecycle): void => {

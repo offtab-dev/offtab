@@ -61,7 +61,7 @@ export const makeNpmTestApp = async (appPath?: string): Promise<NpmTestApp> => {
       modules: (await readdir(join(path, 'node_modules'), { recursive: true })).sort(),
     }),
     close: async () => {
-      commands.stopAll();
+      await commands.stopAll();
       await registry.close();
       await rm(folder, { recursive: true, force: true, maxRetries: 5 });
     },

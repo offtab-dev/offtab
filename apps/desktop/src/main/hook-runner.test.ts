@@ -52,7 +52,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  commands.stopAll();
+  await commands.stopAll();
   callServer.close();
   await rm(folder, { recursive: true, force: true, maxRetries: 5 });
 });
@@ -122,11 +122,19 @@ it('stops running hooks when Offtab quits', async () => {
   await writeEndlessTree();
   const result = run('node tree.cjs');
   const pids = await vi.waitFor(readPids, { timeout: SLOW_TEST_MS });
-  commands.stopAll();
-  expect((await result).outcome).toBe('failed');
+  expect(commands.isBusy()).toBe(true);
+  const refused = expect(result).rejects.toMatchObject({ code: 'OFFTAB_CLOSING' });
+  await commands.stopAll();
+  await refused;
   await vi.waitFor(() => {
     expect(pids.filter(isRunning)).toEqual([]);
   });
+});
+
+it('starts nothing once Offtab is closing', async () => {
+  await commands.stopAll();
+  await expect(run('echo hi > ran')).rejects.toMatchObject({ code: 'OFFTAB_CLOSING' });
+  await expect(readFile(join(folder, 'ran'))).rejects.toThrow('ENOENT');
 });
 
 it("puts Offtab's node first on the PATH", async () => {

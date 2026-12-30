@@ -1,15 +1,24 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CHECK_INTERVAL_MS, createUpdater } from './updater';
+import { CHECK_INTERVAL_MS, createUpdater, SHOW_STATUS_MS } from './updater';
 
 const logger = { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() };
 const NOW = new Date('2026-12-30T14:05:00Z');
 
 const createTestUpdater = () => {
+  const steps: string[] = [];
+  const step = (name: string) => () => {
+    steps.push(name);
+    return Promise.resolve();
+  };
+  const stopApps = vi.fn(step('stop apps'));
+  const restartAfterFailure = vi.fn(step('restart'));
   const source = {
     findNewer: vi.fn<() => Promise<string | null>>().mockResolvedValue(null),
     download: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
+    install: vi.fn(step('install')),
   };
-  return { source, updater: createUpdater({ source, logger }) };
+  const updater = createUpdater({ source, stopApps, restartAfterFailure, logger });
+  return { source, steps, stopApps, updater };
 };
 
 beforeEach(() => {
@@ -81,9 +90,70 @@ describe('check', () => {
   });
 
   it('does nothing when Offtab has no updates', async () => {
-    const updater = createUpdater({ source: undefined, logger });
+    const nothing = () => Promise.resolve();
+    const deps = { stopApps: nothing, restartAfterFailure: nothing, logger };
+    const updater = createUpdater({ source: undefined, ...deps });
     await updater.check();
+    await updater.install();
     expect(updater.getStatus()).toEqual({ state: 'off' });
+  });
+});
+
+describe('install', () => {
+  const createReadyUpdater = async () => {
+    const test = createTestUpdater();
+    test.source.findNewer.mockResolvedValue('0.2.0');
+    await test.updater.check();
+    return test;
+  };
+
+  it('installs once every app has stopped', async () => {
+    const { steps, stopApps, updater } = await createReadyUpdater();
+    let finishStopping = (): void => undefined;
+    stopApps.mockReturnValue(
+      new Promise<void>((resolve) => {
+        finishStopping = resolve;
+      }),
+    );
+    const installing = updater.install();
+    expect(updater.getStatus()).toEqual({ state: 'installing', version: '0.2.0' });
+    await vi.advanceTimersByTimeAsync(SHOW_STATUS_MS * 2);
+    expect(steps).toEqual([]);
+
+    finishStopping();
+    await installing;
+    expect(steps).toEqual(['install']);
+  });
+
+  it('gives the window time to show it', async () => {
+    const { steps, updater } = await createReadyUpdater();
+    const installing = updater.install();
+    await vi.advanceTimersByTimeAsync(SHOW_STATUS_MS - 1);
+    expect(steps).toEqual(['stop apps']);
+    await vi.advanceTimersByTimeAsync(1);
+    await installing;
+    expect(steps).toEqual(['stop apps', 'install']);
+  });
+
+  it('opens this version again if the install fails', async () => {
+    const { source, steps, updater } = await createReadyUpdater();
+    source.install.mockRejectedValue(new Error('The user cancelled'));
+    const installing = updater.install();
+    await vi.advanceTimersByTimeAsync(SHOW_STATUS_MS);
+    await installing;
+    expect(steps).toEqual(['stop apps', 'restart']);
+  });
+
+  it('does nothing until an update is ready, or a second time', async () => {
+    const { steps, updater } = createTestUpdater();
+    await updater.install();
+    expect(steps).toEqual([]);
+
+    const ready = await createReadyUpdater();
+    const both = Promise.all([ready.updater.install(), ready.updater.install()]);
+    await vi.advanceTimersByTimeAsync(SHOW_STATUS_MS);
+    await both;
+    expect(ready.steps).toEqual(['stop apps', 'install']);
   });
 });
 

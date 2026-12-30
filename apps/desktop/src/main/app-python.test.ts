@@ -56,7 +56,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   vi.unstubAllEnvs();
-  commands.stopAll();
+  await commands.stopAll();
   await rm(folder, { recursive: true, force: true, maxRetries: 5 });
 });
 

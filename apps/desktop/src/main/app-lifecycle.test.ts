@@ -2,8 +2,10 @@ import { manifestSchema } from '@offtab/manifest/manifest-schema';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { UsableApp } from './app-catalogue';
 import type { AppSummary } from '../shared/app-summary';
+import { OfftabError } from '../shared/errors';
 import { approvalFor } from './app-approval';
 import { AppLifecycle } from './app-lifecycle';
+import { CLOSING_CODE } from './command-runner';
 import type { CommandResult } from './command-runner';
 import type { HookRun } from './hook-runner';
 import type { InstalledApp } from './installed-apps';
@@ -37,6 +39,7 @@ let steps: string[];
 let pendingInHooks: boolean[];
 let runs: HookRun[];
 let results: Partial<Record<string, CommandResult>>;
+let isClosing: boolean;
 let buildResult: () => Promise<void>;
 let lifecycle: AppLifecycle;
 
@@ -55,6 +58,7 @@ beforeEach(() => {
   pendingInHooks = [];
   runs = [];
   results = {};
+  isClosing = false;
   buildResult = () => Promise.resolve();
   setManifest(ALL_HOOKS);
   lifecycle = new AppLifecycle({
@@ -84,6 +88,7 @@ beforeEach(() => {
         runs.push(run);
         steps.push(run.command);
         pendingInHooks.push(lifecycle.findPending('hello') !== undefined);
+        if (isClosing) return Promise.reject(new OfftabError(CLOSING_CODE, 'Offtab is closing.'));
         return Promise.resolve(results[run.hook] ?? { outcome: 'ok' });
       },
     },
@@ -302,6 +307,18 @@ describe('updateChanged', () => {
       expect(saved.get('hello')).toMatchObject({ isEnabled: true, lastSeenVersion: '1.1.0' });
     },
   );
+
+  it('runs onUpdate again if Offtab closed before it finished', async () => {
+    setManifest(ALL_HOOKS, '1.1.0');
+    isClosing = true;
+    await lifecycle.updateChanged();
+    expect(saved.get('hello')).toMatchObject({ lastSeenVersion: '1.0.0' });
+
+    isClosing = false;
+    await lifecycle.updateChanged();
+    expect(updatesRun()).toEqual(['update', 'update']);
+    expect(saved.get('hello')).toMatchObject({ lastSeenVersion: '1.1.0' });
+  });
 
   it('waits for a review when the onUpdate command changed', async () => {
     setManifest({ ...ALL_HOOKS, onUpdate: 'new update' }, '1.1.0');

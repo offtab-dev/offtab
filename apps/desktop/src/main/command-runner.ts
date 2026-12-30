@@ -1,7 +1,8 @@
 import { spawn } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
+import { OfftabError } from '../shared/errors';
 import type { OpenAppLog } from './app-log';
-import { killTree, TREE_OPTIONS } from './process-tree';
+import { killTree, killTreeAndWait, TREE_OPTIONS } from './process-tree';
 import type { Program, Sandbox } from './sandbox';
 
 export interface CommandRun extends Program {
@@ -31,18 +32,24 @@ const describeResult = (result: CommandResult): string => {
   return result.outcome;
 };
 
+/** The code of the error from a command that was stopped, or refused, because Offtab is closing. */
+export const CLOSING_CODE = 'OFFTAB_CLOSING';
+
 /** Runs commands for apps in the sandbox, with their output in each app's log. */
 export class CommandRunner {
   private readonly running = new Set<ChildProcess>();
+  private isClosing = false;
 
   constructor(
     private readonly openLog: OpenAppLog,
     private readonly sandbox: Pick<Sandbox, 'wrap'>,
   ) {}
 
+  /** Throws if Offtab closes before the command has worked. */
   async run(command: CommandRun): Promise<CommandResult> {
     const program = await this.sandbox.wrap(command);
     command.signal?.throwIfAborted();
+    this.checkNotClosing();
     const log = this.openLog(command.appName);
     try {
       log.note(command.label, command.description);
@@ -51,15 +58,25 @@ export class CommandRunner {
         command,
       );
       log.note(command.label, describeResult(result));
+      if (result.outcome !== 'ok') this.checkNotClosing();
       return result;
     } finally {
       log.close();
     }
   }
 
-  /** Stops every running command. Call when Offtab quits, or nothing would enforce their limits. */
-  stopAll(): void {
-    for (const child of this.running) killTree(child);
+  isBusy(): boolean {
+    return this.running.size > 0;
+  }
+
+  /** Stops every running command, and never starts another. Resolves once they've all gone. */
+  async stopAll(): Promise<void> {
+    this.isClosing = true;
+    await Promise.all([...this.running].map(killTreeAndWait));
+  }
+
+  private checkNotClosing(): void {
+    if (this.isClosing) throw new OfftabError(CLOSING_CODE, 'Offtab is closing.');
   }
 
   private start({ program, args, cwd, env }: CommandRun, log: number): ChildProcess {

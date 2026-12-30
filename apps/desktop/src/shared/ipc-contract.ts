@@ -207,6 +207,8 @@ export const ipcContract = {
   'updates.getStatus': { request: z.undefined(), response: updateStatusSchema },
   /** Looks for a newer version, and downloads it. */
   'updates.check': { request: z.undefined(), response: z.undefined() },
+  /** Stops every app, then installs the downloaded update and opens Offtab again. */
+  'updates.install': { request: z.undefined(), response: z.undefined() },
   'ui.setDoNotDisturb': { request: z.object({ isOn: z.boolean() }), response: z.undefined() },
   'ui.setTheme': { request: z.object({ theme: z.enum(THEME_CHOICES) }), response: z.undefined() },
 } as const;

@@ -32,6 +32,13 @@ export const killTree = (child: ChildProcess): void => {
   spawnSync('taskkill', ['/pid', String(pid), '/T', '/F'], { windowsHide: true });
 };
 
+/** Stops a process and everything it started. Resolves once the process has gone. */
+export const killTreeAndWait = async (child: ChildProcess): Promise<void> => {
+  const exited = hasExited(child) ? undefined : once(child, 'exit');
+  killTree(child);
+  await exited;
+};
+
 /**
  * Asks a process to stop, then kills whatever is left of its tree. Windows has no way to ask, so
  * it's killed at once there.
