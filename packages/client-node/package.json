@@ -2,7 +2,7 @@
   "name": "offtab",
   "version": "0.1.0",
   "description": "Lets the Node backend of an Offtab app call Offtab.",
-  "homepage": "https://offtab.org",
+  "homepage": "https://offtab.dev",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/offtab-dev/offtab.git",

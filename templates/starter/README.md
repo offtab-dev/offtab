@@ -1,6 +1,6 @@
 # Starter
 
-An app for [Offtab](https://offtab.org), made with TypeScript and React.
+An app for [Offtab](https://offtab.dev), made with TypeScript and React.
 
 ## Change it
 

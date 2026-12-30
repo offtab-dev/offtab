@@ -1,4 +1,4 @@
-appId: org.offtab.desktop
+appId: dev.offtab.desktop
 productName: Offtab
 copyright: Copyright © 2026 Offtab contributors
 # Uploading is the release workflow's job.
@@ -49,7 +49,7 @@ linux:
   executableName: offtab
   icon: build/icons
   category: Development
-  maintainer: Offtab (https://offtab.org)
+  maintainer: Offtab (https://offtab.dev)
   synopsis: Run your own web apps in one window
   syncDesktopName: true
   artifactName: ${productName}-${version}-${arch}.${ext}

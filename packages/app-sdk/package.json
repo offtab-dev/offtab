@@ -2,7 +2,7 @@
   "name": "@offtab/app-sdk",
   "version": "0.1.0",
   "description": "Components, hooks and types for apps that run in Offtab.",
-  "homepage": "https://offtab.org",
+  "homepage": "https://offtab.dev",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/offtab-dev/offtab.git",

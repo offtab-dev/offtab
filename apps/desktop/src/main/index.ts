@@ -52,7 +52,7 @@ import { watchUnread } from './watch-unread';
 import { applyTheme, currentBackground, keepBackgroundCurrent } from './window-theme';
 
 /** The `appId` in `electron-builder.yml`. */
-const APP_ID = 'org.offtab.desktop';
+const APP_ID = 'dev.offtab.desktop';
 const PRELOAD_PATH = join(import.meta.dirname, '../preload/index.cjs');
 const UI_ROOT = join(import.meta.dirname, '../renderer');
 const APP_LOG_DIR = join(LOG_DIR, 'apps');
