@@ -182,6 +182,39 @@ OFFTAB_PROGRAM="$PWD/dist/linux-unpacked/offtab" pnpm exec playwright test add-a
   a separate program for each system.
 - Never use `--no-sandbox`. See [Install Offtab](docs/install.md#if-the-appimage-doesnt-start).
 
+## Make a release
+
+A version tag makes a draft release on GitHub, with the installers for every system. Until you
+publish it, only people who can change the repo see it.
+
+1. **Rehearse.** On GitHub, open **Actions**, choose **Release**, then **Run workflow** on `main`. It runs
+   every test, makes the installers and tries each packaged app. It keeps nothing.
+2. **Set the version** in the `package.json` of `apps/desktop`, `packages/app-sdk` and
+   `packages/client-node`. They always have the same one, as a new app asks for the packages that match its
+   Offtab.
+3. **Commit and push** to `main`, such as with the message `chore: release 0.1.0`.
+4. **Tag it.** The tag must be `v` and the version:
+
+   ```sh
+   git tag v0.1.0
+   git push origin v0.1.0
+   ```
+
+5. **Check the draft** in **Releases**. Install it on at least one system, then write what's new.
+6. **Publish it.**
+
+A failed test stops a release. If something is wrong before you publish, delete the draft and the tag, fix
+it, then start again from step 3:
+
+```sh
+git push --delete origin v0.1.0
+git tag --delete v0.1.0
+```
+
+Never reuse the tag of a published release. Make a new version instead.
+
+The workflow is `.github/workflows/release.yml`. A new kind of installer must be added to its list of files.
+
 ## Dependencies
 
 Prefer what Node, Electron and the browser already provide. A new runtime dependency needs a
