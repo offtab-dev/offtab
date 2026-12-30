@@ -157,10 +157,18 @@ It puts the app in your apps folder. To put it somewhere else, add `--to` and a 
 ## Make an installer
 
 `pnpm package` makes the installers for the system you're on, in `apps/desktop/dist`. On Linux, the
-`.rpm` needs `rpmbuild`, which is in the `rpm` package on Ubuntu. To make only one, add its name:
+`.rpm` needs `rpmbuild`, which is in the `rpm` package on Ubuntu. To make only one, add the system and its name:
 
 ```sh
-pnpm package AppImage
+pnpm package --linux AppImage
+```
+
+To run an end-to-end test on the packaged app, set `OFFTAB_PROGRAM` to its program's full path. Only
+**Add app**'s tests are meant for this:
+
+```sh
+cd apps/desktop
+OFFTAB_PROGRAM="$PWD/dist/linux-unpacked/offtab" pnpm exec playwright test add-app
 ```
 
 - The settings are in `apps/desktop/electron-builder.yml`.

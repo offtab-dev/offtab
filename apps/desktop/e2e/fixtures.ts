@@ -9,10 +9,16 @@ import type { TestHome } from './test-home';
 /** Keeps tests out of the keyring of whoever runs them. */
 const KEYRING_ARGS = process.platform === 'linux' ? ['--password-store=basic'] : [];
 
+/** A packaged Offtab to test, instead of the build in `out`. */
+const { OFFTAB_PROGRAM } = process.env;
+const PROGRAM = OFFTAB_PROGRAM ? { executablePath: OFFTAB_PROGRAM } : {};
+const PROGRAM_ARGS = OFFTAB_PROGRAM ? [] : [APP_DIR];
+
 /** Launches the production build. Playwright turns Chromium's sandbox off on Linux unless asked. */
 export const launchOfftab = (home: TestHome): Promise<ElectronApplication> =>
   electron.launch({
-    args: [APP_DIR, home.userDataArg, ...KEYRING_ARGS],
+    ...PROGRAM,
+    args: [...PROGRAM_ARGS, home.userDataArg, ...KEYRING_ARGS],
     env: home.env,
     chromiumSandbox: true,
     // Playwright pretends the theme is light unless told not to.

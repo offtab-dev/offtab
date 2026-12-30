@@ -1,8 +1,12 @@
 appId: dev.offtab.desktop
 productName: Offtab
 copyright: Copyright © 2026 Offtab contributors
-# Uploading is the release workflow's job.
-publish: null
+# Where Offtab looks for updates. This also makes the `latest*.yml` files, which list a release's files.
+# Uploading is the release workflow's job, so `pnpm package` always has `--publish never`.
+publish:
+  provider: github
+  owner: offtab-dev
+  repo: offtab
 extraMetadata:
   # Windows names the install folder after it.
   name: offtab
