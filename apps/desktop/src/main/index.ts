@@ -43,6 +43,7 @@ import { createNotifier } from './notifier';
 import type { Notifier } from './notifier';
 import { showPopup } from './popup';
 import { handleOfftabProtocol, registerSchemePrivileges } from './protocol';
+import { createReleaseUpdater } from './release-updater';
 import { createSandbox } from './sandbox';
 import type { Sandbox } from './sandbox';
 import { createTray, showUnread } from './tray';
@@ -270,18 +271,21 @@ const start = async (): Promise<void> => {
   // Same tick as loadURL, so this runs before the page can make a call.
   const ipcLogger = createLogger('ipc');
   const notifier = startNotifier(apps, notifications, store, window);
+  const updater = createReleaseUpdater();
   const dispatcher = createDispatcher({
     apps,
     appsDirectory,
     notifications,
     notifier,
     store,
+    updater,
     window,
     logger: ipcLogger,
   });
   registerIpc(dispatcher, isOfftabUrl, ipcLogger);
   callServer.serve(dispatcher);
   letUserReopen(window, notifications, hasTray);
+  updater.keepChecking();
 };
 
 const main = async (): Promise<void> => {

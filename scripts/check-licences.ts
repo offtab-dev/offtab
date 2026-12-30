@@ -14,6 +14,9 @@ const ALLOWED = new Set([
   'OFL-1.1',
 ]);
 
+/** Installed, but not in the app: only js-yaml's command-line tool uses it. */
+const NOT_IN_THE_APP = new Set(['argparse']);
+
 interface LicencedPackage {
   readonly name: string;
   readonly versions: readonly string[];
@@ -25,7 +28,9 @@ const byLicence = JSON.parse(report) as Record<string, readonly LicencedPackage[
 const problems = Object.entries(byLicence)
   .filter(([licence]) => !ALLOWED.has(licence))
   .flatMap(([licence, packages]) =>
-    packages.map((pkg) => `${pkg.name}@${pkg.versions.join(', ')}: ${licence}`),
+    packages
+      .filter(({ name }) => !NOT_IN_THE_APP.has(name))
+      .map(({ name, versions }) => `${name}@${versions.join(', ')}: ${licence}`),
   );
 
 const count = Object.values(byLicence).flat().length;

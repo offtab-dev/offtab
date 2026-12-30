@@ -8,6 +8,7 @@ import { APP_DATA_DIR, APP_SECRETS_DIR } from './app-data';
 import { createAppFetch } from './app-fetch';
 import { createHostCheck, createPermissionCheck } from './app-permissions';
 import { createAppSecrets } from './app-secrets';
+import type { AppSecrets } from './app-secrets';
 import type { AppStateStore } from './app-state';
 import { createAppStorage } from './app-storage';
 import type { AppsDirectory } from './apps-directory';
@@ -28,6 +29,8 @@ import { handleSandbox } from './sandbox-handlers';
 import { secretCipher } from './secret-cipher';
 import { sendRequest } from './send-request';
 import { handleStorage } from './storage-handlers';
+import { handleUpdates } from './update-handlers';
+import type { Updater } from './updater';
 import { applyTheme } from './window-theme';
 
 interface HandlerDeps {
@@ -36,6 +39,7 @@ interface HandlerDeps {
   readonly notifications: NotificationStore;
   readonly notifier: Notifier;
   readonly store: AppStateStore;
+  readonly updater: Updater;
   readonly window: BrowserWindow;
   readonly logger: Logger;
 }
@@ -87,12 +91,22 @@ const handleAppInfo = (dispatcher: IpcDispatcher): void => {
   }));
 };
 
+const createSecrets = (store: AppStateStore): AppSecrets =>
+  createAppSecrets({
+    cipher: secretCipher,
+    secretsRoot: APP_SECRETS_DIR,
+    onWeakSecret: () => {
+      showKeyringHintOnce(store);
+    },
+  });
+
 export const createDispatcher = ({
   apps,
   appsDirectory,
   notifications,
   notifier,
   store,
+  updater,
   window,
   logger,
 }: HandlerDeps): IpcDispatcher => {
@@ -103,13 +117,7 @@ export const createDispatcher = ({
   const addApp = createAddApp({ appsDirectory, ...apps, template: starterTemplate() });
   handleApps(dispatcher, { apps, addApp, badges });
   const storage = createAppStorage({ catalogue: apps.catalogue, dataRoot: APP_DATA_DIR });
-  const secrets = createAppSecrets({
-    cipher: secretCipher,
-    secretsRoot: APP_SECRETS_DIR,
-    onWeakSecret: () => {
-      showKeyringHintOnce(store);
-    },
-  });
+  const secrets = createSecrets(store);
   handleAppCalls(dispatcher, { badges, notifications, notifier, secrets, storage });
   handleStorage(dispatcher, { storage, secrets, catalogue: apps.catalogue });
   const checkHost = createHostCheck(permissionDeps);
@@ -125,5 +133,6 @@ export const createDispatcher = ({
   handleWindow(dispatcher, window);
   handleNotifications(dispatcher, notifications, notifier, store);
   handleUi(dispatcher, store);
+  handleUpdates(dispatcher, updater);
   return dispatcher;
 };

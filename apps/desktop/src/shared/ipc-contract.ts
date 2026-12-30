@@ -8,6 +8,7 @@ import { notificationLimitsSchema } from './notification-limits';
 import { PERMISSION_NAMES } from './permissions';
 import { SANDBOX_LEVELS } from './sandbox-level';
 import { THEME_CHOICES } from './theme';
+import { updateStatusSchema } from './update-status';
 import { webAnswerSchema, webRequestSchema } from './web-request';
 
 /** A number, or a word or two such as "Live". */
@@ -203,6 +204,9 @@ export const ipcContract = {
     request: nameSchema.extend({ request: webRequestSchema }),
     response: webAnswerSchema,
   },
+  'updates.getStatus': { request: z.undefined(), response: updateStatusSchema },
+  /** Looks for a newer version, and downloads it. */
+  'updates.check': { request: z.undefined(), response: z.undefined() },
   'ui.setDoNotDisturb': { request: z.object({ isOn: z.boolean() }), response: z.undefined() },
   'ui.setTheme': { request: z.object({ theme: z.enum(THEME_CHOICES) }), response: z.undefined() },
 } as const;
