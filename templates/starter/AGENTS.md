@@ -363,7 +363,8 @@ export default SettingsPage;
 
 ## What the SDK has
 
-This is all of it. The types are in `node_modules/@offtab/app-sdk/dist` and `node_modules/offtab/dist`.
+This is all of it. After `npm install`, the types are in
+`node_modules/@offtab/app-sdk/dist` and `node_modules/offtab/dist`.
 
 ### On a page, from `@offtab/app-sdk`
 
@@ -418,7 +419,8 @@ Write TypeScript unless the user asks for Python, or the app needs a Python libr
 
 ## Before you say it's done
 
-1. Run `npm run typecheck`, and fix every error.
+1. Run `npm install` if there's no `node_modules` folder. Then run `npm run typecheck`, and fix every error.
+   If this computer has no npm, skip this step and tell the user the types weren't checked.
 2. You can't open Offtab, so ask the user to. The first time, they turn the app on in **Manage apps**. After
    that, they choose **Restart** in the title bar, and **Review permissions** if you added any.
 3. If the build or anything else fails, read the app's log: `~/.offtab/logs/apps/{name}.log`.

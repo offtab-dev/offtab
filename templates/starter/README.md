@@ -14,7 +14,8 @@ there's a mistake, it shows the file and line.
 
 Don't edit `ui/` or `backend/`. Each build replaces them.
 
-`npm run typecheck` checks the types, which Offtab doesn't.
+Offtab doesn't check types. To check them, run `npm install` once, then `npm run typecheck`. Your editor
+uses the same packages.
 
 To have an AI tool change it, open this folder in one, such as Claude Code or Cursor. `AGENTS.md`
 teaches it how to write Offtab apps.
