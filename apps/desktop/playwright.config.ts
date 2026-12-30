@@ -5,6 +5,7 @@ export default defineConfig({
   testMatch: '**/*.e2e.ts',
   outputDir: 'test-results',
   workers: 1,
-  timeout: 30_000,
+  // CI's runners sometimes stall for many seconds.
+  timeout: process.env.CI ? 60_000 : 30_000,
   reporter: process.env.CI ? 'github' : 'list',
 });

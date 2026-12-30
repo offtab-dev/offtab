@@ -37,11 +37,10 @@ test("an app's backend starts, comes back after a crash, and stops with the app 
   await writeFile(join(folder, 'app.json'), JSON.stringify(MANIFEST));
   /** Waits for a backend that isn't `oldPid`, and gives its processes. */
   const waitForStart = async (oldPid?: number) => {
-    const readPid = async () => {
-      if (!existsSync(join(dataFolder, 'started.json'))) return oldPid;
-      return (await readStarted(dataFolder)).pids[0];
-    };
-    await expect.poll(readPid, { timeout: 15_000 }).not.toBe(oldPid);
+    // Also tries again when the file isn't there yet, or is only half written.
+    await expect(async () => {
+      expect((await readStarted(dataFolder)).pids[0]).not.toBe(oldPid);
+    }).toPass({ timeout: 15_000 });
     return (await readStarted(dataFolder)).pids;
   };
 

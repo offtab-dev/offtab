@@ -51,8 +51,11 @@ const waitForExit = (child: ChildProcess): Promise<boolean> =>
     });
   });
 
-/** Kills the app and its helpers. On Linux and macOS, Playwright gives each app its own group. */
-const killTree = (child: ChildProcess): void => {
+/**
+ * Kills the app and its helpers. On Linux and macOS, Playwright gives each app its own group. On
+ * Windows, `child` is the shell that Playwright starts the app from, so killing only that isn't enough.
+ */
+export const killTree = (child: ChildProcess): void => {
   const { pid } = child;
   if (pid === undefined) return;
   if (process.platform === 'win32') {

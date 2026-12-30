@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { _electron as electron } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { expect, killTree, test } from './fixtures';
 import { APP_DIR } from './test-home';
 
 test("offtab opens no window without Chromium's sandbox", async ({ home }) => {
@@ -15,5 +15,5 @@ test("offtab opens no window without Chromium's sandbox", async ({ home }) => {
   }).toPass();
   expect(app.windows()).toEqual([]);
   // It's still showing its message, which nobody will answer here.
-  app.process().kill('SIGKILL');
+  killTree(app.process());
 });
