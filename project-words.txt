@@ -37,9 +37,11 @@ meteo
 nien
 nosniff
 nott'm
+nsis
 nvmrc
 offs
 offtab
+pgid
 pnpmfile
 popups
 prefault

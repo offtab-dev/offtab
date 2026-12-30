@@ -188,7 +188,8 @@ A version tag makes a draft release on GitHub, with the installers for every sys
 publish it, only people who can change the repo see it.
 
 1. **Rehearse.** On GitHub, open **Actions**, choose **Release**, then **Run workflow** on `main`. It runs
-   every test, makes the installers and tries each packaged app. It keeps nothing.
+   every test, makes the installers and tries each packaged app. It then updates an older Offtab to the
+   new one, except on macOS, where it looks for **Download update**. It keeps nothing.
 2. **Set the version** in the `package.json` of `apps/desktop`, `packages/app-sdk` and
    `packages/client-node`. They always have the same one, as a new app asks for the packages that match its
    Offtab.

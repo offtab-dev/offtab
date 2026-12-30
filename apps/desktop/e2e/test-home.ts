@@ -16,16 +16,21 @@ export interface TestHome {
 }
 
 /**
- * A throwaway home folder with an empty apps directory, so Offtab skips the welcome screen. The tray hint is marked as shown, so machines without a tray (CI)
- * don't get a dialog when a test closes the window.
+ * Adds an empty apps directory, so Offtab skips the welcome screen. The tray hint is marked as shown,
+ * so machines without a tray (CI) don't get a dialog when a test closes the window.
  */
-export const createTestHome = async (): Promise<TestHome> => {
-  const dir = await mkdtemp(join(tmpdir(), 'offtab-e2e-'));
+export const prepareHome = async (dir: string): Promise<void> => {
   await mkdir(join(dir, '.offtab'));
   const appsDirectory = join(dir, 'offtab-apps');
   await mkdir(appsDirectory);
   await writeFile(join(dir, '.offtab', 'config.json'), JSON.stringify({ appsDirectory }));
   await writeFile(join(dir, '.offtab', 'state.json'), JSON.stringify({ hasShownTrayHint: true }));
+};
+
+/** A throwaway home folder, ready for Offtab. */
+export const createTestHome = async (): Promise<TestHome> => {
+  const dir = await mkdtemp(join(tmpdir(), 'offtab-e2e-'));
+  await prepareHome(dir);
 
   const env = Object.fromEntries(
     Object.entries(process.env).filter(

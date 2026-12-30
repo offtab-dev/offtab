@@ -5,17 +5,10 @@ import { createServer } from 'node:net';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
+import { addBackendApp, MANIFEST, turnOnBackendApp } from './backend-app';
 import { isRunning, readStarted } from './backends/started';
 import { expect, quit, test } from './fixtures';
 import { openDetails } from './links';
-
-const MANIFEST = {
-  name: 'hello',
-  version: '1.0.0',
-  displayName: 'Hello',
-  description: 'Says hello.',
-  backend: { entryPoint: 'server.ts' },
-};
 
 const freePort = async (): Promise<number> => {
   const server = createServer().listen(0, '127.0.0.1');
@@ -30,26 +23,12 @@ test("an app's backend starts, comes back after a crash, and stops with the app 
   home,
   launchApp,
 }) => {
-  const folder = join(home.dir, 'offtab-apps', 'hello');
-  const dataFolder = join(home.dir, '.offtab', 'data', 'hello');
-  await mkdir(folder);
-  await cp(join(import.meta.dirname, 'backends'), folder, { recursive: true });
-  await writeFile(join(folder, 'app.json'), JSON.stringify(MANIFEST));
-  /** Waits for a backend that isn't `oldPid`, and gives its processes. */
-  const waitForStart = async (oldPid?: number) => {
-    // Also tries again when the file isn't there yet, or is only half written.
-    await expect(async () => {
-      expect((await readStarted(dataFolder)).pids[0]).not.toBe(oldPid);
-    }).toPass({ timeout: 15_000 });
-    return (await readStarted(dataFolder)).pids;
-  };
+  const { dataFolder, waitForStart } = await addBackendApp(home.dir);
 
   const app = await launchApp();
   const window = await app.firstWindow();
   const toggle = window.getByRole('switch', { name: 'Enable Hello' });
-  await toggle.click();
-  await expect(window.getByRole('dialog')).toContainText('Run a program in the background');
-  await window.getByRole('button', { name: 'Turn on' }).click();
+  await turnOnBackendApp(window);
   const first = await waitForStart();
 
   process.kill(first[0], 'SIGKILL');

@@ -1,0 +1,12 @@
+# An older Offtab, which looks for updates on this computer. `update.e2e.ts` updates it.
+extends: electron-builder.yml
+extraMetadata:
+  version: 0.0.0-old
+# Otherwise it would look for `old.yml` instead of `latest.yml`.
+detectUpdateChannel: false
+# A list, as this would be merged with the real one otherwise.
+publish:
+  - provider: generic
+    url: http://127.0.0.1:47811
+directories:
+  output: dist/old
