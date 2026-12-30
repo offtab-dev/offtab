@@ -18,12 +18,16 @@ gameweek
 gameweeks
 gdbus
 getpid
+globalconfig
 gruev
+hardlink
 hmac
 importmap
 iroegbunam
 kickoff
 lefthook
+localappdata
+lockfiles
 manzambi
 matchday
 menuitemcheckbox
@@ -35,6 +39,7 @@ nott'm
 nvmrc
 offs
 offtab
+pnpmfile
 popups
 prefault
 premierleague

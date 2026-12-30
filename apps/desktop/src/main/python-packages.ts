@@ -1,10 +1,12 @@
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdir, readFile, rename, rm } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { OfftabError } from '../shared/errors';
 import type { CommandRunner } from './command-runner';
+import { removeFolder, restorePrevious, swapIn } from './folder-swap';
+import type { FolderSwap } from './folder-swap';
 import { readJsonFile, writeJsonFile } from './json-file';
 import type { Logger } from './logger';
 import type { Python } from './python-probe';
@@ -40,41 +42,21 @@ interface PackagesDeps {
 export const hasRequirements = (appFolder: string): boolean =>
   existsSync(join(appFolder, REQUIREMENTS));
 
-const foldersIn = (dataFolder: string) => ({
+const foldersIn = (dataFolder: string): FolderSwap => ({
   current: join(dataFolder, 'deps'),
   staged: join(dataFolder, 'deps-new'),
   previous: join(dataFolder, 'deps-old'),
 });
-type Folders = ReturnType<typeof foldersIn>;
-
-const remove = (folder: string): Promise<void> => rm(folder, { recursive: true, force: true });
-
-/** Puts back the last working packages if `swapIn` didn't finish. */
-const restorePrevious = async ({ current, previous }: Folders): Promise<void> => {
-  if (!existsSync(current) && existsSync(previous)) await rename(previous, current);
-};
-
-const swapIn = async (folders: Folders): Promise<void> => {
-  const { current, staged, previous } = folders;
-  await remove(previous);
-  if (existsSync(current)) await rename(current, previous);
-  try {
-    await rename(staged, current);
-  } finally {
-    await restorePrevious(folders);
-  }
-  await remove(previous);
-};
 
 /** Installs into a new folder first, so a failure leaves the last working packages alone. */
 const install = async (
   { appName, appFolder, python, signal }: PackagesRequest,
-  folders: Folders,
+  folders: FolderSwap,
   stamp: Stamp,
   commands: PackagesDeps['commands'],
 ): Promise<void> => {
   const { staged } = folders;
-  await remove(staged);
+  await removeFolder(staged);
   await mkdir(staged, { recursive: true, mode: 0o700 });
   try {
     // -I stops the app's own files, such as a logging.py, replacing the modules pip uses.
@@ -97,7 +79,7 @@ const install = async (
     await writeJsonFile(join(staged, STAMP_FILE), stamp);
     await swapIn(folders);
   } finally {
-    await remove(staged);
+    await removeFolder(staged);
   }
 };
 

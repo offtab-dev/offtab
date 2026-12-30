@@ -13,7 +13,8 @@ export interface CommandRun extends Program {
   /** The app's folder. */
   readonly cwd: string;
   readonly timeoutMs: number;
-  readonly env?: Readonly<Record<string, string>>;
+  /** Added to Offtab's own. `undefined` takes one away. */
+  readonly env?: Readonly<Record<string, string | undefined>>;
   /** Stops the command early. */
   readonly signal?: AbortSignal | undefined;
 }
