@@ -14,6 +14,7 @@ const createTestUpdater = () => {
   const restartAfterFailure = vi.fn(step('restart'));
   const source = {
     findNewer: vi.fn<() => Promise<string | null>>().mockResolvedValue(null),
+    canInstall: vi.fn(() => Promise.resolve(true)),
     download: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
     install: vi.fn(step('install')),
   };
@@ -60,6 +61,19 @@ describe('check', () => {
     await checking;
     expect(updater.getStatus()).toEqual({ state: 'ready', version: '0.2.0' });
     expect(listener).toHaveBeenLastCalledWith({ state: 'ready', version: '0.2.0' });
+  });
+
+  it("only says there's a newer version when it can't install one", async () => {
+    const { source, updater } = createTestUpdater();
+    source.canInstall.mockResolvedValue(false);
+    source.findNewer.mockResolvedValue('0.2.0');
+    await updater.check();
+    expect(updater.getStatus()).toEqual({ state: 'available', version: '0.2.0' });
+    expect(source.download).not.toHaveBeenCalled();
+
+    source.findNewer.mockResolvedValue('0.3.0');
+    await updater.check();
+    expect(updater.getStatus()).toEqual({ state: 'available', version: '0.3.0' });
   });
 
   it('does one check at a time', async () => {

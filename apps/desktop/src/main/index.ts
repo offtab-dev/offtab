@@ -46,11 +46,10 @@ import { createReleaseUpdater } from './release-updater';
 import { createSandbox } from './sandbox';
 import type { Sandbox } from './sandbox';
 import { createAppProcesses, stopAppsOnQuit } from './stop-apps';
-import { createTray, setTrayMenu, showUnread } from './tray';
+import { showTray } from './tray';
 import { canShowTrayIcon } from './tray-support';
 import { siteOf, UI_ENTRY_URL } from './ui-url';
 import type { Updater } from './updater';
-import { watchUnread } from './watch-unread';
 import { applyTheme, currentBackground, keepBackgroundCurrent } from './window-theme';
 
 /** The `appId` in `electron-builder.yml`. */
@@ -202,24 +201,6 @@ const startNotifier = (
   });
 };
 
-const showTray = (open: () => void, notifications: NotificationStore, updater: Updater): void => {
-  const actions = {
-    open,
-    installUpdate: () => void updater.install(),
-    quit: () => {
-      app.quit();
-    },
-  };
-  const created = createTray(actions);
-  tray = created;
-  updater.onChange(({ state }) => {
-    setTrayMenu(created, actions, state === 'ready');
-  });
-  watchUnread(notifications, (hasUnread) => {
-    showUnread(created, hasUnread);
-  });
-};
-
 /** The window hides when it's closed. These bring it back. */
 const letUserReopen = (
   window: BrowserWindow,
@@ -230,7 +211,7 @@ const letUserReopen = (
   const open = (): void => {
     revealWindow(window);
   };
-  if (hasTray) showTray(open, notifications, updater);
+  if (hasTray) tray = showTray(open, notifications, updater);
   app.on('second-instance', open);
   app.on('activate', open);
 };

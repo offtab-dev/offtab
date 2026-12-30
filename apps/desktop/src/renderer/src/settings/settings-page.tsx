@@ -1,5 +1,6 @@
-import { PageHeader, SettingsCard, SettingsRow, SettingsSection } from '@offtab/app-sdk';
+import { PageHeader } from '@offtab/app-sdk';
 import { useLoaderData } from 'react-router';
+import { AboutSettings } from './about-settings';
 import { AppearanceSettings } from './appearance-settings';
 import { FolderSettings } from './folder-settings';
 import { NotificationSettings } from './notification-settings';
@@ -24,11 +25,7 @@ export const SettingsPage = () => {
       <AppearanceSettings />
       <NotificationSettings savedLimits={limits} />
       <FolderSettings dataFolder={dataFolder} sandbox={sandbox} />
-      <SettingsSection title="About">
-        <SettingsCard>
-          <SettingsRow label={`${info.name} ${info.version}`} />
-        </SettingsCard>
-      </SettingsSection>
+      <AboutSettings title={`${info.name} ${info.version}`} />
     </div>
   );
 };

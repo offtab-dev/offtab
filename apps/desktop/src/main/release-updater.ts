@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { access, constants } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 import { app } from 'electron';
 import type { AppUpdater } from 'electron-updater';
 import { createLogger } from './logger';
@@ -30,11 +31,26 @@ const isInstalledOnLinux = (): boolean => {
   return existsSync(join(process.resourcesPath, 'package-type'));
 };
 
-const canUpdate = (): boolean => {
+const isInstalled = (): boolean => {
   if (!app.isPackaged) return false;
+  return process.platform !== 'linux' || isInstalledOnLinux();
+};
+
+const canWriteTo = async (folder: string): Promise<boolean> => {
+  try {
+    await access(folder, constants.W_OK);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+const canInstall = async (): Promise<boolean> => {
   // macOS only lets signed apps update themselves.
   if (process.platform === 'darwin') return false;
-  return process.platform !== 'linux' || isInstalledOnLinux();
+  const { APPIMAGE } = process.env;
+  // The library replaces the file, so it needs its folder.
+  return APPIMAGE === undefined || (await canWriteTo(dirname(APPIMAGE)));
 };
 
 /** The library reports a failure as an event, before `quitAndInstall` returns. */
@@ -46,9 +62,9 @@ const installNow = (library: AppUpdater): void => {
   if (failure) throw failure;
 };
 
-/** `undefined` when this Offtab can't update itself. */
+/** `undefined` for an Offtab that isn't installed, such as in `pnpm dev`. */
 const createUpdateSource = (logger: Logger): UpdateSource | undefined => {
-  if (!canUpdate()) return undefined;
+  if (!isInstalled()) return undefined;
   let loading: Promise<AppUpdater> | undefined;
   const load = (): Promise<AppUpdater> => (loading ??= loadLibrary(logger));
   return {
@@ -58,6 +74,7 @@ const createUpdateSource = (logger: Logger): UpdateSource | undefined => {
       if (!result?.isUpdateAvailable) return null;
       return result.updateInfo.version;
     },
+    canInstall,
     download: async () => {
       const library = await load();
       await library.downloadUpdate();

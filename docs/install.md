@@ -49,3 +49,17 @@ Settings**, **Privacy & Security** and choose **Open Anyway**.
 ## Windows
 
 Offtab isn't signed yet, so Windows may show a warning. Choose **More info**, then **Run anyway**.
+
+## Updates
+
+Offtab looks for a new version on GitHub when it starts, and every 4 hours. It downloads it in the
+background, then shows **Restart to update**. Your apps stop while it installs. Quitting never installs
+an update.
+
+- **`.deb` and `.rpm`:** Linux asks for your password.
+- **AppImage:** the file gets the new version's name, so a shortcut to the old file stops working. If
+  Offtab can't change the file's folder, it shows **Download update** instead.
+- **macOS:** Offtab can't update itself until it's signed. **Download update** opens the new version's
+  page. Replace Offtab in Applications, then choose **Open Anyway** again if macOS blocks it.
+
+**Settings**, **About** shows your version, and can check for a new one.

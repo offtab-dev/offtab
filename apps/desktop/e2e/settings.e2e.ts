@@ -167,3 +167,13 @@ test('the folders open', async ({ app, home, window }) => {
     .poll(() => app.evaluate(() => (globalThis as unknown as { opened: string[] }).opened))
     .toEqual([join(home.dir, 'offtab-apps'), join(home.dir, '.offtab')]);
 });
+
+test('About shows the version, and no updates for an Offtab that is not installed', async ({
+  app,
+  window,
+}) => {
+  await openSettings(window);
+  const version = await app.evaluate(({ app: offtab }) => offtab.getVersion());
+  await expect(window.getByText(`Offtab ${version}`)).toBeVisible();
+  await expect(window.getByRole('button', { name: 'Check for updates' })).toHaveCount(0);
+});

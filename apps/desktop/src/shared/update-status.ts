@@ -9,6 +9,8 @@ export const updateStatusSchema = z.discriminatedUnion('state', [
   z.object({ state: z.literal('downloading'), version: z.string() }),
   /** Downloaded, and installs when the user restarts. */
   z.object({ state: z.literal('ready'), version: z.string() }),
+  /** Offtab can't install it here, so the user has to download it. */
+  z.object({ state: z.literal('available'), version: z.string() }),
   z.object({ state: z.literal('installing'), version: z.string() }),
   /** The last check or download failed. */
   z.object({ state: z.literal('failed') }),

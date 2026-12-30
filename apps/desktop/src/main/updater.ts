@@ -10,6 +10,8 @@ export const SHOW_STATUS_MS = 1500;
 export interface UpdateSource {
   /** The newest version, or `null` when this is it. */
   readonly findNewer: () => Promise<string | null>;
+  /** Whether this Offtab can replace itself. */
+  readonly canInstall: () => Promise<boolean>;
   /** Downloads the version that `findNewer` found. */
   readonly download: () => Promise<void>;
   /** Installs the download and quits, then the new version opens. Throws if it couldn't. */
@@ -20,7 +22,7 @@ export interface Updater {
   readonly getStatus: () => UpdateStatus;
   /** Calls `listener` each time the status changes. */
   readonly onChange: (listener: (status: UpdateStatus) => void) => void;
-  /** Looks for a newer version and downloads it. Never throws: the status says if it failed. */
+  /** Looks for a newer version and downloads it, if it can be installed. Never throws: the status says if it failed. */
   readonly check: () => Promise<void>;
   /** Stops apps, installs the update and opens it. Does nothing until one is ready. Never throws. */
   readonly install: () => Promise<void>;
@@ -38,16 +40,21 @@ interface UpdaterDeps {
 }
 
 /** A downloaded update stays as it is: checking again could replace the file while it installs. */
-const canCheck = ({ state }: UpdateStatus): boolean => state === 'idle' || state === 'failed';
+const canCheck = ({ state }: UpdateStatus): boolean =>
+  state === 'idle' || state === 'available' || state === 'failed';
 
 const findAndDownload = async (
-  { findNewer, download }: UpdateSource,
+  { findNewer, canInstall, download }: UpdateSource,
   setStatus: (status: UpdateStatus) => void,
 ): Promise<void> => {
   setStatus({ state: 'checking' });
   const version = await findNewer();
   if (version === null) {
     setStatus({ state: 'idle', checkedAt: Date.now() });
+    return;
+  }
+  if (!(await canInstall())) {
+    setStatus({ state: 'available', version });
     return;
   }
   setStatus({ state: 'downloading', version });
