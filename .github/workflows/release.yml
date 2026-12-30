@@ -1,6 +1,6 @@
 name: Release
 
-# A version tag gets a release ready. The Run workflow button is a rehearsal, which publishes nothing.
+# A version tag makes a draft release. The Run workflow button is a rehearsal, which keeps nothing.
 on:
   push:
     tags: ['v*']
@@ -91,3 +91,44 @@ jobs:
           name: packaged-results-${{ matrix.os }}
           path: apps/desktop/test-results/
           if-no-files-found: ignore
+
+      # Not `ref_type`: a rehearsal can be run on a tag too.
+      - name: Keep the installers for the draft
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v7
+        with:
+          name: installers-${{ matrix.os }}
+          path: |
+            apps/desktop/dist/Offtab-*
+            apps/desktop/dist/latest*.yml
+          if-no-files-found: error
+          # They're compressed already.
+          compression-level: 0
+          retention-days: 1
+
+  # The only job that can change the repo, so it runs none of our code.
+  draft:
+    name: Make the draft release
+    needs: [tests, build]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: installers-*
+          merge-multiple: true
+
+      # Lists each file, as this stops if one is missing. The updater needs the `.yml` files.
+      - name: Make the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          name="Offtab-${TAG#v}"
+          gh release create "$TAG" --draft --verify-tag --title "Offtab ${TAG#v}" --notes '' \
+            "$name-x86_64.AppImage" "$name-amd64.deb" "$name-x86_64.rpm" \
+            "$name-arm64.dmg" "$name-x64.dmg" "$name-arm64.zip" "$name-x64.zip" \
+            "$name-setup.exe" ./*.blockmap latest.yml latest-mac.yml latest-linux.yml

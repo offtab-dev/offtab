@@ -3,6 +3,7 @@ angulo
 appimage
 Archivo
 beto
+blockmap
 branthwaite
 cmdk
 commitlint
