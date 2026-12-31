@@ -2,6 +2,7 @@ import { execFile } from 'node:child_process';
 import { cp, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { createApp } from '@offtab/create-app/create-app';
@@ -14,6 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createAppBuilder } from './app-builder';
 import type { AppBuilder } from './app-builder';
 import type { UsableApp } from './app-catalogue';
+import type { Esbuild } from './esbuild-program';
 
 const DESKTOP = join(import.meta.dirname, '../..');
 const WORKSHOP = join(DESKTOP, 'e2e/apps/workshop');
@@ -25,9 +27,9 @@ let folder: string;
 let log: string[];
 let builder: AppBuilder;
 
-const createBuilder = (version = '1.0.0'): AppBuilder =>
+const createBuilder = (version = '1.0.0', program: Esbuild = esbuild): AppBuilder =>
   createAppBuilder({
-    loadEsbuild: () => Promise.resolve(esbuild),
+    loadEsbuild: () => Promise.resolve(program),
     openLog: () => ({
       getFile: () => 0,
       write: vi.fn(),
@@ -273,4 +275,24 @@ it('only builds again when the source or Offtab has changed', async () => {
   await write('src/ui/title.ts', 'not code');
   await buildChanged();
   expect(logger.warn).toHaveBeenCalledOnce();
+});
+
+// Windows can't delete or replace a file that is being read.
+it('has stopped reading files when it says that a build failed', async () => {
+  let running = 0;
+  const slowBackend: Esbuild = {
+    build: async (options) => {
+      running += 1;
+      if (options.platform === 'node') await sleep(100);
+      try {
+        return await esbuild.build(options);
+      } finally {
+        running -= 1;
+      }
+    },
+  };
+  await write('src/ui/title.ts', 'not code');
+  const failing = createBuilder('1.0.0', slowBackend).build(await appIn(folder));
+  await expect(failing).rejects.toMatchObject({ code: 'APP_BUILD_FAILED' });
+  expect(running).toBe(0);
 });

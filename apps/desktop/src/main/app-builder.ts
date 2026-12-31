@@ -62,7 +62,10 @@ const buildAll = async (
   const stamp = await stampSources(folder, version);
   const checkPath = await createPathCheck(folder);
   const deps = { esbuild: await loadEsbuild(), checkPath, folder };
-  const outputs = await Promise.all(plans.map((plan) => buildOutput(plan, deps)));
+  const builds = plans.map((plan) => buildOutput(plan, deps));
+  // If one fails, the others may still be reading files, which Windows then won't replace.
+  await Promise.allSettled(builds);
+  const outputs = await Promise.all(builds);
   await replaceOutputs(folder, outputs, stamp, checkPath);
 };
 
