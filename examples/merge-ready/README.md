@@ -17,11 +17,13 @@ Copy this folder into your apps folder, or put a symlink to it there. Then turn 
 
 ## Add a token
 
-1. [Create a fine-grained token](https://github.com/settings/personal-access-tokens/new) on GitHub.
+1. [Create a fine-grained token](https://github.com/settings/personal-access-tokens/new?name=Merge+Ready&pull_requests=read)
+   on GitHub. The link fills in the name and the permission.
 2. For the resource owner, choose yourself, or the organisation with the repositories. A token only
    covers one, and some organisations have to approve it first.
-3. For repository access, choose the ones to watch, or all.
-4. Under permissions, add **Pull requests** and leave it read-only.
+3. For repository access, choose **Only select repositories** and pick the ones to watch, or choose
+   **All repositories**. With **Public repositories**, GitHub hides the permission you need.
+4. Under permissions, check that **Pull requests** is there and read-only. If it isn't, add it.
 5. Copy the token. In Offtab, open **Settings** at the top of Merge Ready's page, paste it and choose
    **Save**.
 
