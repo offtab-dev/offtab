@@ -6,6 +6,7 @@ import { BACKEND_STATUSES } from './backend-status';
 import { newNotificationSchema, notificationSchema } from './notification';
 import { notificationLimitsSchema } from './notification-limits';
 import { PERMISSION_NAMES } from './permissions';
+import { nodeStatusSchema } from './node-status';
 import { SANDBOX_LEVELS } from './sandbox-level';
 import { THEME_CHOICES } from './theme';
 import { updateStatusSchema } from './update-status';
@@ -136,6 +137,15 @@ export const ipcContract = {
     request: z.object({ level: z.enum(SANDBOX_LEVELS) }),
     response: z.undefined(),
   },
+  /** The Node for apps' backends and setup commands. This looks for it again. */
+  'node.getStatus': { request: z.undefined(), response: nodeStatusSchema },
+  /** For programs that start from now on. */
+  'node.choose': {
+    request: z.object({ choice: z.enum(['automatic', 'built-in']) }),
+    response: nodeStatusSchema,
+  },
+  /** Asks the user for the file. Nothing changes if they cancel. */
+  'node.chooseFile': { request: z.undefined(), response: nodeStatusSchema },
   'appsDirectory.getStatus': {
     request: z.undefined(),
     /** `path` is the saved directory, or the suggested one when none has been chosen. */

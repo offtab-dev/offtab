@@ -9,7 +9,7 @@ import { backendCommand } from './backend-command';
 import type { BackendConfig } from './backend-command';
 import type { BackendKeeper } from './backend-keeper';
 import type { ClientFiles } from './client-files';
-import type { AppNode } from './computer-node';
+import type { NodeSetting } from './node-setting';
 import { stopTree, TREE_OPTIONS } from './process-tree';
 import type { Sandbox } from './sandbox';
 
@@ -36,9 +36,8 @@ export interface BackendDeps {
   readonly openLog: OpenAppLog;
   /** Holds a folder for each app's data. */
   readonly dataRoot: string;
-  readonly node: AppNode;
-  /** The PATH, where backends find Offtab's `node` command first. */
-  readonly programPath: string;
+  /** Read each time a backend starts. */
+  readonly nodeSetting: Pick<NodeSetting, 'getNode' | 'getProgramPath'>;
   readonly clients: ClientFiles;
   readonly keeper: BackendKeeper;
   readonly sandbox: Pick<Sandbox, 'wrap'>;
@@ -57,10 +56,10 @@ export interface BackendProcess {
 const environmentFor = async (
   { name }: BackendApp,
   { port, secret }: BackendConnection,
-  { dataRoot, programPath }: BackendDeps,
+  { dataRoot, nodeSetting }: BackendDeps,
 ): Promise<Readonly<Record<string, string>>> => ({
   ...(await appEnvironment(name, dataRoot)),
-  PATH: programPath,
+  PATH: nodeSetting.getProgramPath(),
   PORT: String(port),
   OFFTAB_SECRET: secret,
 });
@@ -88,7 +87,9 @@ export const startBackendProcess = async (
   stopping: AbortSignal,
 ): Promise<BackendProcess> => {
   const findPython = () => deps.findPython(app, stopping);
-  const command = await backendCommand(app.config, app.path, { ...deps, findPython });
+  const { clients, nodeSetting } = deps;
+  const node = nodeSetting.getNode();
+  const command = await backendCommand(app.config, app.path, { node, findPython, clients });
   const { program, args } = await deps.sandbox.wrap(command);
   const appEnv = await environmentFor(app, connection, deps);
   stopping.throwIfAborted();

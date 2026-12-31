@@ -21,6 +21,7 @@ import { showKeyringHintOnce } from './keyring-hint';
 import type { Logger } from './logger';
 import { createAddApp } from './new-app';
 import { handleNetwork } from './network-handlers';
+import { handleNode } from './node-handlers';
 import { handleNotifications } from './notification-handlers';
 import type { NotificationStore } from './notification-store';
 import type { Notifier } from './notifier';
@@ -125,6 +126,7 @@ export const createDispatcher = ({
   handleNetwork(dispatcher, { appFetch, catalogue: apps.catalogue });
   handleBackends(dispatcher, apps);
   handleSandbox(dispatcher, apps.sandbox, store);
+  handleNode(dispatcher, apps.nodeSetting, window);
   handleFolders(dispatcher, {
     appsDirectory,
     changeAppsDirectory: (path) => changeAppsDirectory(path, { appsDirectory, badges, ...apps }),

@@ -12,6 +12,7 @@ const INITIAL = {
   isDoNotDisturb: false,
   notificationLimits: DEFAULT_NOTIFICATION_LIMITS,
   sandboxLevel: 'auto',
+  nodeChoice: 'automatic',
   theme: 'dark',
 } as const;
 

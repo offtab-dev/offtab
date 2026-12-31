@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import { app, dialog, session, shell } from 'electron';
 import type { BrowserWindow, Tray } from 'electron';
+import type { NodeStatus } from '../shared/node-status';
 import { AppBackends } from './app-backends';
 import { createAppBuilder } from './app-builder';
 import type { AppBuilder } from './app-builder';
@@ -23,8 +24,7 @@ import { createBackends } from './backends';
 import { explainSandbox, isSandboxOff } from './chromium-sandbox';
 import { writeClientFiles } from './client-files';
 import { CommandRunner } from './command-runner';
-import { describeNode, findAppNode } from './computer-node';
-import type { AppNode } from './computer-node';
+import { describeNode } from './computer-node';
 import { devCsp } from './content-security-policy';
 import { ensureDataDir } from './data-folder';
 import { loadEsbuild } from './esbuild-program';
@@ -37,7 +37,7 @@ import { createMainWindow, revealWindow, showPage } from './main-window';
 import { createLogger, LOG_DIR, setUpLogging } from './logger';
 import type { Logger } from './logger';
 import { guardNavigation } from './navigation';
-import { writeNodeShim } from './node-shim';
+import { createNodeSetting, lookForNode } from './node-setting';
 import { loadNotifications } from './notification-store';
 import type { NotificationStore } from './notification-store';
 import { createNotifier } from './notifier';
@@ -138,7 +138,7 @@ const startApps = async (
   appsDirectory: AppsDirectory,
   callServer: AppCallServer,
   store: AppStateStore,
-  node: AppNode,
+  foundNode: NodeStatus,
 ): Promise<Apps> => {
   const appsLogger = createLogger('apps');
   const installedApps = await loadInstalledApps(appsLogger);
@@ -147,9 +147,9 @@ const startApps = async (
   const sandbox = await startSandbox(store, appsLogger);
   const commands = new CommandRunner(logs.openLog, sandbox);
   const clients = await writeClientFiles();
-  const programPath = await writeNodeShim(clients, node);
+  const nodeSetting = await createNodeSetting(foundNode, { store, clients, logger: appsLogger });
   const resolvePython = createAppPythonResolver({ commands, sandbox, logger: appsLogger });
-  const forApps = { node, programPath, clients, callServer, dataRoot: APP_DATA_DIR };
+  const forApps = { nodeSetting, clients, callServer, dataRoot: APP_DATA_DIR };
   const backends = createBackends({
     ...forApps,
     findPython: ({ name, path }, signal) => resolvePython(name, path, signal),
@@ -170,7 +170,7 @@ const startApps = async (
     deleteData: deleteAppData,
     logger: appsLogger,
   });
-  const found = { catalogue, lifecycle, appBackends };
+  const found = { catalogue, lifecycle, appBackends, nodeSetting };
   await startLookingForApps(found, builder, appsLogger);
   return { ...found, installedApps, backends, builder, sandbox, processes, ...logs };
 };
@@ -245,16 +245,16 @@ const openWindow = (store: AppStateStore, hasTray: boolean): BrowserWindow => {
 const start = async (): Promise<void> => {
   logger.info('Offtab started', { version: app.getVersion(), platform: process.platform });
   const store = createAppStateStore(await loadAppState(), logger);
-  const [appsDirectory, notifications, hasTray, node] = await Promise.all([
+  const [appsDirectory, notifications, hasTray, foundNode] = await Promise.all([
     loadAppsDirectory(),
     loadNotifications(() => store.get().notificationLimits),
     canShowTrayIcon(),
-    findAppNode(logger),
+    lookForNode({ store, logger }),
   ]);
-  logger.info(`Apps use ${describeNode(node)}`);
+  logger.info(`Apps use ${describeNode(foundNode.node)}`);
   const callServer = await startAppCallServer(createLogger('app-calls'));
   app.on('quit', callServer.close);
-  const apps = await startApps(appsDirectory, callServer, store, node);
+  const apps = await startApps(appsDirectory, callServer, store, foundNode);
 
   setAppMenu();
   serveFiles(apps);

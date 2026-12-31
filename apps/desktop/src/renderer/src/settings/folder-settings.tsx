@@ -1,5 +1,6 @@
 import { Button, SettingsCard, SettingsRow, SettingsSection } from '@offtab/app-sdk';
 import { useAppsStore } from '../apps/apps-store';
+import { NodeSelect } from './node-select';
 import { SandboxSelect } from './sandbox-select';
 import type { SandboxStatus } from './sandbox-select';
 import { useAction } from './use-action';
@@ -75,6 +76,7 @@ export const FolderSettings = ({ dataFolder, sandbox }: FolderSettingsProps) => 
     <SettingsCard>
       <AppsDirectoryRow />
       <SandboxSelect saved={sandbox} />
+      <NodeSelect />
       <DataFolderRow path={dataFolder} />
     </SettingsCard>
   </SettingsSection>

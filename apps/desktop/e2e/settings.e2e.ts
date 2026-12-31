@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { ElectronApplication, Page } from '@playwright/test';
 import { expect, quit, test } from './fixtures';
@@ -176,4 +176,43 @@ test('About shows the version, and no updates for an Offtab that is not installe
   const version = await app.evaluate(({ app: offtab }) => offtab.getVersion());
   await expect(window.getByText(`Offtab ${version}`)).toBeVisible();
   await expect(window.getByRole('button', { name: 'Check for updates' })).toHaveCount(0);
+});
+
+test('the Node for apps can be chosen, and stays after a restart', async ({ home, launchApp }) => {
+  test.skip(process.platform === 'win32', "nvm for Windows isn't a shell command.");
+  test.slow();
+  home.env.NVM_DIR = join(import.meta.dirname, 'fake-nvm');
+  home.env.OFFTAB_TEST_NODE = process.execPath;
+  const first = await launchApp();
+  const window = await first.firstWindow();
+  await openSettings(window);
+  const main = window.getByRole('main');
+  const choice = main.getByLabel('Node', { exact: true });
+  const { node } = process.versions;
+  await expect(main).toContainText(`Node ${node} from nvm`);
+
+  await choice.selectOption('Built-in');
+  await expect(main).toContainText('Built-in Node 24');
+  await expect(main).toContainText('Programs that are running keep the old one.');
+
+  const notNode = join(home.dir, 'notes.txt');
+  await writeFile(notNode, '');
+  await chooseNext(first, notNode);
+  await choice.selectOption('Choose a file…');
+  await expect(main.getByRole('alert')).toContainText("That file isn't Node");
+  await expect(choice).toHaveValue('built-in');
+
+  const file = join(home.dir, 'my-node');
+  await symlink(process.execPath, file);
+  await chooseNext(first, file);
+  await choice.selectOption('Choose a file…');
+  await expect(choice).toHaveValue('file');
+  await expect(main).toContainText(`Node ${node} at `);
+  await quit(first);
+
+  await rm(file);
+  const reopened = await (await launchApp()).firstWindow();
+  await openSettings(reopened);
+  await expect(reopened.getByLabel('Node', { exact: true })).toHaveValue('file');
+  await expect(reopened.getByRole('main')).toContainText("The chosen file can't be used.");
 });

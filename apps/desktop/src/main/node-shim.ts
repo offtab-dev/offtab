@@ -1,7 +1,7 @@
 import { chmod, mkdir, writeFile } from 'node:fs/promises';
 import { delimiter, dirname, join } from 'node:path';
+import type { AppNode } from '../shared/node-status';
 import type { ClientFiles } from './client-files';
-import type { AppNode } from './computer-node';
 import { nodeEnvironment } from './computer-node';
 import { DATA_DIR } from './data-folder';
 
@@ -31,7 +31,7 @@ const windowsShim = (node: AppNode, registerUrl: string): string => {
 
 /**
  * Writes a `node` command that runs the Node for apps, so they also work on machines without one.
- * What it runs can import `offtab`. Written at every start, because the Node can change between runs.
+ * What it runs can import `offtab`. Written at every start and whenever the Node changes.
  * Returns the PATH for apps' programs, where the command comes first.
  */
 export const writeNodeShim = async (

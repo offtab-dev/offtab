@@ -39,8 +39,7 @@ beforeEach(async () => {
     findPython: async () => ({ path: (await findPython()).path, env: {} }),
     openLog: createAppLogs(join(folder, 'logs')),
     dataRoot: join(folder, 'data'),
-    node: builtInNode(),
-    programPath: process.env.PATH ?? '',
+    nodeSetting: { getNode: builtInNode, getProgramPath: () => process.env.PATH ?? '' },
     clients: await writeClientFiles(join(folder, 'lib')),
     keeper: await createBackendKeeper(logger, join(folder, 'lib')),
     sandbox: createSandbox({

@@ -2,11 +2,11 @@ import { existsSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import type { Manifest } from '@offtab/manifest/manifest-schema';
 import { OfftabError } from '../shared/errors';
+import type { AppNode } from '../shared/node-status';
 import type { AppPython } from './app-python';
 import { pythonPathFor } from './client-files';
 import type { ClientFiles } from './client-files';
 import { nodeEnvironment } from './computer-node';
-import type { AppNode } from './computer-node';
 
 export type BackendConfig = NonNullable<Manifest['backend']>;
 type BackendType = NonNullable<BackendConfig['type']>;

@@ -9,6 +9,7 @@ import type { Badges } from './badges';
 import type { InstalledApps } from './installed-apps';
 import type { IpcDispatcher } from './ipc-dispatcher';
 import type { AddApp } from './new-app';
+import type { NodeSetting } from './node-setting';
 import type { Sandbox } from './sandbox';
 import type { AppProcesses } from './stop-apps';
 import { stampUiFolder } from './ui-stamp';
@@ -25,6 +26,7 @@ export interface Apps {
   readonly openLog: OpenAppLog;
   readonly logFileOf: (appName: string) => string;
   readonly sandbox: Pick<Sandbox, 'isAvailable'>;
+  readonly nodeSetting: NodeSetting;
   readonly processes: AppProcesses;
 }
 

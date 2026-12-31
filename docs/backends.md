@@ -44,8 +44,10 @@ Nobody has to install Node. Offtab uses the first of these that works:
 3. Offtab's own, which is Node 24.
 
 It skips any older than 22.18, because they can't run TypeScript. `node` in a `setup` command is the same one.
-Offtab looks when it starts, so restart it after you change Node. The app's log says which one it used, such as
-`starting server.js with Node 24.14.0 from nvm`.
+The app's log says which one it used, such as `starting server.js with Node 24.14.0 from nvm`.
+
+The user can choose another under **Node** in Offtab's settings: the built-in one, or a file. Offtab looks for Node
+when it starts and when its settings open. A running backend keeps the old one until it restarts.
 
 Your users may have another version than yours, so keep to what Node 22.18 can do.
 

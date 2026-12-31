@@ -4,6 +4,7 @@ import {
   DEFAULT_NOTIFICATION_LIMITS,
   notificationLimitsSchema,
 } from '../shared/notification-limits';
+import { DEFAULT_NODE_CHOICE, NODE_CHOICES } from '../shared/node-status';
 import { DEFAULT_SANDBOX_LEVEL, SANDBOX_LEVELS } from '../shared/sandbox-level';
 import { DEFAULT_THEME, THEME_CHOICES } from '../shared/theme';
 import { DATA_DIR } from './data-folder';
@@ -28,6 +29,9 @@ const appStateSchema = z.object({
   isDoNotDisturb: z.boolean().default(false),
   notificationLimits: notificationLimitsSchema.default(DEFAULT_NOTIFICATION_LIMITS),
   sandboxLevel: z.enum(SANDBOX_LEVELS).default(DEFAULT_SANDBOX_LEVEL),
+  nodeChoice: z.enum(NODE_CHOICES).default(DEFAULT_NODE_CHOICE),
+  /** For the `file` choice. */
+  nodeFile: z.string().optional(),
   theme: z.enum(THEME_CHOICES).default(DEFAULT_THEME),
 });
 

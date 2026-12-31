@@ -90,7 +90,9 @@ const waitToRetry = async (failures: number, { log, stopping }: RunOptions): Pro
 /** Such as `starting server.js with Node 24.14.0 from nvm`. */
 const describeStart = ({ app: { config }, deps }: RunOptions): string => {
   const text = `starting ${config.entryPoint}`;
-  return backendTypeOf(config) === 'node' ? `${text} with ${describeNode(deps.node)}` : text;
+  return backendTypeOf(config) === 'node'
+    ? `${text} with ${describeNode(deps.nodeSetting.getNode())}`
+    : text;
 };
 
 const keepRunning = async (options: RunOptions): Promise<void> => {

@@ -32,31 +32,36 @@ it("takes nvm's Node, then the first one that works", async () => {
   const node = make('22.18.0');
   const nvm = make('24.14.0');
   expect(await find({ nvm, node })).toEqual({
-    path: '/real/24.14.0/node',
-    version: '24.14.0',
-    source: 'nvm',
+    node: { path: '/real/24.14.0/node', version: '24.14.0', source: 'nvm' },
+    unusableVersion: null,
   });
-  expect(await find({ node })).toMatchObject({ version: '22.18.0', source: 'computer' });
-  expect(await find({ '/usr/local/bin/node': node })).toMatchObject({ version: '22.18.0' });
+  const other = { node: { path: node.path, version: '22.18.0', source: 'computer' } };
+  expect(await find({ node })).toMatchObject(other);
+  expect(await find({ '/usr/local/bin/node': node })).toMatchObject(other);
 });
 
 it("skips a Node that can't run TypeScript", async () => {
   const old = make('20.17.0', false);
-  expect(await find({ nvm: old, node: make('24.0.0') })).toMatchObject({ version: '24.0.0' });
+  expect(await find({ nvm: old, node: make('24.0.0') })).toMatchObject({
+    node: { version: '24.0.0' },
+    unusableVersion: null,
+  });
   expect(logger.info).toHaveBeenCalledWith(expect.stringContaining('TypeScript'), old);
 });
 
 it('uses the built-in Node when there is no other', async () => {
-  expect(await find({})).toEqual(builtInNode());
-  expect(await find({ node: make('20.17.0', false) })).toEqual(builtInNode());
+  expect(await find({})).toEqual({ node: builtInNode(), unusableVersion: null });
+  expect(await find({ node: make('20.17.0', false) })).toEqual({
+    node: builtInNode(),
+    unusableVersion: '20.17.0',
+  });
 });
 
 it.skipIf(process.platform === 'win32')('asks nvm for its default Node', async () => {
   vi.stubEnv('NVM_DIR', FAKE_NVM);
   vi.stubEnv('OFFTAB_TEST_NODE', process.execPath);
   expect(await findAppNode(logger)).toMatchObject({
-    version: process.versions.node,
-    source: 'nvm',
+    node: { version: process.versions.node, source: 'nvm' },
   });
 });
 

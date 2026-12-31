@@ -1,17 +1,9 @@
 import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import type { AppNode, NodeStatus } from '../shared/node-status';
 import type { Logger } from './logger';
 import { findNvmNode, probeNode } from './node-probe';
-
-/** The Node that runs apps' backends and setup commands. */
-export interface AppNode {
-  /** The program's full path. */
-  readonly path: string;
-  /** Such as `24.14.0`. */
-  readonly version: string;
-  readonly source: 'nvm' | 'computer' | 'built-in';
-}
 
 type Source = Exclude<AppNode['source'], 'built-in'>;
 
@@ -73,14 +65,18 @@ export const findAppNode = async (
   logger: Pick<Logger, 'info'>,
   places: readonly Candidate[] = candidates(),
   probe: typeof probeNode = probeNode,
-): Promise<AppNode> => {
+): Promise<Pick<NodeStatus, 'node' | 'unusableVersion'>> => {
+  let unusableVersion: string | null = null;
   for (const { source, find } of places) {
     const program = await find();
     const node = program === undefined ? undefined : await probe(program);
-    if (node?.runsTypeScript) return { path: node.path, version: node.version, source };
-    if (node) logger.info("Offtab can't use this Node: it doesn't run TypeScript", node);
+    if (!node) continue;
+    const { path, version } = node;
+    if (node.runsTypeScript) return { node: { path, version, source }, unusableVersion: null };
+    logger.info("Offtab can't use this Node: it doesn't run TypeScript", node);
+    unusableVersion ??= version;
   }
-  return builtInNode();
+  return { node: builtInNode(), unusableVersion };
 };
 
 /** What it needs in its environment. Electron only acts as Node when it's told to. */

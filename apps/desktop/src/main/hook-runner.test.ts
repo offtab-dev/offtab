@@ -45,7 +45,9 @@ beforeEach(async () => {
   clients = await writeClientFiles(join(folder, 'my lib'));
   runner = new HookRunner({
     commands,
-    programPath: [join(folder, 'bin'), process.env.PATH ?? ''].join(delimiter),
+    nodeSetting: {
+      getProgramPath: () => [join(folder, 'bin'), process.env.PATH ?? ''].join(delimiter),
+    },
     clients,
     callServer,
     dataRoot: join(folder, 'data'),
