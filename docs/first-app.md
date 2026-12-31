@@ -1,6 +1,6 @@
 # Make your first app
 
-Offtab has no installer yet, so [run it from the source](../README.md#develop) first.
+First, [install Offtab](install.md).
 
 ## The quick way
 
