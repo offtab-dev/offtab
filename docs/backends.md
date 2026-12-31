@@ -54,10 +54,14 @@ Your users may have another version than yours, so keep to what Node 22.18 can d
 ### Compiled packages
 
 Some packages have a part that's compiled for each system, such as `better-sqlite3` and `sharp`. Offtab leaves
-those out of the built file, and your backend loads them from `node_modules`.
+those out of the built file, and your backend loads them from `node_modules`. List them in `dependencies`, and
+[Offtab installs them](react.md#packages).
 
-If the app's log says a package "was compiled against a different Node.js version", try the package's newest
-version. Many now work with every version of Node.
+They only work with the Node they were installed for. If yours changes, Offtab installs them again when it opens or
+you choose **Restart**. If you installed them yourself, the app's log says what to do.
+
+Some have no ready-made file for your version of Node, so they compile, which can take minutes and needs a compiler.
+Try the package's newest version first.
 
 ## Write the server
 

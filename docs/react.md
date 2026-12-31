@@ -51,9 +51,24 @@ Offtab builds your app when you turn it on and when you choose
 
 ### Packages
 
-Install packages in your app's folder as usual, such as with `npm install`. Offtab puts the ones you
-import in the built files, except [compiled ones](backends.md#compiled-packages) in a backend. React and the
-[SDK](app-sdk.md) are already there.
+Add the npm packages that your app uses to `dependencies` in its `package.json`. Offtab installs them when it
+builds your app, so you and your users don't need npm. React and the [SDK](app-sdk.md) are already there.
+
+Offtab puts the packages you import in the built files, except
+[compiled ones](backends.md#compiled-packages) in a backend.
+
+- **It uses your npm,** or its own pnpm if you have no npm. With a `pnpm-lock.yaml`, it always uses its own pnpm.
+- **Share a lockfile,** so your users get the same versions as you. Offtab follows it, but never writes one. Its
+  pnpm can't read a `package-lock.json`.
+- **`devDependencies` aren't installed.** Run `npm install` if you want them, such as for your editor.
+- **If you run `npm install` yourself,** Offtab leaves `node_modules` alone from then on. Delete the folder to go back.
+- **You install packages yourself** for an app with a Yarn or Bun lockfile, or in a workspace.
+- **New versions wait 3 days,** unless they're in your lockfile, because most malicious ones are found by then.
+- **Packages must come from the npm registry,** not Git, a URL or a folder. Offtab doesn't read your `.npmrc`, so
+  private registries don't work.
+
+Packages can have install scripts, which run any code they like. Offtab only runs them for an app that may
+[run a backend](permissions.md).
 
 ### What it won't do
 

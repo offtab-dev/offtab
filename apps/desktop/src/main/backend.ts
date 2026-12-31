@@ -4,6 +4,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import type { BackendStatus } from '../shared/backend-status';
 import type { AppLog } from './app-log';
 import { waitUntilHealthy } from './backend-health';
+import { adviseOnFailure } from './backend-advice';
 import { backendTypeOf } from './backend-command';
 import { findPort } from './backend-port';
 import { LOG_LABEL, startBackendProcess } from './backend-process';
@@ -99,8 +100,11 @@ const keepRunning = async (options: RunOptions): Promise<void> => {
   const { log, stopping } = options;
   let failures = 0;
   while (!stopping.aborted) {
-    log.note(LOG_LABEL, describeStart(options));
+    const startLine = describeStart(options);
+    log.note(LOG_LABEL, startLine);
     const readyMs = await tryOnce(options);
+    const advice = await adviseOnFailure(options.deps.logFileOf(options.app.name), startLine);
+    if (advice !== undefined) log.note(LOG_LABEL, advice);
     failures = readyMs >= STABLE_MS ? 1 : failures + 1;
     await waitToRetry(failures, options);
   }

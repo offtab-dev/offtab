@@ -10,5 +10,13 @@ export const starterTemplate = (): string => {
   return join(import.meta.dirname, '../../../../templates', STARTER);
 };
 
+/** The pnpm that ships with Offtab. */
+export const pnpmFile = (): string => {
+  const folder = app.isPackaged
+    ? process.resourcesPath
+    : join(import.meta.dirname, '../../node_modules');
+  return join(folder, 'pnpm', 'bin', 'pnpm.cjs');
+};
+
 /** An image that ships with Offtab. */
 export const resourcePath = (file: string): string => join(RESOURCES_DIR, file);

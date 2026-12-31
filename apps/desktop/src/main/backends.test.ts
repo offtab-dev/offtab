@@ -7,7 +7,7 @@ import { manifestSchema } from '@offtab/manifest/manifest-schema';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { isRunning, readStarted } from '../../e2e/backends/started';
 import { answerApiRequest } from './app-api';
-import { createAppLogs } from './app-log';
+import { appLogFile, createAppLogs } from './app-log';
 import { retryDelaySeconds } from './backend';
 import { backendTypeOf } from './backend-command';
 import type { BackendConnection } from './backend-process';
@@ -38,6 +38,7 @@ beforeEach(async () => {
   backends = createBackends({
     findPython: async () => ({ path: (await findPython()).path, env: {} }),
     openLog: createAppLogs(join(folder, 'logs')),
+    logFileOf: (name) => appLogFile(join(folder, 'logs'), name),
     dataRoot: join(folder, 'data'),
     nodeSetting: { getNode: builtInNode, getProgramPath: () => process.env.PATH ?? '' },
     clients: await writeClientFiles(join(folder, 'lib')),

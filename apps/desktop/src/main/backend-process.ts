@@ -34,6 +34,7 @@ export interface BackendConnection {
 export interface BackendDeps {
   readonly findPython: (app: BackendApp, signal: AbortSignal) => Promise<AppPython>;
   readonly openLog: OpenAppLog;
+  readonly logFileOf: (appName: string) => string;
   /** Holds a folder for each app's data. */
   readonly dataRoot: string;
   /** Read each time a backend starts. */

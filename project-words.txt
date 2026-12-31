@@ -13,6 +13,7 @@ dataurl
 dbus
 dialog
 dialogs
+disturl
 esbuild
 fontsource
 gameweek
@@ -31,9 +32,11 @@ localappdata
 lockfiles
 manzambi
 matchday
+maxtimeout
 menuitemcheckbox
 menuitemradio
 meteo
+mintimeout
 nien
 nosniff
 nott'm
@@ -64,6 +67,7 @@ tunables
 tutierov
 udcff
 unmaximize
+userconfig
 userns
 venv
 virtualenv

@@ -35,6 +35,8 @@ interface EnabledApp {
 export class AppBackends {
   /** Stopped while their hooks run. */
   private readonly held = new Set<string>();
+  /** Stopped while their packages are replaced. */
+  private readonly paused = new Set<string>();
   private readonly warnIfUnreviewed: ReturnType<typeof createReviewWarning>;
 
   constructor(private readonly deps: AppBackendsDeps) {
@@ -53,7 +55,8 @@ export class AppBackends {
       if (!names.has(name)) void backends.stop(name);
     }
     for (const { name, app } of enabled) {
-      if (app && !this.held.has(name)) this.runOrStop(name, app);
+      const mustWait = this.held.has(name) || this.paused.has(name);
+      if (app && !mustWait) this.runOrStop(name, app);
     }
   }
 
@@ -66,6 +69,21 @@ export class AppBackends {
   release(name: string): void {
     this.held.delete(name);
     this.sync();
+  }
+
+  /** Runs `action` while the app's backend is stopped. The next `sync` starts it again. */
+  async whileStopped(name: string, action: () => Promise<void>): Promise<void> {
+    if (this.paused.has(name)) {
+      await action();
+      return;
+    }
+    this.paused.add(name);
+    try {
+      await this.deps.backends.stop(name);
+      await action();
+    } finally {
+      this.paused.delete(name);
+    }
   }
 
   /** Starts it again now, even if it was waiting to retry. Does nothing for an app without one. */
@@ -83,6 +101,11 @@ export class AppBackends {
       if (status) statuses.set(enabledApp.name, status);
     }
     return statuses;
+  }
+
+  /** Whether the user lets the app run programs. */
+  isAllowed(name: string): boolean {
+    return this.isApproved(name) && !this.isRevoked(name);
   }
 
   private statusOf({ name, app }: EnabledApp): BackendStatus | undefined {
@@ -105,8 +128,7 @@ export class AppBackends {
     const { backend: config, version } = manifest;
     const isApproved = this.isApproved(name);
     if (config) this.warnIfUnreviewed(name, isApproved);
-    if (config && isApproved && !this.isRevoked(name))
-      this.deps.backends.run({ name, path, config }, version);
+    if (config && this.isAllowed(name)) this.deps.backends.run({ name, path, config }, version);
     else void this.deps.backends.stop(name);
   }
 

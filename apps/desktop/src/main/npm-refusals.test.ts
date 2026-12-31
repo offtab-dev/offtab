@@ -2,7 +2,7 @@ import { mkdir, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { NpmRegistry } from '../../e2e/npm-registry';
-import { makeNpmTestApp, publishCharts } from '../../e2e/npm-test-app';
+import { makeNpmTestApp, NODE_WITHOUT_NPM, publishCharts } from '../../e2e/npm-test-app';
 import type { NpmTestApp } from '../../e2e/npm-test-app';
 import type { NpmPackages } from './npm-packages';
 
@@ -17,6 +17,7 @@ let packages: NpmPackages;
 beforeEach(async () => {
   test = await makeNpmTestApp();
   ({ app, registry, packages } = test);
+  test.situation.node = NODE_WITHOUT_NPM;
 });
 
 afterEach(async () => {
@@ -51,7 +52,7 @@ describe('what it refuses', () => {
     await registry.publish({ name: 'zod', daysOld: 1 });
     await expect(packages.add(app, 'zod')).rejects.toThrow("no version that's at least 3 days old");
     await test.write('package.json', JSON.stringify({ dependencies: { zod: '1.0.0' } }));
-    await expect(packages.install(app)).rejects.toThrow(
+    await expect(test.installer.install(app)).rejects.toThrow(
       "zod 1.0.0 is less than 3 days old, so Offtab didn't download it.",
     );
   });
@@ -60,7 +61,7 @@ describe('what it refuses', () => {
     'an app that uses %s',
     async (version) => {
       await test.write('package.json', JSON.stringify({ dependencies: { mine: version } }));
-      await expect(packages.install(app)).rejects.toMatchObject({
+      await expect(test.installer.install(app)).rejects.toMatchObject({
         code: 'PACKAGE_NOT_FROM_REGISTRY',
       });
     },
@@ -87,7 +88,7 @@ describe('what it refuses', () => {
       '{tarball: http://127.0.0.1:1/a.tgz, integrity:',
     );
     await writeFile(inApp('pnpm-lock.yaml'), changed);
-    await expect(packages.install(app)).rejects.toMatchObject({
+    await expect(test.installer.install(app)).rejects.toMatchObject({
       code: 'PACKAGE_NOT_FROM_REGISTRY',
     });
   });

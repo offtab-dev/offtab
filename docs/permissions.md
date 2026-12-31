@@ -56,6 +56,7 @@ Permissions show what an app means to do. They don't make it safe to run an app 
 - **Pages share one window.** A page that sets out to get around them can. For example, it could pretend
   to be another app, and call that app's hosts.
 - **A backend is a program like any other.** It can use the internet and the user's files, apart from
-  [a few folders](backends.md#folders-it-cant-see). So can setup commands.
+  [a few folders](backends.md#folders-it-cant-see). So can setup commands, and
+  the install scripts of the app's [npm packages](react.md#packages).
 
 Only turn on apps you trust.

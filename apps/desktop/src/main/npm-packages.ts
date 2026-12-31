@@ -1,126 +1,76 @@
-import { createHash } from 'node:crypto';
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { removeFolder, restorePrevious, swapIn } from './folder-swap';
-import type { FolderSwap } from './folder-swap';
-import { readIfExists, readJsonObject } from './json-file';
-import { packagesInLockfile } from './npm-lockfile';
-import { LOCKFILE, MARKER, PACKAGE_FILE, PACKAGES_FOLDER, readNpmProject } from './npm-project';
+import type { AppNode } from '../shared/node-status';
+import { OfftabError } from '../shared/errors';
+import { readJsonObject } from './json-file';
+import { dependenciesOf, NPM_LOCKFILE, PACKAGE_FILE, PNPM_LOCKFILE } from './npm-project';
 import type { NpmProject } from './npm-project';
-import type { RunPnpm } from './pnpm-runner';
+import type { PackageTool } from './package-tool';
+import { openNpmProject, replacePackages, toJson } from './replace-packages';
 import { createTurns } from './turns';
-
-const INDENT = 2;
-const RESOLVE_ONLY = '--lockfile-only';
-/** pnpm won't change a lockfile on a CI server unless it's told to. */
-const RESOLVE_AGAIN = ['install', '--no-frozen-lockfile'];
 
 interface PackagesApp {
   readonly name: string;
   readonly path: string;
 }
 
-/** An app's npm packages. If anything fails, the app keeps the packages it had. */
+/** Changes which npm packages an app uses. If anything fails, the app keeps the ones it had. */
 export interface NpmPackages {
   /** Adds a package, in its newest version that's old enough. */
   readonly add: (app: PackagesApp, name: string) => Promise<void>;
   readonly remove: (app: PackagesApp, name: string) => Promise<void>;
-  /** Makes `node_modules` match `package.json` and the lockfile. */
-  readonly install: (app: PackagesApp) => Promise<void>;
 }
 
 interface NpmPackagesDeps {
-  readonly runPnpm: RunPnpm;
+  readonly pnpm: PackageTool;
+  readonly getNode: () => AppNode;
 }
-
-const hashOfText = (text: string): string => createHash('sha256').update(text).digest('hex');
-const toJson = (value: unknown): string => `${JSON.stringify(value, null, INDENT)}\n`;
-
-const foldersIn = (folder: string): FolderSwap & { readonly work: string } => {
-  const work = join(folder, PACKAGES_FOLDER);
-  return {
-    work,
-    current: join(folder, 'node_modules'),
-    staged: join(work, 'node_modules'),
-    previous: join(work, 'previous'),
-  };
-};
-
-/** Copies only what pnpm needs, so an app's scripts and pnpm settings do nothing. */
-const prepareWork = async ({ dependencies, lockfile }: NpmProject, work: string): Promise<void> => {
-  await removeFolder(work);
-  await mkdir(work);
-  await writeFile(join(work, PACKAGE_FILE), toJson({ private: true, dependencies }));
-  if (lockfile !== undefined) await writeFile(join(work, LOCKFILE), lockfile);
-};
 
 /** Saves the new versions in the app, each file in one step. */
 const saveVersions = async ({ folder, file }: NpmProject, work: string): Promise<void> => {
   const { dependencies = {} } = await readJsonObject(join(work, PACKAGE_FILE));
   await writeFile(join(work, PACKAGE_FILE), toJson({ ...file, dependencies }));
-  await rename(join(work, LOCKFILE), join(folder, LOCKFILE));
+  await rename(join(work, PNPM_LOCKFILE), join(folder, PNPM_LOCKFILE));
   await rename(join(work, PACKAGE_FILE), join(folder, PACKAGE_FILE));
 };
 
-/** Works out every version, checks where they come from, then downloads exactly those. */
-const update = async (
-  { runPnpm }: NpmPackagesDeps,
-  appName: string,
-  project: NpmProject,
-  resolveArgs: readonly string[],
-): Promise<void> => {
-  const { work, ...folders } = foldersIn(project.folder);
-  if (project.lockfile !== undefined) packagesInLockfile(project.lockfile);
-  await prepareWork(project, work);
-  try {
-    await runPnpm(appName, work, [...resolveArgs, RESOLVE_ONLY]);
-    const lockfile = await readFile(join(work, LOCKFILE), 'utf8');
-    const packages = packagesInLockfile(lockfile);
-    if (packages.length > 0) {
-      await runPnpm(appName, work, ['install', '--frozen-lockfile']);
-      await writeFile(join(folders.staged, MARKER), hashOfText(lockfile));
-    }
-    await swapIn(folders, () => saveVersions(project, work));
-  } finally {
-    await removeFolder(work);
-  }
+const openProject = async (path: string): Promise<NpmProject> => {
+  const project = await openNpmProject(path);
+  if (!project.isManagedByUser && project.lockfiles[NPM_LOCKFILE] === undefined) return project;
+  throw new OfftabError(
+    'PACKAGES_MANAGED_ELSEWHERE',
+    "This app's packages were installed outside Offtab, so Offtab leaves them alone.",
+  );
 };
 
-const readProject = async (path: string): Promise<NpmProject> => {
-  const project = await readNpmProject(path);
-  await restorePrevious(foldersIn(project.folder));
-  return project;
-};
-
-const install = async (deps: NpmPackagesDeps, { name, path }: PackagesApp): Promise<void> => {
-  const project = await readProject(path);
-  const { current } = foldersIn(project.folder);
-  const { lockfile, dependencies } = project;
-  if (Object.keys(dependencies).length === 0) {
-    await removeFolder(current);
-    return;
-  }
-  const installed = await readIfExists(join(current, MARKER));
-  if (lockfile !== undefined && installed === hashOfText(lockfile)) return;
-  await update(deps, name, project, RESOLVE_AGAIN);
-};
-
-export const createNpmPackages = (deps: NpmPackagesDeps): NpmPackages => {
+export const createNpmPackages = ({ pnpm, getNode }: NpmPackagesDeps): NpmPackages => {
   const inTurn = createTurns();
+  const changeIn = (appName: string, project: NpmProject) => ({
+    appName,
+    project,
+    tool: pnpm,
+    node: getNode(),
+    canRunScripts: false,
+    save: (work: string) => saveVersions(project, work),
+  });
+
   return {
-    add: (app, name) =>
-      inTurn(app.name, async () => {
-        const project = await readProject(app.path);
-        await update(deps, app.name, project, ['add', `${name}@latest`, '--save-exact']);
+    add: ({ name: appName, path }, name) =>
+      inTurn(appName, async () => {
+        const project = await openProject(path);
+        await replacePackages({
+          ...changeIn(appName, project),
+          dependencies: dependenciesOf(project),
+          resolveArgs: ['add', `${name}@latest`, '--save-exact'],
+        });
       }),
-    remove: (app, name) =>
-      inTurn(app.name, async () => {
-        const project = await readProject(app.path);
-        if (!Object.hasOwn(project.dependencies, name)) return;
-        const others = Object.entries(project.dependencies).filter(([other]) => other !== name);
-        const dependencies = Object.fromEntries(others);
-        await update(deps, app.name, { ...project, dependencies }, RESOLVE_AGAIN);
+    remove: ({ name: appName, path }, name) =>
+      inTurn(appName, async () => {
+        const project = await openProject(path);
+        const current = Object.entries(dependenciesOf(project));
+        const dependencies = Object.fromEntries(current.filter(([other]) => other !== name));
+        if (Object.keys(dependencies).length === current.length) return;
+        await replacePackages({ ...changeIn(appName, project), dependencies });
       }),
-    install: (app) => inTurn(app.name, () => install(deps, app)),
   };
 };

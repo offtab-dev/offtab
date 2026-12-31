@@ -116,31 +116,3 @@ describe('failures', () => {
     expect(await readdir(inApp('node_modules'))).toEqual(modules);
   });
 });
-
-describe('install', () => {
-  it('goes back to the versions in a restored lockfile', async () => {
-    await registry.publish({ name: 'zod' });
-    await registry.publish({ name: 'clsx' });
-    await packages.add(app, 'zod');
-    const files = ['package.json', 'pnpm-lock.yaml'];
-    const saved = await Promise.all(files.map(test.read));
-    const before = await test.look();
-    await packages.add(app, 'clsx');
-    await Promise.all(files.map((file, index) => writeFile(inApp(file), saved[index] ?? '')));
-
-    await packages.install(app);
-    expect(await test.look()).toEqual(before);
-  });
-
-  it('does nothing when the packages already match, and removes ones no longer needed', async () => {
-    await registry.publish({ name: 'zod' });
-    await packages.add(app, 'zod');
-    const downloaded = registry.downloads.length;
-    await packages.install(app);
-    expect(registry.downloads).toHaveLength(downloaded);
-    await rm(inApp('pnpm-lock.yaml'));
-    await rm(inApp('package.json'));
-    await packages.install(app);
-    expect(await readdir(app.path)).toEqual([]);
-  });
-});

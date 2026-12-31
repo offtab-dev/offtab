@@ -95,6 +95,10 @@ Any call to Offtab can fail, such as when the user turns off a permission.
 
 - Use the SDK and plain code first. Add a package only when it saves real work, such as for charts.
 - Choose well-known ones, with no install script and nothing to compile. Tell the user what each is for.
+- List them in `dependencies` in `package.json`. Offtab installs those when it builds the app, but not
+  `devDependencies`.
+- If there's a `node_modules` folder that `npm install` made, run it again after you add one. Offtab leaves that
+  folder alone.
 
 ### Never
 
@@ -419,7 +423,7 @@ Write TypeScript unless the user asks for Python, or the app needs a Python libr
 
 ## Before you say it's done
 
-1. Run `npm install` if there's no `node_modules` folder. Then run `npm run typecheck`, and fix every error.
+1. Run `npm install` if there's no `node_modules/typescript` folder. Then run `npm run typecheck`, and fix every error.
    If this computer has no npm, skip this step and tell the user the types weren't checked.
 2. You can't open Offtab, so ask the user to. The first time, they turn the app on in **Manage apps**. After
    that, they choose **Restart** in the title bar, and **Review permissions** if you added any.

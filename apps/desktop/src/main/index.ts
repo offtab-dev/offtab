@@ -3,12 +3,10 @@ import { app, dialog, session, shell } from 'electron';
 import type { BrowserWindow, Tray } from 'electron';
 import type { NodeStatus } from '../shared/node-status';
 import { AppBackends } from './app-backends';
-import { createAppBuilder } from './app-builder';
 import type { AppBuilder } from './app-builder';
 import { startAppCallServer } from './app-call-server';
 import type { AppCallServer } from './app-call-server';
 import { appLogFile, createAppLogs } from './app-log';
-import type { OpenAppLog } from './app-log';
 import { setAppMenu } from './app-menu';
 import { createAppCatalogue, keepRefreshing } from './app-catalogue';
 import { APP_DATA_DIR, deleteAppData, ensureSecretsFolder } from './app-data';
@@ -26,8 +24,8 @@ import { writeClientFiles } from './client-files';
 import { CommandRunner } from './command-runner';
 import { describeNode } from './computer-node';
 import { devCsp } from './content-security-policy';
+import { createBuilder } from './create-builder';
 import { ensureDataDir } from './data-folder';
-import { loadEsbuild } from './esbuild-program';
 import { findHiddenPaths } from './hidden-paths';
 import { HookRunner } from './hook-runner';
 import { loadInstalledApps } from './installed-apps';
@@ -131,8 +129,19 @@ const createLogs = (): Pick<Apps, 'openLog' | 'logFileOf'> => ({
   logFileOf: (name) => appLogFile(APP_LOG_DIR, name),
 });
 
-const createBuilder = (openLog: OpenAppLog, logger: Logger): AppBuilder =>
-  createAppBuilder({ loadEsbuild, openLog, version: app.getVersion(), logger });
+/** What runs apps' backends and commands. */
+const setUpPrograms = async (
+  store: AppStateStore,
+  foundNode: NodeStatus,
+  { openLog }: Pick<Apps, 'openLog'>,
+  logger: Logger,
+) => {
+  const sandbox = await startSandbox(store, logger);
+  const commands = new CommandRunner(openLog, sandbox);
+  const clients = await writeClientFiles();
+  const nodeSetting = await createNodeSetting(foundNode, { store, clients, logger });
+  return { sandbox, commands, clients, nodeSetting };
+};
 
 const startApps = async (
   appsDirectory: AppsDirectory,
@@ -144,23 +153,22 @@ const startApps = async (
   const installedApps = await loadInstalledApps(appsLogger);
   const catalogue = createAppCatalogue({ appsDirectory, installedApps, logger: appsLogger });
   const logs = createLogs();
-  const sandbox = await startSandbox(store, appsLogger);
-  const commands = new CommandRunner(logs.openLog, sandbox);
-  const clients = await writeClientFiles();
-  const nodeSetting = await createNodeSetting(foundNode, { store, clients, logger: appsLogger });
+  const programs = await setUpPrograms(store, foundNode, logs, appsLogger);
+  const { sandbox, commands, clients, nodeSetting } = programs;
   const resolvePython = createAppPythonResolver({ commands, sandbox, logger: appsLogger });
   const forApps = { nodeSetting, clients, callServer, dataRoot: APP_DATA_DIR };
   const backends = createBackends({
     ...forApps,
     findPython: ({ name, path }, signal) => resolvePython(name, path, signal),
-    openLog: logs.openLog,
+    ...logs,
     keeper: await createBackendKeeper(appsLogger),
     sandbox,
   });
   const processes = createAppProcesses(commands, backends);
   stopAppsOnQuit(processes);
   const appBackends = new AppBackends({ backends, catalogue, installedApps, logger: appsLogger });
-  const builder = createBuilder(logs.openLog, appsLogger);
+  const forBuilds = { commands, backends: appBackends, nodeSetting, ...logs };
+  const builder = createBuilder({ ...forBuilds, logger: appsLogger });
   const lifecycle = new AppLifecycle({
     backends: appBackends,
     builder,

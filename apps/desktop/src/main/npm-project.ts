@@ -5,21 +5,14 @@ import { z } from 'zod';
 import { OfftabError } from '../shared/errors';
 import { readIfExists, readJsonObject } from './json-file';
 import type { JsonObject } from './json-file';
+import { isMadeByUser } from './package-marker';
 
-/** Where packages are prepared, inside the app's folder. */
-export const PACKAGES_FOLDER = '.offtab-packages';
 export const PACKAGE_FILE = 'package.json';
-export const LOCKFILE = 'pnpm-lock.yaml';
-/** Marks a `node_modules` as Offtab's. Holds the hash of the lockfile it came from. */
-export const MARKER = '.installed-by-offtab';
+export const NPM_LOCKFILE = 'package-lock.json';
+export const PNPM_LOCKFILE = 'pnpm-lock.yaml';
 
-const OTHER_LOCKFILES = [
-  'package-lock.json',
-  'npm-shrinkwrap.json',
-  'yarn.lock',
-  'bun.lock',
-  'bun.lockb',
-];
+/** Offtab doesn't use the tools that these are for. */
+const OTHER_LOCKFILES = ['npm-shrinkwrap.json', 'yarn.lock', 'bun.lock', 'bun.lockb'];
 const dependenciesSchema = z.record(z.string(), z.string());
 
 /** What an app's folder says about its npm packages. */
@@ -28,9 +21,10 @@ export interface NpmProject {
   readonly folder: string;
   /** Everything in `package.json`. */
   readonly file: JsonObject;
-  /** The packages it runs with, and their versions. Its `devDependencies` are only for editors. */
-  readonly dependencies: Readonly<Record<string, string>>;
-  readonly lockfile: string | undefined;
+  /** The text of each lockfile that npm or pnpm can use, by its name. */
+  readonly lockfiles: Readonly<Record<string, string | undefined>>;
+  /** Whether the user installs its packages, so Offtab mustn't. */
+  readonly isManagedByUser: boolean;
 }
 
 const isInWorkspace = async (folder: string): Promise<boolean> => {
@@ -41,22 +35,17 @@ const isInWorkspace = async (folder: string): Promise<boolean> => {
   return parent === folder ? false : isInWorkspace(parent);
 };
 
-/** Offtab mustn't replace packages that the user installs another way. */
-const checkManaged = async (folder: string): Promise<void> => {
-  const modules = join(folder, 'node_modules');
-  const isTheirs = existsSync(modules) && !existsSync(join(modules, MARKER));
-  const hasOtherLockfile = OTHER_LOCKFILES.some((file) => existsSync(join(folder, file)));
-  if (!isTheirs && !hasOtherLockfile && !(await isInWorkspace(folder))) return;
-  throw new OfftabError(
-    'PACKAGES_MANAGED_ELSEWHERE',
-    "This app's packages were installed outside Offtab, so Offtab leaves them alone.",
-  );
+const isManagedByUser = async (folder: string): Promise<boolean> => {
+  if (OTHER_LOCKFILES.some((file) => existsSync(join(folder, file)))) return true;
+  if (await isMadeByUser(join(folder, 'node_modules'))) return true;
+  return isInWorkspace(folder);
 };
 
 /** Git, URL and folder versions all have one of these. */
 const isFromRegistry = (version: string): boolean => !/[:/]/.test(version);
 
-const readDependencies = (file: JsonObject): Readonly<Record<string, string>> => {
+/** The packages an app runs with. Its `devDependencies` are only for editors. */
+export const dependenciesOf = ({ file }: Pick<NpmProject, 'file'>): Record<string, string> => {
   const { success, data } = dependenciesSchema.safeParse(file.dependencies ?? {});
   if (!success) {
     throw new OfftabError('DATA_CORRUPT', "The dependencies in package.json aren't valid.");
@@ -65,15 +54,18 @@ const readDependencies = (file: JsonObject): Readonly<Record<string, string>> =>
   if (other === undefined) return data;
   throw new OfftabError(
     'PACKAGE_NOT_FROM_REGISTRY',
-    `${other} doesn't come from the npm registry, so Offtab can't install it.`,
+    `${other} doesn't come from the npm registry, so Offtab can't install it. Run npm install in the app's folder.`,
   );
 };
 
-/** Reads an app's npm files. Refuses an app whose packages Offtab can't look after. */
 export const readNpmProject = async (path: string): Promise<NpmProject> => {
   const folder = await realpath(path);
-  await checkManaged(folder);
-  const file = await readJsonObject(join(folder, PACKAGE_FILE));
-  const lockfile = await readIfExists(join(folder, LOCKFILE));
-  return { folder, file, dependencies: readDependencies(file), lockfile };
+  const names = [NPM_LOCKFILE, PNPM_LOCKFILE];
+  const texts = await Promise.all(names.map((name) => readIfExists(join(folder, name))));
+  return {
+    folder,
+    file: await readJsonObject(join(folder, PACKAGE_FILE)),
+    lockfiles: Object.fromEntries(names.map((name, index) => [name, texts[index]])),
+    isManagedByUser: await isManagedByUser(folder),
+  };
 };
