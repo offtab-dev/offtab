@@ -1,23 +1,19 @@
-import { once } from 'node:events';
+import { randomInt } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { createServer } from 'node:net';
-import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
+import { findPort } from '../src/main/backend-port';
 import { addBackendApp, MANIFEST, turnOnBackendApp } from './backend-app';
 import { isRunning, readStarted } from './backends/started';
 import { expect, quit, test } from './fixtures';
 import { openDetails } from './links';
 
-const freePort = async (): Promise<number> => {
-  const server = createServer().listen(0, '127.0.0.1');
-  await once(server, 'listening');
-  const { port } = server.address() as AddressInfo;
-  server.close();
-  await once(server, 'close');
-  return port;
-};
+/** Systems never choose these by themselves, so nothing takes one before the backend does. */
+const LOWEST_PORT = 20_000;
+const HIGHEST_PORT = 30_000;
+
+const choosePort = (): Promise<number> => findPort(randomInt(LOWEST_PORT, HIGHEST_PORT));
 
 test("an app's backend starts, comes back after a crash, and stops with the app or Offtab", async ({
   home,
@@ -110,7 +106,7 @@ test("a crash of Offtab doesn't leave backends running", async ({ home, launchAp
   const dataFolder = join(home.dir, '.offtab', 'data', 'hello');
   await mkdir(folder);
   await cp(join(import.meta.dirname, 'backends', 'server.ts'), join(folder, 'server.ts'));
-  const port = await freePort();
+  const port = await choosePort();
   const manifest = { ...MANIFEST, backend: { entryPoint: 'server.ts', port } };
   await writeFile(join(folder, 'app.json'), JSON.stringify(manifest));
   const running = (window: Page) => window.getByRole('listitem').getByTitle('Backend running');

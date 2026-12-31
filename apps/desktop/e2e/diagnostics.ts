@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, globSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { ElectronApplication } from '@playwright/test';
@@ -22,9 +22,12 @@ export const collectErrors = ({ stderr }: ChildProcess): (() => string) => {
   return () => chunks.join('');
 };
 
-/** Prints Offtab's log and the errors it printed. */
+/** Prints Offtab's log, its apps' logs and the errors it printed. */
 export const printLogs = (homeDir: string, errors: string): void => {
-  print('main.log', readIfExists(join(homeDir, '.offtab', 'logs', 'main.log')));
+  const logs = join(homeDir, '.offtab', 'logs');
+  for (const file of ['main.log', ...globSync('apps/*.log', { cwd: logs })]) {
+    print(file, readIfExists(join(logs, file)));
+  }
   print('Errors', errors);
 };
 
