@@ -16,7 +16,7 @@ import { foldersIn, openNpmProject, replacePackages, wantedBy } from './replace-
 import { createTurns } from './turns';
 
 interface AppPackagesDeps extends PackageCommandDeps {
-  readonly getNode: () => AppNode;
+  readonly getNode: () => Promise<AppNode>;
   readonly pnpmFile: string;
   /** Whether the user lets an app run programs, and so its packages' install scripts. */
   readonly isAllowedToRun: (appName: string) => boolean;
@@ -57,7 +57,9 @@ const isUpToDate = async (
   const marker = await readMarker(current);
   if (marker?.wanted !== wantedBy(dependencies, project.lockfiles)) return false;
   if (canRunScripts(app, deps) && !marker.couldRunScripts) return false;
-  return marker.node === kindOfNode(deps.getNode()) || !(await hasCompiledPackages(current));
+  // Asked last, as Offtab may still be looking for a Node and its window waits for this.
+  if (!(await hasCompiledPackages(current))) return true;
+  return marker.node === kindOfNode(await deps.getNode());
 };
 
 /** The app's npm files, if its packages need installing. */
@@ -94,7 +96,7 @@ const install = async (app: UsableApp, deps: AppPackagesDeps): Promise<void> => 
     await deps.whileStopped(name, () => removeFolder(foldersIn(project.folder).current));
     return;
   }
-  const node = deps.getNode();
+  const node = await deps.getNode();
   await replacePackages({
     appName: name,
     project,

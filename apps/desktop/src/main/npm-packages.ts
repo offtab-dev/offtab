@@ -23,7 +23,7 @@ export interface NpmPackages {
 
 interface NpmPackagesDeps {
   readonly pnpm: PackageTool;
-  readonly getNode: () => AppNode;
+  readonly getNode: () => Promise<AppNode>;
 }
 
 /** Saves the new versions in the app, each file in one step. */
@@ -45,11 +45,11 @@ const openProject = async (path: string): Promise<NpmProject> => {
 
 export const createNpmPackages = ({ pnpm, getNode }: NpmPackagesDeps): NpmPackages => {
   const inTurn = createTurns();
-  const changeIn = (appName: string, project: NpmProject) => ({
+  const changeIn = async (appName: string, project: NpmProject) => ({
     appName,
     project,
     tool: pnpm,
-    node: getNode(),
+    node: await getNode(),
     canRunScripts: false,
     save: (work: string) => saveVersions(project, work),
   });
@@ -59,7 +59,7 @@ export const createNpmPackages = ({ pnpm, getNode }: NpmPackagesDeps): NpmPackag
       inTurn(appName, async () => {
         const project = await openProject(path);
         await replacePackages({
-          ...changeIn(appName, project),
+          ...(await changeIn(appName, project)),
           dependencies: dependenciesOf(project),
           resolveArgs: ['add', `${name}@latest`, '--save-exact'],
         });
@@ -70,7 +70,7 @@ export const createNpmPackages = ({ pnpm, getNode }: NpmPackagesDeps): NpmPackag
         const current = Object.entries(dependenciesOf(project));
         const dependencies = Object.fromEntries(current.filter(([other]) => other !== name));
         if (Object.keys(dependencies).length === current.length) return;
-        await replacePackages({ ...changeIn(appName, project), dependencies });
+        await replacePackages({ ...(await changeIn(appName, project)), dependencies });
       }),
   };
 };

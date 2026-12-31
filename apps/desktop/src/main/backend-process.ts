@@ -60,7 +60,7 @@ const environmentFor = async (
   { dataRoot, nodeSetting }: BackendDeps,
 ): Promise<Readonly<Record<string, string>>> => ({
   ...(await appEnvironment(name, dataRoot)),
-  PATH: nodeSetting.getProgramPath(),
+  PATH: await nodeSetting.getProgramPath(),
   PORT: String(port),
   OFFTAB_SECRET: secret,
 });
@@ -89,7 +89,7 @@ export const startBackendProcess = async (
 ): Promise<BackendProcess> => {
   const findPython = () => deps.findPython(app, stopping);
   const { clients, nodeSetting } = deps;
-  const node = nodeSetting.getNode();
+  const node = await nodeSetting.getNode();
   const command = await backendCommand(app.config, app.path, { node, findPython, clients });
   const { program, args } = await deps.sandbox.wrap(command);
   const appEnv = await environmentFor(app, connection, deps);

@@ -18,7 +18,7 @@ export interface PackageCommandDeps {
   readonly commands: Pick<CommandRunner, 'run'>;
   readonly logFileOf: (appName: string) => string;
   /** The PATH for install scripts. */
-  readonly getProgramPath: () => string;
+  readonly getProgramPath: () => Promise<string>;
   readonly npmUrl: string;
 }
 
@@ -52,6 +52,7 @@ export const createPackageCommand =
   async ({ appName, work, node }, { label, file, args, env }) => {
     await mkdir(join(work, 'home'), { recursive: true });
     const description = args.join(' ');
+    const programPath = await getProgramPath();
     const result = await commands.run({
       appName,
       label,
@@ -60,7 +61,7 @@ export const createPackageCommand =
       args: [file, ...args, `--registry=${npmUrl}`, ...NETWORK_OPTIONS],
       cwd: work,
       timeoutMs: TIMEOUT_MS,
-      env: { ...environmentIn(work), PATH: getProgramPath(), ...nodeEnvironment(node), ...env },
+      env: { ...environmentIn(work), PATH: programPath, ...nodeEnvironment(node), ...env },
     });
     if (result.outcome === 'ok') return;
     const { text } = await readLogTail(logFileOf(appName), null);

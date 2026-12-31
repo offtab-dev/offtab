@@ -1,12 +1,13 @@
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { AppNode } from '../shared/node-status';
 import { DEFAULT_NOTIFICATION_LIMITS } from '../shared/notification-limits';
 import { createAppStateStore } from './app-state';
 import { builtInNode } from './computer-node';
-import { createNodeSetting, lookForNode } from './node-setting';
+import { createNodeSetting } from './node-setting';
 import { writeNodeShim } from './node-shim';
 
 const INITIAL = {
@@ -32,44 +33,55 @@ afterEach(async () => {
   await rm(folder, { recursive: true, force: true });
 });
 
-const start = async () => {
+const start = async (looking = Promise.resolve()) => {
   const store = createAppStateStore(INITIAL, logger, join(folder, 'state.json'));
-  const find = vi.fn(() => Promise.resolve({ node: FROM_NVM, unusableVersion: null }));
+  const find = vi.fn(async () => {
+    await looking;
+    return { node: FROM_NVM, unusableVersion: null };
+  });
   const writeShim = vi.fn((clients: { nodeRegisterUrl: string }, node: AppNode) =>
     writeNodeShim(clients, node, join(folder, 'bin')),
   );
-  const deps = { store, clients: { nodeRegisterUrl: 'file:///register.mts' }, logger, find };
-  const setting = await createNodeSetting(await lookForNode(deps), {
-    ...deps,
-    writeShim,
-  });
+  const clients = { nodeRegisterUrl: 'file:///register.mts' };
+  const setting = await createNodeSetting({ store, clients, logger, find, writeShim });
   return { setting, store, find, writeShim };
 };
 
 const shim = (): Promise<string> =>
   readFile(join(folder, 'bin', process.platform === 'win32' ? 'node.cmd' : 'node'), 'utf8');
 
+it("doesn't make Offtab wait while it looks for a Node, only apps' programs", async () => {
+  const { setting, find } = await start(sleep(50));
+  expect(find.mock.settledResults).toMatchObject([{ type: 'incomplete' }]);
+  expect(await setting.getProgramPath()).toContain(join(folder, 'bin'));
+  expect(find.mock.settledResults).toMatchObject([{ type: 'fulfilled' }]);
+  expect(await setting.getNode()).toEqual(FROM_NVM);
+  expect(await shim()).toContain(FROM_NVM.path);
+});
+
 it('changes the Node for programs that start afterwards', async () => {
   const { setting, store } = await start();
-  expect(setting.getNode()).toEqual(FROM_NVM);
+  expect(await setting.getNode()).toEqual(FROM_NVM);
   expect(await shim()).toContain(FROM_NVM.path);
 
   const status = await setting.choose('built-in');
   expect(status).toMatchObject({ choice: 'built-in', node: builtInNode() });
-  expect(setting.getNode()).toEqual(builtInNode());
+  expect(await setting.getNode()).toEqual(builtInNode());
   expect(await shim()).toContain('ELECTRON_RUN_AS_NODE');
-  expect(setting.getProgramPath()).not.toContain('/nvm');
+  expect(await setting.getProgramPath()).not.toContain('/nvm');
   expect(store.get().nodeChoice).toBe('built-in');
 });
 
 it('only rewrites the command when the Node has changed', async () => {
   const { setting, find, writeShim } = await start();
+  await setting.getNode();
+  writeShim.mockClear();
   await setting.refresh();
-  expect(writeShim).toHaveBeenCalledOnce();
+  expect(writeShim).not.toHaveBeenCalled();
 
   find.mockResolvedValue({ node: { ...FROM_NVM, path: '/nvm/newer' }, unusableVersion: null });
   await setting.refresh();
-  expect(setting.getNode().path).toBe('/nvm/newer');
+  expect((await setting.getNode()).path).toBe('/nvm/newer');
   expect(await shim()).toContain('/nvm/newer');
 });
 
@@ -89,7 +101,7 @@ it("refuses a file that isn't Node, and changes nothing", async () => {
   await writeFile(file, '');
   await expect(setting.chooseFile(file)).rejects.toMatchObject({ code: 'NODE_NOT_USABLE' });
   expect(store.get().nodeChoice).toBe('automatic');
-  expect(setting.getNode()).toEqual(FROM_NVM);
+  expect(await setting.getNode()).toEqual(FROM_NVM);
 });
 
 it('uses the automatic one while the chosen file is missing', async () => {

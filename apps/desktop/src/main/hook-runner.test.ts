@@ -46,7 +46,8 @@ beforeEach(async () => {
   runner = new HookRunner({
     commands,
     nodeSetting: {
-      getProgramPath: () => [join(folder, 'bin'), process.env.PATH ?? ''].join(delimiter),
+      getProgramPath: () =>
+        Promise.resolve([join(folder, 'bin'), process.env.PATH ?? ''].join(delimiter)),
     },
     clients,
     callServer,

@@ -89,18 +89,19 @@ const waitToRetry = async (failures: number, { log, stopping }: RunOptions): Pro
 };
 
 /** Such as `starting server.js with Node 24.14.0 from nvm`. */
-const describeStart = ({ app: { config }, deps }: RunOptions): string => {
+const describeStart = async ({ app: { config }, deps }: RunOptions): Promise<string> => {
   const text = `starting ${config.entryPoint}`;
-  return backendTypeOf(config) === 'node'
-    ? `${text} with ${describeNode(deps.nodeSetting.getNode())}`
-    : text;
+  if (backendTypeOf(config) !== 'node') return text;
+  return `${text} with ${describeNode(await deps.nodeSetting.getNode())}`;
 };
 
 const keepRunning = async (options: RunOptions): Promise<void> => {
   const { log, stopping } = options;
   let failures = 0;
+  // Looking for a Node can take a while. Stopping mustn't wait for it.
+  await Promise.race([options.deps.nodeSetting.getNode(), waitFor(stopping)]);
   while (!stopping.aborted) {
-    const startLine = describeStart(options);
+    const startLine = await describeStart(options);
     log.note(LOG_LABEL, startLine);
     const readyMs = await tryOnce(options);
     const advice = await adviseOnFailure(options.deps.logFileOf(options.app.name), startLine);

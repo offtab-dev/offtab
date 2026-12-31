@@ -37,7 +37,7 @@ export class HookRunner {
     const appEnv = await appEnvironment(run.appName, dataRoot);
     const access = callServer.admit(run.appName);
     const paths = {
-      PATH: nodeSetting.getProgramPath(),
+      PATH: await nodeSetting.getProgramPath(),
       PYTHONPATH: pythonPathFor(clients),
     };
     try {

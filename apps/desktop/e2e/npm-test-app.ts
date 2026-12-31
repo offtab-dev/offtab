@@ -63,11 +63,11 @@ export const makeNpmTestApp = async (appPath?: string): Promise<NpmTestApp> => {
     wrap: (program) => Promise.resolve(program),
   });
   const situation: TestSituation = { node: TEST_NODE, isAllowedToRun: false };
-  const getNode = () => situation.node;
+  const getNode = () => Promise.resolve(situation.node);
   const commandDeps = {
     commands,
     logFileOf: (name: string) => appLogFile(logs, name),
-    getProgramPath: () => process.env.PATH ?? '',
+    getProgramPath: () => Promise.resolve(process.env.PATH ?? ''),
     npmUrl: registry.url,
   };
   const pnpm = createPnpm(createPackageCommand(commandDeps), PNPM);

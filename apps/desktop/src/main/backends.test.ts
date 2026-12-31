@@ -40,7 +40,10 @@ beforeEach(async () => {
     openLog: createAppLogs(join(folder, 'logs')),
     logFileOf: (name) => appLogFile(join(folder, 'logs'), name),
     dataRoot: join(folder, 'data'),
-    nodeSetting: { getNode: builtInNode, getProgramPath: () => process.env.PATH ?? '' },
+    nodeSetting: {
+      getNode: () => Promise.resolve(builtInNode()),
+      getProgramPath: () => Promise.resolve(process.env.PATH ?? ''),
+    },
     clients: await writeClientFiles(join(folder, 'lib')),
     keeper: await createBackendKeeper(logger, join(folder, 'lib')),
     sandbox: createSandbox({

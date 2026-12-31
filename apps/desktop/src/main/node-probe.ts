@@ -7,7 +7,8 @@ import probeScript from './node-probe-script.mts?raw';
 
 const execute = promisify(execFile);
 const OPTIONS = {
-  timeout: 5000,
+  // A busy computer can take many seconds. Giving up too soon means apps get another Node.
+  timeout: 15_000,
   killSignal: 'SIGKILL',
   maxBuffer: 65_536,
   windowsHide: true,
