@@ -20,11 +20,11 @@ Add `backend` to `app.json`:
 
 Offtab works out how to run the file from its name:
 
-| File                                         | How it runs                                                |
-| -------------------------------------------- | ---------------------------------------------------------- |
-| `.js`, `.mjs`, `.cjs`, `.ts`, `.mts`, `.cts` | With Offtab's own Node, so nothing needs installing        |
-| `.py`                                        | With [Python](#python)                                     |
-| Anything else                                | As a program. On Linux and macOS, make it executable first |
+| File                                         | How it runs                                                   |
+| -------------------------------------------- | ------------------------------------------------------------- |
+| `.js`, `.mjs`, `.cjs`, `.ts`, `.mts`, `.cts` | With [Node](#which-node-runs-it), so nothing needs installing |
+| `.py`                                        | With [Python](#python)                                        |
+| Anything else                                | As a program. On Linux and macOS, make it executable first    |
 
 Set `type` to `"node"`, `"python"` or `"exec"` to choose for yourself. The
 [`app.json` reference](app-json.md#backend) lists the other fields.
@@ -35,13 +35,27 @@ don't work.
 To use those, or packages from npm, put the source in `src/backend/index.ts` and set `entryPoint` to
 `backend/index.js`. Offtab then [builds it](react.md#how-offtab-builds-your-app) into one file.
 
+### Which Node runs it
+
+Nobody has to install Node. Offtab uses the first of these that works:
+
+1. The default Node in nvm.
+2. The `node` on the PATH, or where Homebrew, Volta, fnm, mise or asdf keep theirs.
+3. Offtab's own, which is Node 24.
+
+It skips any older than 22.18, because they can't run TypeScript. `node` in a `setup` command is the same one.
+Offtab looks when it starts, so restart it after you change Node. The app's log says which one it used, such as
+`starting server.js with Node 24.14.0 from nvm`.
+
+Your users may have another version than yours, so keep to what Node 22.18 can do.
+
 ### Compiled packages
 
 Some packages have a part that's compiled for each system, such as `better-sqlite3` and `sharp`. Offtab leaves
 those out of the built file, and your backend loads them from `node_modules`.
 
 If the app's log says a package "was compiled against a different Node.js version", try the package's newest
-version. Many now work with every version of Node, including Offtab's.
+version. Many now work with every version of Node.
 
 ## Write the server
 

@@ -1,4 +1,3 @@
-import { delimiter } from 'node:path';
 import type { HookName } from '../shared/hook-names';
 import type { AppCallServer } from './app-call-server';
 import { appEnvironment } from './app-data';
@@ -13,8 +12,8 @@ export interface HookRun extends Pick<CommandRun, 'appName' | 'cwd' | 'timeoutMs
 
 interface HookDeps {
   readonly commands: Pick<CommandRunner, 'run'>;
-  /** Goes first on the PATH, so hooks find Offtab's `node`. */
-  readonly binDir: string;
+  /** The PATH, where hooks find Offtab's `node` command first. */
+  readonly programPath: string;
   /** Lets Python in a hook import `offtab`. Offtab's `node` does this by itself. */
   readonly clients: Pick<ClientFiles, 'pythonFolder'>;
   /** Lets hooks call Offtab while they run. */
@@ -34,11 +33,11 @@ export class HookRunner {
   constructor(private readonly deps: HookDeps) {}
 
   async run({ hook, command, env, ...run }: HookRun): Promise<CommandResult> {
-    const { commands, binDir, clients, callServer, dataRoot } = this.deps;
+    const { commands, programPath, clients, callServer, dataRoot } = this.deps;
     const appEnv = await appEnvironment(run.appName, dataRoot);
     const access = callServer.admit(run.appName);
     const paths = {
-      PATH: [binDir, process.env.PATH ?? ''].join(delimiter),
+      PATH: programPath,
       PYTHONPATH: pythonPathFor(clients),
     };
     try {

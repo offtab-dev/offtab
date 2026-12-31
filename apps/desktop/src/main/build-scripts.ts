@@ -124,7 +124,8 @@ export const buildBackend = async (
   const { outputFiles } = await esbuild.build({
     ...optionsFor(plan, folder),
     platform: 'node',
-    target: 'node24',
+    // The oldest one that Offtab uses. See `node-probe.ts`.
+    target: 'node22.18',
     external: ['offtab'],
     banner: { js: ADD_REQUIRE },
     plugins: [checkFiles(checkPath), leaveOutCompiled(checkPath, outputFolder)],

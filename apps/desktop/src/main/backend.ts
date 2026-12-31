@@ -4,9 +4,11 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import type { BackendStatus } from '../shared/backend-status';
 import type { AppLog } from './app-log';
 import { waitUntilHealthy } from './backend-health';
+import { backendTypeOf } from './backend-command';
 import { findPort } from './backend-port';
 import { LOG_LABEL, startBackendProcess } from './backend-process';
 import type { BackendApp, BackendConnection, BackendDeps } from './backend-process';
+import { describeNode } from './computer-node';
 
 const SECRET_BYTES = 32;
 const START_TIMEOUT_MS = 30_000;
@@ -85,11 +87,17 @@ const waitToRetry = async (failures: number, { log, stopping }: RunOptions): Pro
   await Promise.race([delay, waitFor(stopping)]);
 };
 
+/** Such as `starting server.js with Node 24.14.0 from nvm`. */
+const describeStart = ({ app: { config }, deps }: RunOptions): string => {
+  const text = `starting ${config.entryPoint}`;
+  return backendTypeOf(config) === 'node' ? `${text} with ${describeNode(deps.node)}` : text;
+};
+
 const keepRunning = async (options: RunOptions): Promise<void> => {
-  const { app, log, stopping } = options;
+  const { log, stopping } = options;
   let failures = 0;
   while (!stopping.aborted) {
-    log.note(LOG_LABEL, `starting ${app.config.entryPoint}`);
+    log.note(LOG_LABEL, describeStart(options));
     const readyMs = await tryOnce(options);
     failures = readyMs >= STABLE_MS ? 1 : failures + 1;
     await waitToRetry(failures, options);

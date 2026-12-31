@@ -8,6 +8,8 @@ that keeps working while their page is closed. It works on Linux, macOS and Wind
 Offtab is in early development. There's no release yet, but you can run it from the source or
 [make an installer](CONTRIBUTING.md#make-an-installer).
 
+Once it's installed, you don't need Node, npm or pnpm to use Offtab or make an app.
+
 ## Make an app
 
 - [Make your first app](docs/first-app.md)
@@ -21,7 +23,7 @@ Offtab is in early development. There's no release yet, but you can run it from 
 
 ## Develop
 
-You need Node 24 and pnpm 10. With [Corepack](https://nodejs.org/api/corepack.html), pnpm comes
+To work on Offtab itself, you need Node 24 and pnpm 10. With [Corepack](https://nodejs.org/api/corepack.html), pnpm comes
 from the version pinned in `package.json`.
 
 ```sh

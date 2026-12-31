@@ -1,6 +1,6 @@
 import { chmod, copyFile, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 import { getOfftabInfo } from 'offtab';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { startAppCallServer } from './app-call-server';
@@ -9,6 +9,7 @@ import { createAppLogs } from './app-log';
 import { writeClientFiles } from './client-files';
 import type { ClientFiles } from './client-files';
 import { CommandRunner } from './command-runner';
+import { builtInNode } from './computer-node';
 import { HookRunner } from './hook-runner';
 import type { HookRun } from './hook-runner';
 import { IpcDispatcher } from './ipc-dispatcher';
@@ -44,7 +45,7 @@ beforeEach(async () => {
   clients = await writeClientFiles(join(folder, 'my lib'));
   runner = new HookRunner({
     commands,
-    binDir: join(folder, 'bin'),
+    programPath: [join(folder, 'bin'), process.env.PATH ?? ''].join(delimiter),
     clients,
     callServer,
     dataRoot: join(folder, 'data'),
@@ -144,7 +145,10 @@ it("puts Offtab's node first on the PATH", async () => {
   await writeFile(program, isWindows ? '@echo from offtab %3' : '#!/bin/sh\necho "from offtab $3"');
   await chmod(program, 0o755);
   const nodeRegisterUrl = 'file:///register.mts';
-  await writeNodeShim({ nodeRegisterUrl }, program, join(folder, 'bin'));
+  const node = { path: program, version: '24.14.0', source: 'computer' } as const;
+  const path = await writeNodeShim({ nodeRegisterUrl }, node, join(folder, 'bin'));
+  // Its npm is beside it, and mustn't hide the user's other programs.
+  expect(path.split(delimiter).at(-1)).toBe(folder);
   await run('node hello');
   expect(await readLog()).toContain('from offtab hello');
 });
@@ -161,7 +165,7 @@ it.each([
   dispatcher.handle('app.getInfo', getInfo);
   callServer.serve(dispatcher);
   const admit = vi.spyOn(callServer, 'admit');
-  await writeNodeShim(clients, process.execPath, join(folder, 'bin'));
+  await writeNodeShim(clients, builtInNode(), join(folder, 'bin'));
   await copyFile(join(import.meta.dirname, '../../e2e/backends', file), join(folder, file));
 
   expect(await run(`${await findProgram()} ${file}`)).toEqual({ outcome: 'ok' });

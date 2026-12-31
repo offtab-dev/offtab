@@ -1,6 +1,5 @@
 import { spawn } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
-import { delimiter } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { AppCallServer } from './app-call-server';
 import { appEnvironment } from './app-data';
@@ -10,6 +9,7 @@ import { backendCommand } from './backend-command';
 import type { BackendConfig } from './backend-command';
 import type { BackendKeeper } from './backend-keeper';
 import type { ClientFiles } from './client-files';
+import type { AppNode } from './computer-node';
 import { stopTree, TREE_OPTIONS } from './process-tree';
 import type { Sandbox } from './sandbox';
 
@@ -36,8 +36,9 @@ export interface BackendDeps {
   readonly openLog: OpenAppLog;
   /** Holds a folder for each app's data. */
   readonly dataRoot: string;
-  /** Put first on the PATH, so backends find Offtab's `node`. */
-  readonly binDir: string;
+  readonly node: AppNode;
+  /** The PATH, where backends find Offtab's `node` command first. */
+  readonly programPath: string;
   readonly clients: ClientFiles;
   readonly keeper: BackendKeeper;
   readonly sandbox: Pick<Sandbox, 'wrap'>;
@@ -56,10 +57,10 @@ export interface BackendProcess {
 const environmentFor = async (
   { name }: BackendApp,
   { port, secret }: BackendConnection,
-  { dataRoot, binDir }: BackendDeps,
+  { dataRoot, programPath }: BackendDeps,
 ): Promise<Readonly<Record<string, string>>> => ({
   ...(await appEnvironment(name, dataRoot)),
-  PATH: [binDir, process.env.PATH ?? ''].join(delimiter),
+  PATH: programPath,
   PORT: String(port),
   OFFTAB_SECRET: secret,
 });
@@ -87,7 +88,7 @@ export const startBackendProcess = async (
   stopping: AbortSignal,
 ): Promise<BackendProcess> => {
   const findPython = () => deps.findPython(app, stopping);
-  const command = await backendCommand(app.config, app.path, findPython, deps.clients);
+  const command = await backendCommand(app.config, app.path, { ...deps, findPython });
   const { program, args } = await deps.sandbox.wrap(command);
   const appEnv = await environmentFor(app, connection, deps);
   stopping.throwIfAborted();

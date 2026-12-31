@@ -1,6 +1,6 @@
 import { once } from 'node:events';
 import { existsSync } from 'node:fs';
-import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
@@ -49,6 +49,22 @@ test("an app's backend starts, comes back after a crash, and stops with the app 
   const fourth = await waitForStart(third[0]);
   await quit(reopened);
   await expect.poll(() => fourth.filter(isRunning)).toEqual([]);
+});
+
+test("backends and setup commands run on the computer's Node", async ({ home, launchApp }) => {
+  test.skip(process.platform === 'win32', "nvm for Windows isn't a shell command.");
+  home.env.NVM_DIR = join(import.meta.dirname, 'fake-nvm');
+  home.env.OFFTAB_TEST_NODE = process.execPath;
+  const { waitForStart } = await addBackendApp(home.dir);
+  const setup = { onInstall: 'node --version' };
+  const manifest = join(home.dir, 'offtab-apps', 'hello', 'app.json');
+  await writeFile(manifest, JSON.stringify({ ...MANIFEST, setup }));
+  await turnOnBackendApp(await (await launchApp()).firstWindow());
+  await waitForStart();
+
+  const log = await readFile(join(home.dir, '.offtab', 'logs', 'apps', 'hello.log'), 'utf8');
+  expect(log).toContain(`starting server.ts with Node ${process.versions.node} from nvm`);
+  expect(log).toContain(`\n${process.version}\n`);
 });
 
 test('turning off its permission stops a backend, until it is turned back on', async ({

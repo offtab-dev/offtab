@@ -4,7 +4,10 @@ import type { OfftabApi } from '../src/preload';
 import { expect, test } from './fixtures';
 import { TEST_APPS_DIR } from './test-home';
 
-test("enabling a reviewed app runs its hooks with Offtab's own node", async ({ home, window }) => {
+test("enabling a reviewed app runs its hooks with Offtab's node command", async ({
+  home,
+  window,
+}) => {
   await expect(window.getByRole('heading', { level: 1 })).toHaveText('Manage apps');
   const folder = join(home.dir, 'offtab-apps', 'hello');
   await mkdir(folder);

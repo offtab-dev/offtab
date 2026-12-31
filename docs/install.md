@@ -3,6 +3,9 @@
 There's no release to download yet. To make the packages yourself, see
 [Contributing](../CONTRIBUTING.md#make-an-installer).
 
+There's nothing else to install. Offtab comes with its own Node, and uses yours if you have a
+[recent one](backends.md#which-node-runs-it).
+
 ## Linux
 
 | Package     | For                                                             |

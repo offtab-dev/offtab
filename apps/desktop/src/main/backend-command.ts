@@ -5,6 +5,8 @@ import { OfftabError } from '../shared/errors';
 import type { AppPython } from './app-python';
 import { pythonPathFor } from './client-files';
 import type { ClientFiles } from './client-files';
+import { nodeEnvironment } from './computer-node';
+import type { AppNode } from './computer-node';
 
 export type BackendConfig = NonNullable<Manifest['backend']>;
 type BackendType = NonNullable<BackendConfig['type']>;
@@ -24,12 +26,18 @@ export interface BackendCommand {
   readonly env: Readonly<Record<string, string>>;
 }
 
-/** How to run a backend's file. `findPython` is only called for a Python one. */
+interface CommandDeps {
+  readonly node: AppNode;
+  /** Only called for a Python backend. */
+  readonly findPython: () => Promise<AppPython>;
+  readonly clients: ClientFiles;
+}
+
+/** How to run a backend's file. */
 export const backendCommand = async (
   config: BackendConfig,
   appFolder: string,
-  findPython: () => Promise<AppPython>,
-  clients: ClientFiles,
+  { node, findPython, clients }: CommandDeps,
 ): Promise<BackendCommand> => {
   const file = join(appFolder, config.entryPoint);
   if (!existsSync(file)) {
@@ -38,7 +46,7 @@ export const backendCommand = async (
   const type = backendTypeOf(config);
   if (type === 'node') {
     const args = ['--import', clients.nodeRegisterUrl, file];
-    return { program: process.execPath, args, env: { ELECTRON_RUN_AS_NODE: '1' } };
+    return { program: node.path, args, env: nodeEnvironment(node) };
   }
   if (type === 'exec') return { program: file, args: [], env: {} };
   const { path, env } = await findPython();

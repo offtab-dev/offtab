@@ -23,6 +23,8 @@ import { createBackends } from './backends';
 import { explainSandbox, isSandboxOff } from './chromium-sandbox';
 import { writeClientFiles } from './client-files';
 import { CommandRunner } from './command-runner';
+import { describeNode, findAppNode } from './computer-node';
+import type { AppNode } from './computer-node';
 import { devCsp } from './content-security-policy';
 import { ensureDataDir } from './data-folder';
 import { loadEsbuild } from './esbuild-program';
@@ -136,6 +138,7 @@ const startApps = async (
   appsDirectory: AppsDirectory,
   callServer: AppCallServer,
   store: AppStateStore,
+  node: AppNode,
 ): Promise<Apps> => {
   const appsLogger = createLogger('apps');
   const installedApps = await loadInstalledApps(appsLogger);
@@ -144,9 +147,9 @@ const startApps = async (
   const sandbox = await startSandbox(store, appsLogger);
   const commands = new CommandRunner(logs.openLog, sandbox);
   const clients = await writeClientFiles();
-  const binDir = await writeNodeShim(clients);
+  const programPath = await writeNodeShim(clients, node);
   const resolvePython = createAppPythonResolver({ commands, sandbox, logger: appsLogger });
-  const forApps = { binDir, clients, callServer, dataRoot: APP_DATA_DIR };
+  const forApps = { node, programPath, clients, callServer, dataRoot: APP_DATA_DIR };
   const backends = createBackends({
     ...forApps,
     findPython: ({ name, path }, signal) => resolvePython(name, path, signal),
@@ -227,21 +230,7 @@ const serveFiles = ({ catalogue, backends }: Apps): void => {
   if (devServerUrl) applyDevCsp(devServerUrl);
 };
 
-const start = async (): Promise<void> => {
-  logger.info('Offtab started', { version: app.getVersion(), platform: process.platform });
-  const store = createAppStateStore(await loadAppState(), logger);
-  const [appsDirectory, notifications, hasTray] = await Promise.all([
-    loadAppsDirectory(),
-    loadNotifications(() => store.get().notificationLimits),
-    canShowTrayIcon(),
-  ]);
-  const callServer = await startAppCallServer(createLogger('app-calls'));
-  app.on('quit', callServer.close);
-  const apps = await startApps(appsDirectory, callServer, store);
-
-  setAppMenu();
-  serveFiles(apps);
-  applyTheme(store.get().theme);
+const openWindow = (store: AppStateStore, hasTray: boolean): BrowserWindow => {
   const window = createMainWindow(store, {
     entryUrl,
     preloadPath: PRELOAD_PATH,
@@ -250,6 +239,27 @@ const start = async (): Promise<void> => {
     isQuitting: () => isQuitting,
   });
   keepBackgroundCurrent(window);
+  return window;
+};
+
+const start = async (): Promise<void> => {
+  logger.info('Offtab started', { version: app.getVersion(), platform: process.platform });
+  const store = createAppStateStore(await loadAppState(), logger);
+  const [appsDirectory, notifications, hasTray, node] = await Promise.all([
+    loadAppsDirectory(),
+    loadNotifications(() => store.get().notificationLimits),
+    canShowTrayIcon(),
+    findAppNode(logger),
+  ]);
+  logger.info(`Apps use ${describeNode(node)}`);
+  const callServer = await startAppCallServer(createLogger('app-calls'));
+  app.on('quit', callServer.close);
+  const apps = await startApps(appsDirectory, callServer, store, node);
+
+  setAppMenu();
+  serveFiles(apps);
+  applyTheme(store.get().theme);
+  const window = openWindow(store, hasTray);
   // Same tick as loadURL, so this runs before the page can make a call.
   const ipcLogger = createLogger('ipc');
   const notifier = startNotifier(apps, notifications, store, window);

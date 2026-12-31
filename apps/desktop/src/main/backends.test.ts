@@ -15,6 +15,7 @@ import { createBackendKeeper } from './backend-keeper';
 import { createBackends } from './backends';
 import type { Backends } from './backends';
 import { writeClientFiles } from './client-files';
+import { builtInNode } from './computer-node';
 import { findPython } from './machine-python';
 import { createSandbox } from './sandbox';
 
@@ -38,7 +39,8 @@ beforeEach(async () => {
     findPython: async () => ({ path: (await findPython()).path, env: {} }),
     openLog: createAppLogs(join(folder, 'logs')),
     dataRoot: join(folder, 'data'),
-    binDir: join(folder, 'bin'),
+    node: builtInNode(),
+    programPath: process.env.PATH ?? '',
     clients: await writeClientFiles(join(folder, 'lib')),
     keeper: await createBackendKeeper(logger, join(folder, 'lib')),
     sandbox: createSandbox({
