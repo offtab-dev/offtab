@@ -65,7 +65,7 @@ This adds to the [Vite setup for React](react.md#build-with-vite). Install Tailw
 [SDK](app-sdk.md#install-it):
 
 ```sh
-npm install --save-dev tailwindcss @tailwindcss/vite
+npm install --save-dev tailwindcss @tailwindcss/vite @offtab/app-sdk
 ```
 
 After the `@import` in your CSS, stop Tailwind reading your built files. Without this,

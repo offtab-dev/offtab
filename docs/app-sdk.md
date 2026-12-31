@@ -6,12 +6,10 @@ add to your app. If you use [your own build](react.md#use-your-own-build), mark 
 ## Install it
 
 You only need the package for its types, or for its [Tailwind theme](styling.md#use-tailwind) in your own
-build. It isn't on npm yet, so pack it from a copy of Offtab's source, after `pnpm install` there. In your app's folder, with
-Offtab's source beside it:
+build. In your app's folder:
 
 ```sh
-pnpm --dir ../offtab/packages/app-sdk pack --pack-destination "$PWD"
-npm install --save-dev ./offtab-app-sdk-0.1.0.tgz
+npm install --save-dev @offtab/app-sdk
 ```
 
 The [starter template](react.md#start-from-the-template) does this for you.

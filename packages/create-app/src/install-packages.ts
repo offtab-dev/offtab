@@ -3,8 +3,8 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const PACKAGES = join(import.meta.dirname, '../..');
-/** Folders of the packages that aren't on npm yet. */
-const UNPUBLISHED = ['app-sdk', 'client-node'];
+/** Folders of the packages to use from this source, as npm may not have their newest version yet. */
+const PACKED = ['app-sdk', 'client-node'];
 const INDENT = 2;
 const isWindows = process.platform === 'win32';
 
@@ -36,7 +36,7 @@ const pack = async (folder: string, app: string): Promise<readonly [string, stri
 export const installPackages = async (app: string): Promise<void> => {
   await mkdir(join(app, 'packages'));
   const packed: (readonly [string, string])[] = [];
-  for (const folder of UNPUBLISHED) packed.push(await pack(join(PACKAGES, folder), app));
+  for (const folder of PACKED) packed.push(await pack(join(PACKAGES, folder), app));
 
   const file = await readPackage(app);
   const devDependencies = { ...file.devDependencies, ...Object.fromEntries(packed) };
