@@ -47,10 +47,11 @@ jobs:
           - os: ubuntu-latest
             program: linux-unpacked/offtab
             old: --linux AppImage
-          # This runner has Apple silicon, so it can only try that version.
-          - os: macos-latest
-            program: mac-arm64/Offtab.app/Contents/MacOS/Offtab
-            old: --mac zip --arm64
+          # Intel for now, as in ci.yml. It makes both macOS versions, but can only try its own. For
+          # Apple silicon: `macos-latest`, `mac-arm64` and `--arm64`.
+          - os: macos-26-intel
+            program: mac/Offtab.app/Contents/MacOS/Offtab
+            old: --mac zip --x64
           - os: windows-latest
             program: win-unpacked/Offtab.exe
             old: --win nsis

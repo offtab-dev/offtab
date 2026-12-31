@@ -75,8 +75,9 @@ const installAppImage = async (): Promise<OldOfftab> => {
 export const installOldOfftab = (): Promise<OldOfftab> =>
   process.platform === 'win32' ? installOnWindows() : installAppImage();
 
+const MAC_FOLDER = process.arch === 'arm64' ? 'mac-arm64' : 'mac';
 /** Where the older Offtab is on a Mac, which needs no installing. */
-export const OLD_MAC_PROGRAM = join(OLD_DIR, 'mac-arm64/Offtab.app/Contents/MacOS/Offtab');
+export const OLD_MAC_PROGRAM = join(OLD_DIR, MAC_FOLDER, 'Offtab.app/Contents/MacOS/Offtab');
 
 /** Every version that has started, oldest first. */
 export const readStartedVersions = async (homeDir: string): Promise<readonly string[]> => {
