@@ -184,8 +184,9 @@ OFFTAB_PROGRAM="$PWD/dist/linux-unpacked/offtab" pnpm exec playwright test add-a
 
 ## Make a release
 
-A version tag makes a draft release on GitHub, with the installers for every system. Until you
-publish it, only people who can change the repo see it.
+A version tag makes a draft release on GitHub, with the installers for every system. It also sends the
+two npm packages, `offtab` and `@offtab/app-sdk`, to wait for approval. Nobody else can install any of it
+until you publish it.
 
 1. **Rehearse.** On GitHub, open **Actions**, choose **Release**, then **Run workflow** on `main`. It runs
    every test, makes the installers and tries each packaged app. It then updates an older Offtab to the
@@ -202,19 +203,22 @@ publish it, only people who can change the repo see it.
    ```
 
 5. **Check the draft** in **Releases**. Install it on at least one system, then write what's new.
-6. **Publish it.**
+6. **Approve both packages** on npmjs.com, with two-factor authentication. Do this before the next step,
+   as new apps ask for them.
+7. **Publish the draft.**
 
-A failed test stops a release. If something is wrong before you publish, delete the draft and the tag, fix
-it, then start again from step 3:
+A failed test stops a release. If something is wrong before you approve the packages, reject them on
+npmjs.com, and delete the draft and the tag. Fix it, then start again from step 3:
 
 ```sh
 git push --delete origin v0.1.0
 git tag --delete v0.1.0
 ```
 
-Never reuse the tag of a published release. Make a new version instead.
+Never reuse the tag of a published release, or a version that's on npm. Make a new version instead.
 
-The workflow is `.github/workflows/release.yml`. A new kind of installer must be added to its list of files.
+The workflow is `.github/workflows/release.yml`. npm trusts it by that name, so don't rename it. A new
+kind of installer must be added to its list of files.
 
 ## Dependencies
 

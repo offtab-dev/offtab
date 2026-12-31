@@ -120,6 +120,29 @@ jobs:
           compression-level: 0
           retention-days: 1
 
+  pack:
+    name: Pack the npm packages
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          cache: false
+
+      # Not `npm pack`, which would leave out the `publishConfig` exports.
+      - name: Pack them
+        run: pnpm --filter offtab --filter @offtab/app-sdk exec pnpm pack --pack-destination "$RUNNER_TEMP/packages"
+
+      - name: Keep the packages for npm
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v7
+        with:
+          name: npm-packages
+          path: ${{ runner.temp }}/packages/*.tgz
+          if-no-files-found: error
+          retention-days: 1
+
   # The only job that can change the repo, so it runs none of our code.
   draft:
     name: Make the draft release
@@ -146,3 +169,31 @@ jobs:
             "$name-x86_64.AppImage" "$name-amd64.deb" "$name-x86_64.rpm" \
             "$name-arm64.dmg" "$name-x64.dmg" "$name-arm64.zip" "$name-x64.zip" \
             "$name-setup.exe" ./*.blockmap latest.yml latest-mac.yml latest-linux.yml
+
+  # npm trusts this file by its name, so there's no token. It runs none of our code either.
+  stage:
+    name: Send the packages to npm for approval
+    needs: [draft, pack]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: npm-packages
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      # Node 24 can come with an npm that's too old to stage.
+      - name: Install a newer npm
+        run: npm install --global --ignore-scripts npm@11.21.3
+
+      - name: Stage them
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          npm stage publish "./offtab-${TAG#v}.tgz" --access public
+          npm stage publish "./offtab-app-sdk-${TAG#v}.tgz" --access public
