@@ -52,7 +52,8 @@ Offtab builds your app when you turn it on and when you choose
 ### Packages
 
 Install packages in your app's folder as usual, such as with `npm install`. Offtab puts the ones you
-import in the built files. React and the [SDK](app-sdk.md) are already there.
+import in the built files, except [compiled ones](backends.md#compiled-packages) in a backend. React and the
+[SDK](app-sdk.md) are already there.
 
 ### What it won't do
 

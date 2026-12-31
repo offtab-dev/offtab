@@ -115,6 +115,19 @@ describe('a build', () => {
     expect(stdout).toBe(`Runs on ${process.platform}`);
   });
 
+  it('makes a backend that leaves out a compiled package, and nothing else', async () => {
+    const app = await appIn(folder);
+    const backend = { ...app.manifest.backend, entryPoint: 'backend/uses-compiled.js' };
+    await builder.build({
+      ...app,
+      manifest: manifestSchema.parse({ ...app.manifest, backend }),
+    });
+    await rm(join(folder, 'node_modules/old-clicks'), { recursive: true });
+    const file = join(folder, 'backend/uses-compiled.js');
+    const { stdout } = await promisify(execFile)(process.execPath, [file]);
+    expect(stdout).toBe(`Hello from a compiled package on ${process.platform}`);
+  });
+
   it('keeps the last working files when the next one fails', async () => {
     const before = await read('ui/index.js');
     await write('src/ui/title.ts', "export const TITLE = 'New';\nexport const = 1;\n");

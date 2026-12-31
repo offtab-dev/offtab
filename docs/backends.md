@@ -35,6 +35,14 @@ don't work.
 To use those, or packages from npm, put the source in `src/backend/index.ts` and set `entryPoint` to
 `backend/index.js`. Offtab then [builds it](react.md#how-offtab-builds-your-app) into one file.
 
+### Compiled packages
+
+Some packages have a part that's compiled for each system, such as `better-sqlite3` and `sharp`. Offtab leaves
+those out of the built file, and your backend loads them from `node_modules`.
+
+If the app's log says a package "was compiled against a different Node.js version", try the package's newest
+version. Many now work with every version of Node, including Offtab's.
+
 ## Write the server
 
 Listen on `127.0.0.1` and the port in `PORT`. Answer `/health` with a 2xx status when you're ready:

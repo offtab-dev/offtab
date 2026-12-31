@@ -1,0 +1,6 @@
+{
+  "name": "compiled-greeting",
+  "version": "1.0.0",
+  "description": "Finds its compiled part beside its own files, as real ones do. Tests copy it into node_modules.",
+  "main": "index.cjs"
+}

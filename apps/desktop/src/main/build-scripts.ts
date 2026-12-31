@@ -1,8 +1,9 @@
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import type { BuildOptions, Metafile, OutputFile, Plugin } from 'esbuild';
 import { SHARED_MODULES } from '../shared/shared-modules';
 import type { CheckPath } from './build-path-check';
 import type { OutputPlan } from './build-plan';
+import { leaveOutCompiled } from './compiled-packages';
 import type { Esbuild } from './esbuild-program';
 
 const SHARED_NAMESPACE = 'offtab-shared';
@@ -112,18 +113,21 @@ const ADD_REQUIRE = [
   'globalThis.require ??= offtabCreateRequire(import.meta.url);',
 ].join('\n');
 
-/** Builds an app's backend, with the packages it uses. */
+/** Builds an app's backend, with the packages it uses. Compiled ones stay in `node_modules`. */
 export const buildBackend = async (
   plan: OutputPlan,
   { esbuild, checkPath, folder }: BuildDeps,
 ): Promise<readonly OutputFile[]> => {
+  // A backend has one file.
+  const [entry = ''] = Object.keys(plan.entries);
+  const outputFolder = dirname(join(folder, plan.name, entry));
   const { outputFiles } = await esbuild.build({
     ...optionsFor(plan, folder),
     platform: 'node',
     target: 'node24',
     external: ['offtab'],
     banner: { js: ADD_REQUIRE },
-    plugins: [checkFiles(checkPath)],
+    plugins: [checkFiles(checkPath), leaveOutCompiled(checkPath, outputFolder)],
   });
   return outputFiles;
 };
