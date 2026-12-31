@@ -5,8 +5,7 @@
 Offtab runs your own web apps in one desktop window. Apps can send notifications, and have a backend
 that keeps working while their page is closed. It works on Linux, macOS and Windows.
 
-Offtab is in early development. There's no release yet, but you can run it from the source or
-[make an installer](CONTRIBUTING.md#make-an-installer).
+Offtab is in early development. [Install it](docs/install.md), or run it from [the source](#develop).
 
 Once it's installed, you don't need Node, npm or pnpm to use Offtab or make an app.
 

@@ -1,7 +1,8 @@
 # Install Offtab
 
-There's no release to download yet. To make the packages yourself, see
-[Contributing](../CONTRIBUTING.md#make-an-installer).
+Download the file for your system from the
+[latest release](https://github.com/offtab-dev/offtab/releases/latest). To make the packages yourself,
+see [Contributing](../CONTRIBUTING.md#make-an-installer).
 
 There's nothing else to install. Offtab comes with its own Node, and uses yours if you have a
 [recent one](backends.md#which-node-runs-it).
@@ -46,10 +47,22 @@ Don't start Offtab with `--no-sandbox`. It won't open.
 
 ## macOS
 
+Offtab needs macOS 13 (Ventura) or later.
+
+| File ends with | For                                   |
+| -------------- | ------------------------------------- |
+| `arm64.dmg`    | Apple silicon, such as an M1 or later |
+| `x64.dmg`      | Intel                                 |
+
+To see which you have, open the Apple menu and choose **About This Mac**. Open the file, then drag
+Offtab to Applications.
+
 Offtab isn't signed yet, so macOS blocks it the first time. Open it once, then go to **System
 Settings**, **Privacy & Security** and choose **Open Anyway**.
 
 ## Windows
+
+Offtab needs Windows 10 or later. Download the file that ends with `setup.exe`.
 
 Offtab isn't signed yet, so Windows may show a warning. Choose **More info**, then **Run anyway**.
 
