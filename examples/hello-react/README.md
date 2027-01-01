@@ -1,7 +1,8 @@
 # Hello React
 
-A page made with React, Offtab's components and Tailwind. One button counts, and shows the
-count beside the app in the sidebar. The other sends a notification. A Settings page changes both.
+A page made with React, Offtab's components and Tailwind. One button counts. The other
+sends a notification, and the sidebar shows how many are unread. A Settings page changes what the
+notification says.
 
 ## Try it
 

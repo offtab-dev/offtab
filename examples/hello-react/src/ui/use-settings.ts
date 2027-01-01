@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react';
 export interface Settings {
   readonly greeting: string;
   readonly name: string;
-  readonly isCountShown: boolean;
 }
 
 const toError = (error: unknown): Error =>

@@ -15,10 +15,9 @@ def read_count() -> int:
     return int(FILE.read_text() or 0) if FILE.exists() else 0
 
 
-def tell_offtab(count: int) -> None:
-    """Shows the count in the sidebar, and in a notification."""
+def send_count(count: int) -> None:
+    """Shows the count in a notification."""
     try:
-        offtab.set_badge(count)
         offtab.notify("Hello", f"Hellos so far: {count}")
     except offtab.OfftabError as error:
         # Such as when you run this in a terminal, without Offtab.
@@ -36,7 +35,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.is_allowed():
             count = read_count() + 1
             FILE.write_text(str(count))
-            tell_offtab(count)
+            send_count(count)
             self.reply(200, {"count": count})
 
     def is_allowed(self) -> bool:

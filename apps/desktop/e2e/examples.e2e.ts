@@ -41,6 +41,26 @@ const notifyWhileOff = async (
   await expect(permission).toBeChecked();
 };
 
+/** The sidebar shows one unread notification, until the panel's button is chosen. */
+const clearUnread = async (
+  window: Page,
+  displayName: string,
+  button: 'Mark all read' | 'Clear',
+): Promise<void> => {
+  const row = sidebarLink(window, displayName);
+  await expect(row).toHaveText(`${displayName}1`);
+  // Offtab's own parts stay orange.
+  await expect(row.getByText('1', { exact: true })).toHaveCSS('background-color', ORANGE);
+
+  await window.getByRole('button', { name: 'Notifications' }).click();
+  const panel = window.getByRole('dialog', { name: 'Notifications' });
+  const group = panel.getByRole('region', { name: displayName });
+  await expect(group.getByRole('listitem')).toContainText(['Hellos so far: 1']);
+  await panel.getByRole('button', { name: button }).click();
+  await window.keyboard.press('Escape');
+  await expect(row).toHaveText(displayName);
+};
+
 /** The examples without a backend do the same, so they can be compared. */
 const useExample = async (
   app: ElectronApplication,
@@ -61,18 +81,11 @@ const useExample = async (
   await expect(button).toHaveCSS('background-color', colour);
   await button.click();
   await expect(main).toContainText('Hellos so far: 1');
-  await expect(row).toHaveText(`${displayName}1`);
-  // Offtab's own parts stay orange.
-  await expect(row.getByText('1', { exact: true })).toHaveCSS('background-color', ORANGE);
+  await expect(row).toHaveText(displayName);
 
   await main.getByRole('button', { name: 'Notify me' }).click();
   await expect.poll(() => popupTitles(app)).toEqual([`${displayName}: Hello`]);
-  const bell = window.getByRole('button', { name: 'Notifications' });
-  await bell.click();
-  const panel = window.getByRole('dialog', { name: 'Notifications' });
-  const group = panel.getByRole('region', { name: displayName });
-  await expect(group.getByRole('listitem')).toContainText(['Hellos so far: 1']);
-  await window.keyboard.press('Escape');
+  await clearUnread(window, displayName, 'Mark all read');
   await window.emulateMedia({ colorScheme: 'light' });
   await expect(main).toContainText('Offtab is using its light theme.');
   await expect(main).toContainText('Hellos so far: 1');
@@ -95,7 +108,6 @@ test('hello-react works', async ({ app, home, window }) => {
   const main = window.getByRole('main');
   await main.getByLabel('Greeting').selectOption('Hi');
   await main.getByLabel('Your name').fill('Zoë');
-  await main.getByRole('switch', { name: 'Show the count' }).click();
   const row = sidebarLink(window, 'Hello React');
   await row.click();
   await main.getByRole('button', { name: 'Say hello' }).click();
@@ -134,8 +146,7 @@ for (const [name, displayName] of [
     await expect(main).toContainText('Hellos so far: 1');
 
     await expect.poll(() => popupTitles(app)).toEqual([`${displayName}: Hello`]);
-    // Set by the backend, so the window hears about it within a second.
-    await expect(sidebarLink(window, displayName)).toContainText(`${displayName}1`);
+    await clearUnread(window, displayName, 'Clear');
 
     const [port = ''] = await readPorts(home, name);
     const url = `http://127.0.0.1:${port}`;

@@ -5,14 +5,10 @@ Tailwind, and how to keep a menu's styles in an isolated app.
 
 ## Try it
 
-From the root of this repo:
+Copy this folder into your apps folder, without `node_modules` if it has one. Then turn on **Corkboard** in
+**Manage apps**. Offtab installs the package for its menus, so this needs the internet.
 
-```sh
-pnpm install
-```
-
-Put a symlink to this folder in your apps folder, then turn on **Corkboard** in **Manage apps**. A copy
-doesn't work, because the package for its menus is installed in this repo.
+Or run `pnpm install` from the root of this repo, and put a symlink to this folder in your apps folder.
 
 - **With the mouse:** drag a note to move it, or click it to edit the text.
 - **From the keyboard:** use Tab to go between notes, Enter to edit, Escape to finish and the arrow

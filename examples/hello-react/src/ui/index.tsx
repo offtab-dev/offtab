@@ -1,12 +1,4 @@
-import {
-  Button,
-  Card,
-  PageHeader,
-  useAppInfo,
-  useNavBadge,
-  useNavigate,
-  useTheme,
-} from '@offtab/app-sdk';
+import { Button, Card, PageHeader, useAppInfo, useNavigate, useTheme } from '@offtab/app-sdk';
 import { useState } from 'react';
 import { Styles } from './styles.tsx';
 import { useNotify } from './use-notify.ts';
@@ -30,7 +22,6 @@ const HelloPage = () => {
   const notify = useNotify();
   const { settings } = useSettings();
   const [count, setCount] = useState(0);
-  useNavBadge(settings?.isCountShown ? count : 0);
   if (!settings) return null;
 
   return (

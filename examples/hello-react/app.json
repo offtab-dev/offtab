@@ -22,8 +22,7 @@
       "type": "object",
       "properties": {
         "greeting": { "enum": ["Hello", "Hi", "Hey"], "default": "Hello" },
-        "name": { "type": "string", "default": "" },
-        "isCountShown": { "type": "boolean", "default": true }
+        "name": { "type": "string", "default": "" }
       }
     }
   }

@@ -5,7 +5,6 @@ import {
   SettingsInput,
   SettingsSection,
   SettingsSelect,
-  SettingsToggle,
   useNavigate,
 } from '@offtab/app-sdk';
 import { Styles } from './styles.tsx';
@@ -42,15 +41,6 @@ const SettingsPage = () => {
             description="Added after the greeting."
             value={settings.name}
             onChange={(name) => void changeSettings({ name })}
-          />
-        </SettingsCard>
-      </SettingsSection>
-      <SettingsSection title="Sidebar">
-        <SettingsCard>
-          <SettingsToggle
-            label="Show the count"
-            isOn={settings.isCountShown}
-            onChange={(isCountShown) => void changeSettings({ isCountShown })}
           />
         </SettingsCard>
       </SettingsSection>

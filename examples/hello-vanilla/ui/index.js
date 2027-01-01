@@ -40,7 +40,6 @@ export const mount = (element, context) => {
   };
   const showCount = () => {
     total.textContent = `Hellos so far: ${count}`;
-    context.setNavBadge(count);
   };
 
   title.textContent = context.app.displayName;

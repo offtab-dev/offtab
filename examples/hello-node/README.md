@@ -1,8 +1,8 @@
 # Hello Node
 
 A page with a Node backend, and nothing to build or install. A button counts, and the backend keeps
-the count, so it's still there after a restart. The backend also shows the count in the sidebar and
-in a notification.
+the count, so it's still there after a restart. The backend also sends the count in a
+notification. The number in the sidebar is how many of them are unread.
 
 ## Try it
 
