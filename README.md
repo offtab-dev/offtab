@@ -34,6 +34,7 @@ pnpm dev
 | Command             | What it does                                                                         |
 | ------------------- | ------------------------------------------------------------------------------------ |
 | `pnpm dev`          | Start the desktop app with hot reload                                                |
+| `pnpm dev:site`     | Start the site with hot reload                                                       |
 | `pnpm new-app`      | Make an app from the [starter template](CONTRIBUTING.md#make-an-app-from-the-source) |
 | `pnpm build`        | Build every package                                                                  |
 | `pnpm package`      | Make installers for the system you're on                                             |
@@ -50,7 +51,7 @@ pnpm dev
 ## Layout
 
 ```
-apps/       the desktop app
+apps/       the desktop app, and the site at offtab.dev
 packages/   the app SDK, backend clients and manifest schema
 docs/       docs for people who make apps
 examples/   example apps

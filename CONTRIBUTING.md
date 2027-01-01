@@ -182,6 +182,19 @@ OFFTAB_PROGRAM="$PWD/dist/linux-unpacked/offtab" pnpm exec playwright test add-a
   a separate program for each system.
 - Never use `--no-sandbox`. See [Install Offtab](docs/install.md#if-the-appimage-doesnt-start).
 
+## Work on the site
+
+`pnpm dev:site` starts the site at `http://localhost:3000`. To see what gets published, run
+`pnpm --filter @offtab/site build`, which puts plain files in `apps/site/out`.
+
+- The build asks GitHub for the latest release, for the download links. It fails if an installer is missing.
+- It's styled with Tailwind and the app's theme, so a change to `tokens.css` changes the site too.
+- Use the components in `packages/app-sdk` first. Import each one from its own file, such as
+  `@offtab/app-sdk/components/card.tsx`, as Next.js can't load the others on the server. For anything else,
+  copy the shadcn/ui one into `src/components/ui`.
+- `.github/workflows/site.yml` checks it and publishes it to GitHub Pages after each change on `main`, and when you
+  publish a release. The app's CI doesn't run on `main` when only the site changes.
+
 ## Make a release
 
 A version tag makes a draft release on GitHub, with the installers for every system. It also sends the
@@ -232,8 +245,8 @@ one-line reason in its pull request. Licences must be MIT-compatible: MIT, ISC, 
 - Use [Conventional Commits](https://www.conventionalcommits.org/) for commits and pull request
   titles: `feat(desktop): add the command palette`.
   - Types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`, `build` and `perf`.
-  - Scopes are optional: `desktop`, `sdk`, `client-node`, `client-py`, `manifest`, `examples`
-    and `docs`.
+  - Scopes are optional: `desktop`, `sdk`, `client-node`, `client-py`, `manifest`, `examples`,
+    `site` and `docs`.
   - Mark breaking changes with `!`.
 - Keep a pull request to one concern and under about 400 changed lines. Put refactors in their own
   pull request.

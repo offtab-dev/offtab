@@ -16,6 +16,7 @@
     "**/dist/**",
     "**/coverage/**",
     "**/test-results/**",
+    "**/.next/**",
     "plans",
     "examples/hello-react/ui",
     "examples/matchday/lib/recorded",

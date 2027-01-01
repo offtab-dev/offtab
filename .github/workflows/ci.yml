@@ -3,6 +3,11 @@ name: CI
 on:
   push:
     branches: [main]
+    # The site has its own checks, in site.yml.
+    paths-ignore:
+      - apps/site/**
+      - .github/workflows/site.yml
+  # Always runs, as a skipped check that's required would stop the pull request from merging.
   pull_request:
   # The release workflow runs all of this too.
   workflow_call:

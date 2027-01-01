@@ -10,7 +10,7 @@ export default {
     'scope-enum': [
       2,
       'always',
-      ['desktop', 'sdk', 'client-node', 'client-py', 'manifest', 'examples', 'docs'],
+      ['desktop', 'sdk', 'client-node', 'client-py', 'manifest', 'examples', 'site', 'docs'],
     ],
   },
 };

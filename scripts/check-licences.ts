@@ -14,8 +14,13 @@ const ALLOWED = new Set([
   'OFL-1.1',
 ]);
 
-/** Installed, but not in the app: only js-yaml's command-line tool uses it. */
-const NOT_IN_THE_APP = new Set(['argparse']);
+/** Installed, but not in what we publish. */
+const NOT_PUBLISHED = new Set([
+  // Only js-yaml's command-line tool uses it.
+  'argparse',
+  // Next.js only uses it to build the site.
+  'caniuse-lite',
+]);
 
 interface LicencedPackage {
   readonly name: string;
@@ -29,7 +34,7 @@ const problems = Object.entries(byLicence)
   .filter(([licence]) => !ALLOWED.has(licence))
   .flatMap(([licence, packages]) =>
     packages
-      .filter(({ name }) => !NOT_IN_THE_APP.has(name))
+      .filter(({ name }) => !NOT_PUBLISHED.has(name))
       .map(({ name, versions }) => `${name}@${versions.join(', ')}: ${licence}`),
   );
 

@@ -13,6 +13,7 @@
   "scripts": {
     "prepare": "lefthook install",
     "dev": "pnpm --filter @offtab/desktop dev",
+    "dev:site": "pnpm --filter @offtab/site dev",
     "build": "pnpm -r --if-present build",
     "new-app": "node packages/create-app/src/new-app.ts",
     "package": "pnpm --filter @offtab/desktop package",

@@ -8,6 +8,8 @@ dist/
 coverage/
 test-results/
 playwright-report/
+.next/
+next-env.d.ts
 examples/hello-react/ui/
 examples/matchday/ui/
 examples/merge-ready/ui/

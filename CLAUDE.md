@@ -18,6 +18,7 @@ notifications. `CONTRIBUTING.md` has the full standards; this is the short versi
 - `apps/desktop/src/renderer/src`: React UI
 - `apps/desktop/src/shared`: code both sides use, including the IPC contract
 - `apps/desktop/e2e`: Playwright tests
+- `apps/site`: the site at offtab.dev, made with Next.js. `src/app` needs default exports
 - `docs`: docs for people who make apps
 
 ## Rules that are easy to miss

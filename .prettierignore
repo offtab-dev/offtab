@@ -4,5 +4,7 @@ dist/
 coverage/
 test-results/
 playwright-report/
+.next/
+next-env.d.ts
 plans/
 pnpm-lock.yaml

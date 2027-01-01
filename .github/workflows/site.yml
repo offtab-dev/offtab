@@ -1,0 +1,79 @@
+name: Site
+
+# Publishes offtab.dev when the site changes, and when a release changes the download links.
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - apps/site/**
+      # The site uses the app's components and colours.
+      - packages/app-sdk/**
+      - apps/desktop/src/renderer/src/theme/tokens.css
+      - .github/workflows/site.yml
+      - pnpm-lock.yaml
+  # Checks and builds it, but doesn't publish.
+  pull_request:
+    paths: *paths
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.event_name == 'pull_request' && github.ref || 'publish' }}
+  # A newer change waits for one that's being published.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+
+jobs:
+  build:
+    name: Check and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+
+      # CI doesn't run when only the site changes.
+      - run: pnpm exec eslint apps/site
+      - run: pnpm exec prettier --check apps/site
+      - run: pnpm --filter @offtab/site typecheck
+      - run: pnpm --filter @offtab/site test
+
+      # Says which folder the site is in. There isn't one once it's on its own domain.
+      - id: pages
+        if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@v6
+
+      - run: pnpm --filter @offtab/site build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SITE_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: apps/site/out
+
+  publish:
+    name: Publish
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v5

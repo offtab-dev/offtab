@@ -21,6 +21,8 @@ export default defineConfig(
       '**/dist/',
       '**/coverage/',
       '**/test-results/',
+      '**/.next/',
+      '**/next-env.d.ts',
       'plans/',
       'examples/hello-react/ui/',
       'examples/matchday/ui/',

@@ -1,0 +1,34 @@
+@import 'tailwindcss' source('..');
+@import '@offtab/app-sdk/tailwind-theme.css';
+@import '../../../desktop/src/renderer/src/theme/tokens.css';
+
+@source '../../../../packages/app-sdk/src/components';
+
+/* Text is larger than in the app, for reading. */
+@theme {
+  --text-sm: 15px;
+  --text-sm--line-height: 1.55;
+  --text-base: 17px;
+  --text-base--line-height: 1.55;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 24px;
+  }
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--offtab-color-accent);
+    outline-offset: 3px;
+    border-radius: var(--offtab-radius-sm);
+  }
+}
+
+/* The page's width, with space at the sides. */
+@utility wrap {
+  width: min(1100px, 100% - 40px);
+  margin-inline: auto;
+}
