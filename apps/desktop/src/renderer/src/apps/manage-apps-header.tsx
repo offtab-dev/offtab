@@ -24,13 +24,12 @@ export const AddAppButton = ({ variant, onClick }: AddAppButtonProps) => (
 );
 
 interface ManageAppsHeaderProps {
-  readonly path: string;
   readonly hasApps: boolean;
   /** Without it, there's no button to add an app. */
   readonly onAdd: (() => void) | undefined;
 }
 
-export const ManageAppsHeader = ({ path, hasApps, onAdd }: ManageAppsHeaderProps) => {
+export const ManageAppsHeader = ({ hasApps, onAdd }: ManageAppsHeaderProps) => {
   const refresh = useAppsStore((state) => state.refresh);
 
   const rescan = async (): Promise<void> => {
@@ -52,8 +51,7 @@ export const ManageAppsHeader = ({ path, hasApps, onAdd }: ManageAppsHeaderProps
         </>
       }
     >
-      Your apps are in <span className="font-mono text-text">{path}</span>.
-      {hasApps && ' Click an app to see its settings.'}
+      {hasApps ? 'Click an app to see its settings.' : undefined}
     </PageHeader>
   );
 };

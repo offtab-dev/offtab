@@ -6,6 +6,7 @@ import { openDetails, sidebarLink } from './links';
 import { popupTitles, recordPopups } from './matchday';
 import { APP_DIR } from './test-home';
 import type { TestHome } from './test-home';
+import { waitForBackend } from './wait-for-backend';
 
 const ORANGE = 'rgb(245, 158, 11)';
 const EXAMPLES_DIR = join(APP_DIR, '../../examples');
@@ -124,8 +125,7 @@ for (const [name, displayName] of [
     await cp(join(EXAMPLES_DIR, name), folderFor(home, name), { recursive: true });
     await window.getByRole('switch', { name: `Enable ${displayName}` }).click();
     await window.getByRole('button', { name: 'Turn on' }).click();
-    const running = window.getByRole('listitem').getByTitle('Backend running');
-    await expect(running).toBeVisible({ timeout: 15_000 });
+    await waitForBackend(window, name);
 
     const main = window.getByRole('main');
     await sidebarLink(window, displayName).click();

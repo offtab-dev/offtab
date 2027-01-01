@@ -25,10 +25,7 @@ export const AppTile = ({ app, isBusy, onSwitch }: AppTileProps) => (
         </Link>{' '}
         <span className="text-xs font-normal text-muted">{app.version}</span>
       </h2>
-      <p className="mt-0.5 mb-1 line-clamp-2 text-xs text-muted">{app.description}</p>
-      <p title={app.location} className="m-0 truncate font-mono text-[12px] text-muted">
-        {app.location}
-      </p>
+      <p className="mt-0.5 mb-0 line-clamp-2 text-xs text-muted">{app.description}</p>
     </div>
     <div className="absolute top-4 right-4 flex items-center gap-2.5">
       {app.name !== null && <BackendDot appName={app.name} />}

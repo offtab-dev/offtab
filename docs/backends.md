@@ -347,8 +347,14 @@ backend starts.
 
 ## See how it's doing
 
-A dot beside your app, in the sidebar and in **Manage apps**, shows whether its backend is running,
-starting, failing or stopping. Choose your app in **Manage apps** to read its log.
+There's no dot beside your app while its backend is running. Otherwise one appears, in the sidebar and in
+**Manage apps**:
+
+- **Amber:** it's starting, or needs you to review its permissions.
+- **Red:** it's failing.
+- **Grey:** it's stopping.
+
+Choose your app in **Manage apps** to read its log.
 
 After an edit, [restart your app](first-app.md#change-it). This also starts a failing backend again
 straight away.

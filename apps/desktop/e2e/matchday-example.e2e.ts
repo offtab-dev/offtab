@@ -6,6 +6,7 @@ import { sidebarLink } from './links';
 import { clickLastPopup, popupTitles, recordPopups } from './matchday';
 import { APP_DIR } from './test-home';
 import type { TestHome } from './test-home';
+import { waitForBackend } from './wait-for-backend';
 
 const SOURCE = join(APP_DIR, '../../examples/matchday');
 /** Offtab builds the pages, and nothing needs to be installed. */
@@ -27,8 +28,7 @@ const turnOnMatchday = async (home: TestHome, window: Page, config: object = DEM
   });
   await window.getByRole('switch', { name: 'Enable Matchday' }).click();
   await window.getByRole('button', { name: 'Turn on' }).click();
-  const running = window.getByRole('listitem').getByTitle('Backend running');
-  await expect(running).toBeVisible({ timeout: 15_000 });
+  await waitForBackend(window, 'matchday');
 };
 
 test("matchday's alerts open its page, and its backend only answers Offtab", async ({

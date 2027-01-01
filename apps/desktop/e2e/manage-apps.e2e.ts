@@ -32,7 +32,7 @@ test('a new app is reviewed before it runs, then turns on and off', async ({ hom
 
   const tile = window.getByRole('listitem').filter({ hasText: 'Hello' });
   await expect(tile).toContainText('1.2.0');
-  await expect(tile).toContainText(join('~', 'offtab-apps', 'hello'));
+  await expect(window.getByRole('main')).not.toContainText('offtab-apps');
   const toggle = tile.getByRole('switch', { name: 'Enable Hello' });
   await expect(toggle).not.toBeChecked();
 

@@ -13,10 +13,10 @@ interface BackendDotProps {
   readonly className?: string;
 }
 
-/** Shows how an app's backend is doing. Nothing for an app without one. */
+/** Shows when an app's backend needs attention. Nothing while it's running, or for an app without one. */
 export const BackendDot = ({ appName, className = '' }: BackendDotProps) => {
   const status = useBackendsStore((state) => state.statuses[appName]);
-  if (!status) return null;
+  if (!status || status === 'running') return null;
 
   const { label, tone } = STATUS_DESCRIPTIONS[status];
   const text = `Backend ${label.toLowerCase()}`;

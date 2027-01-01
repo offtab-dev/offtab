@@ -167,8 +167,8 @@ An app can't give itself new permissions, so Offtab asks you first:
 3. Choose **Restart**, so that Offtab loads your new page.
 4. Choose **Stretch** in the sidebar.
 
-**You should see** a green dot beside Stretch. Choose **Start**, go to another page and come back. It
-still says **Stop**, because the backend remembers.
+**You should see** a **Start** button. Choose it, go to another page and come back. It still says
+**Stop**, because the backend remembers.
 
 ## 3. Send a reminder
 

@@ -6,6 +6,7 @@ import { openDetails, sidebarLink } from './links';
 import { openedLinks, recordPopups } from './matchday';
 import { APP_DIR } from './test-home';
 import type { TestHome } from './test-home';
+import { waitForBackend } from './wait-for-backend';
 
 const SOURCE = join(APP_DIR, '../../examples/merge-ready');
 /** Offtab builds the pages, and nothing needs to be installed. */
@@ -19,8 +20,7 @@ const turnOnMergeReady = async (home: TestHome, window: Page): Promise<void> => 
   });
   await window.getByRole('switch', { name: 'Enable Merge Ready' }).click();
   await window.getByRole('button', { name: 'Turn on' }).click();
-  const running = window.getByRole('listitem').getByTitle('Backend running');
-  await expect(running).toBeVisible({ timeout: 15_000 });
+  await waitForBackend(window, 'merge-ready');
 };
 
 test('merge-ready asks for a token first, and only answers Offtab', async ({ home, window }) => {

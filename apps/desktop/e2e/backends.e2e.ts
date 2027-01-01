@@ -2,12 +2,12 @@ import { randomInt } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { Page } from '@playwright/test';
 import { findPort } from '../src/main/backend-port';
 import { addBackendApp, MANIFEST, turnOnBackendApp } from './backend-app';
 import { isRunning, readStarted } from './backends/started';
 import { expect, quit, test } from './fixtures';
 import { openDetails } from './links';
+import { waitForBackend } from './wait-for-backend';
 
 /** Systems never choose these by themselves, so nothing takes one before the backend does. */
 const LOWEST_PORT = 20_000;
@@ -109,13 +109,12 @@ test("a crash of Offtab doesn't leave backends running", async ({ home, launchAp
   const port = await choosePort();
   const manifest = { ...MANIFEST, backend: { entryPoint: 'server.ts', port } };
   await writeFile(join(folder, 'app.json'), JSON.stringify(manifest));
-  const running = (window: Page) => window.getByRole('listitem').getByTitle('Backend running');
 
   const app = await launchApp();
   const window = await app.firstWindow();
   await window.getByRole('switch', { name: 'Enable Hello' }).click();
   await window.getByRole('button', { name: 'Turn on' }).click();
-  await expect(running(window)).toBeVisible({ timeout: 15_000 });
+  await waitForBackend(window, 'hello');
   const { pids } = await readStarted(dataFolder);
 
   // On Windows, `app.process()` is the shell that Playwright starts Offtab from.
@@ -129,7 +128,7 @@ test("a crash of Offtab doesn't leave backends running", async ({ home, launchAp
   if (process.platform !== 'win32') expect(existsSync(join(dataFolder, 'stopped.json'))).toBe(true);
 
   const reopened = await launchApp();
-  await expect(running(await reopened.firstWindow())).toBeVisible({ timeout: 15_000 });
+  await waitForBackend(await reopened.firstWindow(), 'hello');
   expect((await readStarted(dataFolder)).pids[0]).not.toBe(pids[0]);
 });
 
@@ -195,9 +194,7 @@ test("an app's backend and hooks can call Offtab, but not control it", async ({ 
   await writeFile(join(folder, 'app.json'), JSON.stringify(manifest));
   await window.getByRole('switch', { name: 'Enable Hello' }).click();
   await window.getByRole('button', { name: 'Turn on' }).click();
-  await expect(window.getByRole('listitem').getByTitle('Backend running')).toBeVisible({
-    timeout: 15_000,
-  });
+  await waitForBackend(window, 'hello');
 
   const callThroughBackend = (method: string): Promise<unknown> =>
     window.evaluate(async (url) => (await fetch(url)).json(), `offtab://apps/hello/api/${method}`);

@@ -5,12 +5,14 @@ import { expect, test } from './fixtures';
 import { openDetails } from './links';
 import { TEST_APPS_DIR } from './test-home';
 import type { TestHome } from './test-home';
+import { waitForBackend } from './wait-for-backend';
 
 const BACKEND = join(import.meta.dirname, 'backends', 'api.ts');
 const DETAILS = { name: 'hello', version: '1.0.0', displayName: 'Hello', description: 'Hi.' };
 const UI = { entry: 'ui/index.js', pages: [{ route: '/', label: 'Home' }] };
 const WITH_BACKEND = { ...DETAILS, backend: { entryPoint: 'api.ts' } };
 const READY = { timeout: 15_000 };
+const ANY_DOT = /^Backend /;
 
 const addApp = async (home: TestHome, manifest: object): Promise<string> => {
   const folder = join(home.dir, 'offtab-apps', 'hello');
@@ -37,7 +39,8 @@ test("shows a backend's status and log, and restarts it", async ({ home, window 
   const folder = await addApp(home, { ...WITH_BACKEND, ui: UI });
   await turnOn(window);
   const sidebar = window.getByRole('navigation', { name: 'Main' });
-  await expect(sidebar.getByTitle('Backend running')).toBeVisible(READY);
+  await waitForBackend(window, 'hello');
+  await expect(sidebar.getByTitle(ANY_DOT)).toBeHidden();
 
   await openDetails(window, 'Hello');
   await expect(window.getByRole('navigation', { name: 'Breadcrumb' })).toHaveText(
@@ -75,9 +78,10 @@ test("shows a backend's status and log, and restarts it", async ({ home, window 
   await copyFile(BACKEND, join(folder, 'api.ts'));
   await page.getByRole('button', { name: 'Restart' }).click();
   await expect(page.getByText('Running', { exact: true })).toBeVisible(READY);
+  await expect(sidebar.getByTitle(ANY_DOT)).toBeHidden();
 });
 
-test('an app with no pages has its backend on its tile, and its logs in the palette', async ({
+test('an app with no pages shows a failing backend on its tile, and its logs in the palette', async ({
   home,
   window,
 }) => {
@@ -89,11 +93,16 @@ test('an app with no pages has its backend on its tile, and its logs in the pale
   await expect(window.getByRole('heading', { level: 1 })).toHaveText('Hello');
   await expect(window.getByRole('main')).toContainText('Nothing logged yet.');
 
-  await addApp(home, WITH_BACKEND);
+  const folder = await addApp(home, WITH_BACKEND);
   await expect(window.getByText('Needs review', { exact: true })).toBeVisible();
   await window.getByRole('button', { name: 'Review permissions' }).click();
   await window.getByRole('dialog').getByRole('button', { name: 'Approve' }).click();
   await expect(window.getByText('Running', { exact: true })).toBeVisible(READY);
   await window.getByRole('main').getByRole('link', { name: 'Manage apps' }).click();
-  await expect(window.getByRole('listitem').getByTitle('Backend running')).toBeVisible();
+  const tile = window.getByRole('listitem').filter({ hasText: 'Hello' });
+  await expect(tile).toBeVisible();
+  await expect(tile.getByTitle(ANY_DOT)).toBeHidden();
+  await rm(join(folder, 'api.ts'));
+  await post(window, 'crash');
+  await expect(tile.getByTitle('Backend failing')).toBeVisible(READY);
 });

@@ -65,11 +65,7 @@ export const ManageAppsPage = () => {
 
   return (
     <div className="flex max-w-270 flex-col gap-5 px-7 pt-2 pb-7">
-      <ManageAppsHeader
-        path={path}
-        hasApps={present.length > 0}
-        onAdd={isReady ? add : undefined}
-      />
+      <ManageAppsHeader hasApps={present.length > 0} onAdd={isReady ? add : undefined} />
       {wasReset && <LostListNotice />}
       {!isReady && <AppsDirectoryGone path={path} />}
       {isReady && present.length === 0 && <NoApps path={path} onAdd={add} />}

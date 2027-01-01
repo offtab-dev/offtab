@@ -6,6 +6,7 @@ import type { OfftabApi } from '../src/preload';
 import { expect, quit, test } from './fixtures';
 import { openDetails, sidebarLink } from './links';
 import type { TestHome } from './test-home';
+import { waitForBackend } from './wait-for-backend';
 
 /** The SDK gives pages the same functions as the Node client. */
 type AppStorage = Pick<typeof offtab, 'getAppConfig' | 'getData' | 'setAppConfig' | 'setData'>;
@@ -75,15 +76,10 @@ const installApp = async (home: TestHome): Promise<void> => {
   await writeFile(join(folder, 'app.json'), JSON.stringify(MANIFEST));
 };
 
-const waitForBackend = (window: Page): Promise<void> =>
-  expect(window.getByRole('listitem').getByTitle('Backend running')).toBeVisible({
-    timeout: 15_000,
-  });
-
 const turnOn = async (window: Page): Promise<void> => {
   await window.getByRole('switch', { name: 'Enable Hello' }).click();
   await window.getByRole('button', { name: 'Turn on' }).click();
-  await waitForBackend(window);
+  await waitForBackend(window, 'hello');
 };
 
 test("an app's page and backend share its config and data", async ({ home, launchApp }) => {
@@ -232,7 +228,7 @@ test("an app's backend can read a secret that its page saved", async ({ home, la
   const reopened = await launchApp();
   await recordDialogs(reopened);
   const page = await reopened.firstWindow();
-  await waitForBackend(page);
+  await waitForBackend(page, 'hello');
   expect(await readInBackend(page)).toBe('ghp_456');
   await openPage(page);
   await saveSecret(page, 'ghp_789');
