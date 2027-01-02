@@ -2,7 +2,7 @@
   "name": "@offtab/desktop",
   "productName": "Offtab",
   "desktopName": "offtab.desktop",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Run your own web apps in one desktop window, with backends and notifications.",
   "homepage": "https://offtab.dev",

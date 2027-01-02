@@ -1,6 +1,6 @@
 {
   "name": "@offtab/app-sdk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Components, hooks and types for apps that run in Offtab.",
   "homepage": "https://offtab.dev",
   "repository": {
