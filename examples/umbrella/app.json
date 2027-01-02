@@ -1,0 +1,36 @@
+{
+  "name": "umbrella",
+  "version": "1.0.0",
+  "displayName": "Umbrella",
+  "description": "Tells you before it rains.",
+  "color": "purple",
+  "license": "MIT",
+  "permissions": {
+    "backend": true,
+    "notifications": true,
+    "storage": true,
+    "network": ["api.open-meteo.com", "geocoding-api.open-meteo.com"]
+  },
+  "backend": {
+    "entryPoint": "server.js"
+  },
+  "setup": {
+    "configSchema": {
+      "type": "object",
+      "properties": {
+        "place": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "area": { "type": "string" },
+            "latitude": { "type": "number", "minimum": -90, "maximum": 90 },
+            "longitude": { "type": "number", "minimum": -180, "maximum": 180 }
+          },
+          "required": ["name", "area", "latitude", "longitude"]
+        },
+        "hasAlerts": { "type": "boolean", "default": true },
+        "hoursBefore": { "enum": [1, 2, 3], "default": 2 }
+      }
+    }
+  }
+}

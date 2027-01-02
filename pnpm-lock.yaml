@@ -264,6 +264,15 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@24.19.5)(vite@8.4.5(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
+  examples/umbrella:
+    devDependencies:
+      offtab:
+        specifier: workspace:*
+        version: link:../../packages/client-node
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@24.19.5)(vite@8.4.5(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+
   packages/app-sdk:
     devDependencies:
       '@types/react':
