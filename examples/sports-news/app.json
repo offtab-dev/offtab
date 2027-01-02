@@ -1,0 +1,52 @@
+{
+  "name": "sports-news",
+  "version": "1.0.0",
+  "displayName": "Sports News",
+  "description": "Tells you about new sports stories.",
+  "color": "teal",
+  "license": "MIT",
+  "permissions": {
+    "backend": true,
+    "notifications": true,
+    "storage": true,
+    "network": ["www.espn.com"]
+  },
+  "ui": {
+    "pages": [
+      {
+        "route": "/",
+        "label": "Stories",
+        "icon": "Newspaper",
+        "entryPoint": "ui/index.js"
+      },
+      {
+        "route": "/settings",
+        "label": "Settings",
+        "entryPoint": "ui/settings.js",
+        "settings": true
+      }
+    ]
+  },
+  "backend": {
+    "entryPoint": "backend/index.js"
+  },
+  "setup": {
+    "configSchema": {
+      "type": "object",
+      "properties": {
+        "words": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 40 },
+          "maxItems": 20,
+          "default": []
+        },
+        "sports": {
+          "type": "array",
+          "items": { "enum": ["football", "nfl", "nba", "motorsports"] },
+          "default": []
+        },
+        "hasAlerts": { "type": "boolean", "default": true }
+      }
+    }
+  }
+}

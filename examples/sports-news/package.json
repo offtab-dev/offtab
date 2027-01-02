@@ -1,0 +1,24 @@
+{
+  "name": "sports-news",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An example Offtab app that tells you about new sports stories.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "fast-xml-parser": "5.12.2"
+  },
+  "devDependencies": {
+    "@offtab/app-sdk": "workspace:*",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "offtab": "workspace:*",
+    "react": "19.3.1",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

@@ -28,6 +28,8 @@ export default defineConfig(
       'examples/matchday/ui/',
       'examples/merge-ready/ui/',
       'examples/umbrella/ui/',
+      'examples/sports-news/ui/',
+      'examples/sports-news/backend/',
       'examples/corkboard/ui/',
       'templates/starter/ui/',
       'templates/starter/backend/',
