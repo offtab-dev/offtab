@@ -1,6 +1,7 @@
 import { Button, Input } from '@offtab/app-sdk';
 import type { SubmitEvent } from 'react';
 import { AppDialogFrame } from './app-dialog';
+import { TryExample } from './try-example';
 import { useNameApp } from './use-name-app';
 import type { MadeApp } from './use-name-app';
 
@@ -46,11 +47,12 @@ const NameField = ({ value, location, problem, onChange }: NameFieldProps) => (
 interface NameAppDialogProps {
   readonly directory: string;
   readonly onMade: (app: MadeApp) => void;
+  readonly onTryExample: () => void;
   readonly onClose: () => void;
 }
 
 /** Asks for a new app's name, and makes the app. */
-export const NameAppDialog = ({ directory, onMade, onClose }: NameAppDialogProps) => {
+export const NameAppDialog = ({ directory, onMade, onTryExample, onClose }: NameAppDialogProps) => {
   const { typed, type, location, problem, canMake, make } = useNameApp(directory, onMade);
 
   const submit = (event: SubmitEvent): void => {
@@ -77,6 +79,7 @@ export const NameAppDialog = ({ directory, onMade, onClose }: NameAppDialogProps
       <p className="m-0 text-xs text-muted">
         Already have an app? Copy its folder into <span className="font-mono">{directory}</span>.
       </p>
+      <TryExample onClick={onTryExample} />
     </AppDialogFrame>
   );
 };

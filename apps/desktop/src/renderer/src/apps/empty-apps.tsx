@@ -1,24 +1,30 @@
 import { Button, EmptyState } from '@offtab/app-sdk';
 import { useNavigate } from 'react-router';
 import { AddAppButton, OpenAppsFolderButton } from './manage-apps-header';
+import { TryExample } from './try-example';
 
 interface NoAppsProps {
   readonly path: string;
   readonly onAdd: () => void;
+  readonly onTryExample: () => void;
 }
 
-export const NoApps = ({ path, onAdd }: NoAppsProps) => (
-  <EmptyState
-    title="No apps yet"
-    actions={
-      <div className="flex gap-2">
-        <OpenAppsFolderButton />
-        <AddAppButton variant="primary" onClick={onAdd} />
-      </div>
-    }
-  >
-    Add a new app, or copy an app's folder into <span className="font-mono text-text">{path}</span>.
-  </EmptyState>
+export const NoApps = ({ path, onAdd, onTryExample }: NoAppsProps) => (
+  <>
+    <EmptyState
+      title="No apps yet"
+      actions={
+        <div className="flex gap-2">
+          <OpenAppsFolderButton />
+          <AddAppButton variant="primary" onClick={onAdd} />
+        </div>
+      }
+    >
+      Add a new app, or copy an app's folder into{' '}
+      <span className="font-mono text-text">{path}</span>.
+    </EmptyState>
+    <TryExample className="text-center" onClick={onTryExample} />
+  </>
 );
 
 /** Shown when the apps directory goes while Offtab is running. */

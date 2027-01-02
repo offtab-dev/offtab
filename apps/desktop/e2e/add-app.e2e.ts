@@ -1,4 +1,4 @@
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
@@ -81,4 +81,50 @@ test("a name that can't be used is explained", async ({ home, window }) => {
   await dialog.getByLabel('Name').fill('notes 2');
   await expect(dialog).toContainText('You already have an app called notes-2.');
   await expect(create).toBeDisabled();
+});
+
+test('an example is added, and runs once the user turns it on', async ({ home, window }) => {
+  const apps = join(home.dir, 'offtab-apps');
+  await window.getByRole('button', { name: 'Try an example' }).click();
+  const examples = window.getByRole('dialog', { name: 'Examples' });
+  await expect(examples.getByRole('listitem').getByRole('heading')).toHaveText([
+    'Umbrella',
+    'Sports News',
+    'Merge Ready',
+    'Focus Timer',
+    'Corkboard',
+  ]);
+  expect(await readdir(apps)).toEqual([]);
+
+  await examples.getByRole('button', { name: 'Add Focus Timer' }).focus();
+  await window.keyboard.press('Enter');
+  const added = examples.getByRole('button', { name: 'Added Focus Timer' });
+  await expect(added).toBeFocused();
+  await window.keyboard.press('Enter');
+  await expect(examples.getByRole('alert')).toBeHidden();
+  await examples.getByRole('button', { name: 'Add Umbrella' }).click();
+  await expect(examples.getByRole('button', { name: 'Added Umbrella' })).toBeVisible();
+  expect((await readdir(apps)).toSorted()).toEqual(['focus-timer', 'umbrella']);
+  await window.keyboard.press('Escape');
+  await expect(examples).toBeHidden();
+
+  const toggle = window.getByRole('switch', { name: 'Enable Focus Timer' });
+  await expect(toggle).not.toBeChecked();
+  await toggle.click();
+  await window.getByRole('button', { name: 'Turn on' }).click();
+  await sidebarLink(window, 'Focus Timer').click();
+  await expect(window.getByRole('timer')).toHaveText('25:00', { timeout: 15_000 });
+});
+
+test("an example that can't be added is explained", async ({ home, window }) => {
+  await mkdir(join(home.dir, 'offtab-apps', 'corkboard'));
+  await window.getByRole('button', { name: 'Add app' }).first().click();
+  const naming = window.getByRole('dialog', { name: 'Add app' });
+  await naming.getByRole('button', { name: 'Try an example' }).click();
+  const examples = window.getByRole('dialog', { name: 'Examples' });
+  await examples.getByRole('button', { name: 'Add Corkboard' }).click();
+  await expect(examples.getByRole('alert')).toContainText('already has a folder called corkboard');
+  await examples.getByRole('button', { name: 'Done' }).click();
+  await expect(examples).toBeHidden();
+  await expect(naming).toBeHidden();
 });

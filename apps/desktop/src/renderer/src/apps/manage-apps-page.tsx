@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { AppSummary } from '../../../shared/app-summary';
 import { AddAppDialog } from './add-app-dialog';
+import type { WayToAdd } from './add-app-dialog';
 import { useAppSwitchStore } from './app-switch-store';
 import { AppTile } from './app-tile';
 import { useAppsStore } from './apps-store';
@@ -52,7 +53,7 @@ const AppGrid = ({ apps }: { readonly apps: readonly AppSummary[] }) => {
 
 export const ManageAppsPage = () => {
   const { apps, wasReset, directory } = useAppsStore();
-  const [isAdding, setIsAdding] = useState(false);
+  const [wayToAdd, setWayToAdd] = useState<WayToAdd>();
   if (!apps || !directory) return null;
 
   const present = apps.filter((app) => app.state !== 'missing');
@@ -60,7 +61,10 @@ export const ManageAppsPage = () => {
   const { path } = directory;
   const isReady = directory.state === 'ready';
   const add = (): void => {
-    setIsAdding(true);
+    setWayToAdd('new');
+  };
+  const tryExample = (): void => {
+    setWayToAdd('example');
   };
 
   return (
@@ -68,14 +72,17 @@ export const ManageAppsPage = () => {
       <ManageAppsHeader hasApps={present.length > 0} onAdd={isReady ? add : undefined} />
       {wasReset && <LostListNotice />}
       {!isReady && <AppsDirectoryGone path={path} />}
-      {isReady && present.length === 0 && <NoApps path={path} onAdd={add} />}
+      {isReady && present.length === 0 && (
+        <NoApps path={path} onAdd={add} onTryExample={tryExample} />
+      )}
       <AppGrid apps={present} />
       <MissingApps apps={missing} />
-      {isAdding && (
+      {wayToAdd && (
         <AddAppDialog
+          firstWay={wayToAdd}
           directory={path}
           onClose={() => {
-            setIsAdding(false);
+            setWayToAdd(undefined);
           }}
         />
       )}
