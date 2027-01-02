@@ -3,6 +3,7 @@ import { appApprovalSchema, appGrantsSchema } from './app-approval';
 import { appNotificationSchema, notifyOptionsSchema } from './app-notification';
 import { appSummarySchema } from './app-summary';
 import { BACKEND_STATUSES } from './backend-status';
+import { exampleNameSchema, exampleSchema } from './examples';
 import { newNotificationSchema, notificationSchema } from './notification';
 import { notificationLimitsSchema } from './notification-limits';
 import { PERMISSION_NAMES } from './permissions';
@@ -84,6 +85,15 @@ export const ipcContract = {
   'apps.create': {
     request: z.object({ displayName: z.string() }),
     /** `location` is the app's folder, for display. */
+    response: z.object({ name: z.string(), location: z.string() }),
+  },
+  'examples.list': {
+    request: z.undefined(),
+    response: z.object({ examples: z.array(exampleSchema) }),
+  },
+  /** Copies an example into the apps folder. `location` is its new folder, for display. */
+  'examples.add': {
+    request: z.object({ name: exampleNameSchema }),
     response: z.object({ name: z.string(), location: z.string() }),
   },
   'apps.rescan': { request: z.undefined(), response: z.undefined() },

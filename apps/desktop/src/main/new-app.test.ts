@@ -5,18 +5,20 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createAppCatalogue } from './app-catalogue';
 import type { AppCatalogue } from './app-catalogue';
 import type { InstalledApp } from './installed-apps';
-import { createAddApp } from './new-app';
-import type { AddApp } from './new-app';
+import { createNewApps } from './new-app';
+import type { NewApps } from './new-app';
 
 const TEMPLATE = join(import.meta.dirname, '../../../../templates/starter');
+const EXAMPLES = join(import.meta.dirname, '../../../../examples');
 const logger = { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() };
 
 let apps: string;
 let installed: Map<string, InstalledApp>;
 let catalogue: AppCatalogue;
-let addApp: AddApp;
+let addApp: NewApps['addApp'];
+let addExample: NewApps['addExample'];
 
-const createFor = (state: 'ready' | 'missing', template = TEMPLATE): AddApp => {
+const createFor = (state: 'ready' | 'missing', sources = {}): NewApps => {
   const appsDirectory = { getStatus: () => Promise.resolve({ state, path: apps }) };
   const installedApps = {
     wasReset: false,
@@ -25,13 +27,14 @@ const createFor = (state: 'ready' | 'missing', template = TEMPLATE): AddApp => {
     remove: vi.fn(),
   };
   catalogue = createAppCatalogue({ appsDirectory, installedApps, logger });
-  return createAddApp({ appsDirectory, catalogue, template });
+  const folders = { template: TEMPLATE, examples: EXAMPLES, ...sources };
+  return createNewApps({ appsDirectory, catalogue, ...folders });
 };
 
 beforeEach(async () => {
   apps = await mkdtemp(join(tmpdir(), 'offtab-add-app-'));
   installed = new Map();
-  addApp = createFor('ready');
+  ({ addApp, addExample } = createFor('ready'));
 });
 
 afterEach(async () => {
@@ -80,13 +83,37 @@ it('makes one app when asked twice at once', async () => {
 });
 
 it('says when the app cannot be made, and leaves nothing behind', async () => {
-  const failing = createFor('ready', join(apps, 'no-template'));
-  await expect(failing('Rain check')).rejects.toMatchObject({ code: 'APP_NOT_CREATED' });
+  const nowhere = join(apps, 'nowhere');
+  const failing = createFor('ready', { template: nowhere, examples: nowhere });
+  await expect(failing.addApp('Rain check')).rejects.toMatchObject({ code: 'APP_NOT_CREATED' });
+  await expect(failing.addExample('umbrella')).rejects.toMatchObject({ code: 'APP_NOT_CREATED' });
   expect(await readdir(apps)).toEqual([]);
 });
 
 it("doesn't make the apps folder again when it has gone", async () => {
-  await expect(createFor('missing')('Rain check')).rejects.toMatchObject({
-    code: 'APPS_DIRECTORY_MISSING',
-  });
+  const missing = { code: 'APPS_DIRECTORY_MISSING' };
+  await expect(createFor('missing').addApp('Rain check')).rejects.toMatchObject(missing);
+  await expect(createFor('missing').addExample('umbrella')).rejects.toMatchObject(missing);
+});
+
+it('adds an example, which is off until the user turns it on', async () => {
+  const location = join(apps, 'umbrella');
+  expect(await addExample('umbrella')).toEqual({ name: 'umbrella', location });
+  expect(catalogue.list()).toMatchObject([
+    { name: 'umbrella', displayName: 'Umbrella', state: 'new', isEnabled: false },
+  ]);
+});
+
+it("refuses an example that's there already, or has the name of an app that has gone", async () => {
+  await addApp('Umbrella');
+  await expect(addExample('umbrella')).rejects.toMatchObject({ code: 'APP_NAME_TAKEN' });
+  const app = { folder: 'corkboard', isEnabled: true, lastSeenVersion: '1.0.0', revoked: [] };
+  installed.set('corkboard', { ...app, approved: { permissions: {}, hooks: {} } });
+  await expect(addExample('corkboard')).rejects.toMatchObject({ code: 'APP_NAME_TAKEN' });
+  expect(await readdir(apps)).toEqual(['umbrella']);
+});
+
+it('adds an example once when asked twice at once', async () => {
+  const results = await Promise.allSettled([addExample('umbrella'), addApp('Umbrella')]);
+  expect(results.map(({ status }) => status)).toEqual(['fulfilled', 'rejected']);
 });

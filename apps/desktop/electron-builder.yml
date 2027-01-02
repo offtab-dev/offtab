@@ -34,6 +34,18 @@ extraResources:
     filter:
       - '**/*'
       - '!node_modules/**'
+  # What people can add from Manage apps. Offtab builds an app's `src`, so what's built here stays out.
+  - from: ../../examples
+    to: examples
+    filter:
+      - 'corkboard/**'
+      - 'focus-timer/**'
+      - 'merge-ready/**'
+      - 'sports-news/**'
+      - 'umbrella/**'
+      - '!*/node_modules/**'
+      - '!{corkboard,merge-ready,sports-news,umbrella}/ui/**'
+      - '!sports-news/backend/**'
   # The packages in `out`, whose licences must be included.
   - from: out/main/licences.md
     to: licences/main.md

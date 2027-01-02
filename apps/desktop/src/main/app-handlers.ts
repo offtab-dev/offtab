@@ -6,10 +6,12 @@ import type { AppLifecycle } from './app-lifecycle';
 import type { OpenAppLog } from './app-log';
 import type { Backends } from './backends';
 import type { Badges } from './badges';
+import { listExamples } from './examples';
 import type { InstalledApps } from './installed-apps';
 import type { IpcDispatcher } from './ipc-dispatcher';
-import type { AddApp } from './new-app';
+import type { NewApps } from './new-app';
 import type { NodeSetting } from './node-setting';
+import { examplesFolder } from './resources';
 import type { Sandbox } from './sandbox';
 import type { AppProcesses } from './stop-apps';
 import { stampUiFolder } from './ui-stamp';
@@ -56,22 +58,30 @@ const handleRestart = (
   });
 };
 
+const handleExamples = (dispatcher: IpcDispatcher, { addExample }: NewApps): void => {
+  dispatcher.handle('examples.list', async () => ({
+    examples: await listExamples(examplesFolder()),
+  }));
+  dispatcher.handle('examples.add', ({ name }) => addExample(name));
+};
+
 interface AppHandlerDeps {
   readonly apps: Apps;
-  readonly addApp: AddApp;
+  readonly newApps: NewApps;
   readonly badges: Badges;
 }
 
 export const handleApps = (
   dispatcher: IpcDispatcher,
-  { apps, addApp, badges }: AppHandlerDeps,
+  { apps, newApps, badges }: AppHandlerDeps,
 ): void => {
   const { catalogue, lifecycle, installedApps } = apps;
   dispatcher.handle('apps.list', () => ({
     apps: [...catalogue.list()],
     wasReset: installedApps.wasReset,
   }));
-  dispatcher.handle('apps.create', ({ displayName }) => addApp(displayName));
+  dispatcher.handle('apps.create', ({ displayName }) => newApps.addApp(displayName));
+  handleExamples(dispatcher, newApps);
   dispatcher.handle('apps.rescan', () => catalogue.refresh());
   handleApprovals(dispatcher, lifecycle);
   handleRestart(dispatcher, apps);

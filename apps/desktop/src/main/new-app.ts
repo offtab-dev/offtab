@@ -1,8 +1,10 @@
 import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { copyApp } from '@offtab/create-app/copy-app';
 import { createApp } from '@offtab/create-app/create-app';
 import { OfftabError } from '../shared/errors';
+import type { ExampleName } from '../shared/examples';
 import { findNameProblem, toAppName } from '../shared/new-app-name';
 import type { AppCatalogue } from './app-catalogue';
 import { shortenHome } from './apps-directory';
@@ -14,6 +16,8 @@ interface NewAppDeps {
   readonly catalogue: Pick<AppCatalogue, 'list' | 'refresh'>;
   /** The starter template's folder. */
   readonly template: string;
+  /** The folder with the example apps. */
+  readonly examples: string;
 }
 
 export interface NewApp {
@@ -22,8 +26,11 @@ export interface NewApp {
   readonly location: string;
 }
 
-/** Makes an app from what the user typed as its name. */
-export type AddApp = (displayName: string) => Promise<NewApp>;
+export interface NewApps {
+  /** Makes an app from what the user typed as its name. */
+  readonly addApp: (displayName: string) => Promise<NewApp>;
+  readonly addExample: (name: ExampleName) => Promise<NewApp>;
+}
 
 const findDirectory = async (appsDirectory: NewAppDeps['appsDirectory']): Promise<string> => {
   const { state, path } = await appsDirectory.getStatus();
@@ -40,18 +47,18 @@ const checkFree = (name: string, folder: string, { catalogue }: NewAppDeps): voi
   throw new OfftabError('APP_NAME_TAKEN', `Your apps folder already has a folder called ${name}.`);
 };
 
-/** Makes new apps from the starter template. They're off until the user reviews them. */
-export const createAddApp = (deps: NewAppDeps): AddApp => {
-  const { appsDirectory, catalogue, template } = deps;
+/** Puts new apps in the apps folder. They're off until the user reviews them. */
+export const createNewApps = (deps: NewAppDeps): NewApps => {
+  const { appsDirectory, catalogue, template, examples } = deps;
   const inTurn = createTurns();
 
-  const add = async (name: string, displayName: string): Promise<NewApp> => {
+  const add = async (name: string, copy: (directory: string) => Promise<string>) => {
     const directory = await findDirectory(appsDirectory);
     const folder = join(directory, name);
     await catalogue.refresh();
     checkFree(name, folder, deps);
     try {
-      await createApp(name, directory, { displayName, template });
+      await copy(directory);
     } catch (cause) {
       const message = "Offtab couldn't make the app. Check that it can write in your apps folder.";
       throw new OfftabError('APP_NOT_CREATED', message, { cause });
@@ -60,11 +67,19 @@ export const createAddApp = (deps: NewAppDeps): AddApp => {
     return { name, location: shortenHome(folder, homedir()) };
   };
 
-  return async (typed) => {
-    const displayName = typed.trim();
-    const name = toAppName(displayName);
-    const problem = findNameProblem(name);
-    if (problem !== undefined) throw new OfftabError('APP_NAME_INVALID', problem);
-    return inTurn(name, () => add(name, displayName));
+  return {
+    addApp: async (typed) => {
+      const displayName = typed.trim();
+      const name = toAppName(displayName);
+      const problem = findNameProblem(name);
+      if (problem !== undefined) throw new OfftabError('APP_NAME_INVALID', problem);
+      return inTurn(name, () =>
+        add(name, (directory) => createApp(name, directory, { displayName, template })),
+      );
+    },
+    addExample: (name) =>
+      inTurn(name, () =>
+        add(name, (appsDirectory) => copyApp(join(examples, name), { name, appsDirectory })),
+      ),
   };
 };
