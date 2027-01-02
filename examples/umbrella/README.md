@@ -5,14 +5,8 @@ and how to send each alert only once.
 
 ## Try it
 
-From the root of Offtab's repo:
-
-```sh
-pnpm install
-```
-
-Copy this folder into your apps folder, or put a symlink to it there. Then turn on **Umbrella** in
-**Manage apps**.
+In Offtab, open **Manage apps** and choose **Add app**, then **Try an example**. Add **Umbrella** and turn it
+on.
 
 Open **Umbrella**, choose **Choose a town** and search for yours. Postcodes may not work.
 To change it, open **Settings** and choose the cross beside your town. That clears it, and Umbrella
@@ -43,11 +37,13 @@ until you search for a town.
 
 ## Change it
 
-After an edit,
-[restart the app](https://github.com/offtab-dev/offtab/blob/main/docs/first-app.md#change-it). Offtab
-builds the pages and shows the change. This needs the symlink, because a copy doesn't change.
+Edit the files in your apps folder, then
+[restart the app](https://github.com/offtab-dev/offtab/blob/main/docs/first-app.md#change-it). Offtab builds the pages and shows the change.
 
-To run the tests, use `pnpm --filter umbrella test`.
+To run the tests, use `npm install` and then `npm test`, in the app's folder.
+
+To work on the copy in [Offtab's repo](https://github.com/offtab-dev/offtab) instead, run `pnpm install`
+there. Then put a symlink to this folder in your apps folder.
 
 ## What's here
 

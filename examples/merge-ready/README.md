@@ -6,14 +6,8 @@ app's Settings, Offtab encrypts it, and only the backend reads it.
 
 ## Try it
 
-From the root of this repo:
-
-```sh
-pnpm install
-```
-
-Copy this folder into your apps folder, or put a symlink to it there. Then turn on **Merge Ready** in
-**Manage apps**.
+In Offtab, open **Manage apps** and choose **Add app**, then **Try an example**. Add **Merge Ready** and turn it
+on.
 
 ## Add a token
 
@@ -39,10 +33,13 @@ ready, and the sidebar shows how many are ready now.
 
 ## Change it
 
-After an edit, [restart the app](../../docs/first-app.md#change-it). Offtab builds the pages and shows the
-change. This needs the symlink, because a copy doesn't change.
+Edit the files in your apps folder, then
+[restart the app](https://github.com/offtab-dev/offtab/blob/main/docs/first-app.md#change-it). Offtab builds the pages and shows the change.
 
-To run the tests, use `pnpm --filter merge-ready test`.
+To run the tests, use `npm install` and then `npm test`, in the app's folder.
+
+To work on the copy in [Offtab's repo](https://github.com/offtab-dev/offtab) instead, run `pnpm install`
+there. Then put a symlink to this folder in your apps folder.
 
 ## What's here
 
@@ -56,4 +53,4 @@ To run the tests, use `pnpm --filter merge-ready test`.
 - `src/ui/index.tsx`: the page with the pull requests.
 - `src/ui/settings.tsx` and `src/ui/token-settings.tsx`: the Settings page.
 
-See [Secrets](../../docs/app-sdk.md#secrets) and [Add a backend](../../docs/backends.md).
+See [Secrets](https://github.com/offtab-dev/offtab/blob/main/docs/app-sdk.md#secrets) and [Add a backend](https://github.com/offtab-dev/offtab/blob/main/docs/backends.md).

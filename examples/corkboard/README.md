@@ -5,10 +5,8 @@ Tailwind, and how to keep a menu's styles in an isolated app.
 
 ## Try it
 
-Copy this folder into your apps folder, without `node_modules` if it has one. Then turn on **Corkboard** in
-**Manage apps**. Offtab installs the package for its menus, so this needs the internet.
-
-Or run `pnpm install` from the root of this repo, and put a symlink to this folder in your apps folder.
+In Offtab, open **Manage apps** and choose **Add app**, then **Try an example**. Add **Corkboard** and turn it
+on. Offtab installs the package for its menus, so the first time needs the internet.
 
 - **With the mouse:** drag a note to move it, or click it to edit the text.
 - **From the keyboard:** use Tab to go between notes, Enter to edit, Escape to finish and the arrow
@@ -25,13 +23,17 @@ Or run `pnpm install` from the root of this repo, and put a symlink to this fold
   `src/ui/note-menu.tsx` puts the menu in `usePortalContainer()` instead.
 - **Font:** `src/ui/font.ts` loads it with `loadFonts()`, because `@font-face` does nothing here.
 
-See [Give your app its own look](../../docs/styling.md#give-your-app-its-own-look).
+See [Give your app its own look](https://github.com/offtab-dev/offtab/blob/main/docs/styling.md#give-your-app-its-own-look).
 
 ## Change it
 
-After an edit, [restart the app](../../docs/first-app.md#change-it). Offtab builds it and shows the change.
+Edit the files in your apps folder, then
+[restart the app](https://github.com/offtab-dev/offtab/blob/main/docs/first-app.md#change-it). Offtab builds it and shows the change.
 
-To run the tests, use `pnpm --filter corkboard test`.
+To run the tests, use `npm install` and then `npm test`, in the app's folder.
+
+To work on the copy in [Offtab's repo](https://github.com/offtab-dev/offtab) instead, run `pnpm install`
+there. Then put a symlink to this folder in your apps folder.
 
 ## What's here
 

@@ -5,14 +5,8 @@ It shows an app in TypeScript whose backend uses a package from npm. Offtab inst
 
 ## Try it
 
-From the root of Offtab's repo:
-
-```sh
-pnpm install
-```
-
-Copy this folder into your apps folder, without its `node_modules`, or put a symlink to it there. Then
-turn on **Sports News** in **Manage apps**.
+In Offtab, open **Manage apps** and choose **Add app**, then **Try an example**. Add **Sports News** and turn it
+on. Offtab installs the package that reads the feeds, so the first time needs the internet.
 
 Open **Sports News** and choose **Open Settings**. Turn on a sport: football, the NFL, the NBA or
 motorsports. You can also add words, to only see stories that mention them.
@@ -46,12 +40,14 @@ until you turn on a sport.
 
 ## Change it
 
-After an edit,
-[restart the app](https://github.com/offtab-dev/offtab/blob/main/docs/first-app.md#change-it). Offtab
-builds the pages and the backend, and shows the change. This needs the symlink, because a copy doesn't
-change.
+Edit the files in your apps folder, then
+[restart the app](https://github.com/offtab-dev/offtab/blob/main/docs/first-app.md#change-it). Offtab builds the pages and the backend, and
+shows the change.
 
-To run the tests, use `pnpm --filter sports-news test`.
+To run the tests, use `npm install` and then `npm test`, in the app's folder.
+
+To work on the copy in [Offtab's repo](https://github.com/offtab-dev/offtab) instead, run `pnpm install`
+there. Then put a symlink to this folder in your apps folder.
 
 ## What's here
 
