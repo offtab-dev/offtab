@@ -34,6 +34,7 @@ don't work.
 
 To use those, or packages from npm, put the source in `src/backend/index.ts` and set `entryPoint` to
 `backend/index.js`. Offtab then [builds it](react.md#how-offtab-builds-your-app) into one file.
+[Sports News](../examples/sports-news) does this, with a package that reads news feeds.
 
 ### Which Node runs it
 

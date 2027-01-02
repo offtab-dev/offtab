@@ -248,7 +248,8 @@ First, look at the app's log. Open **Manage apps** and choose your app.
 - Look at the examples: [plain JavaScript](../examples/hello-vanilla),
   [React](../examples/hello-react), and backends in [Node](../examples/hello-node) and
   [Python](../examples/hello-python). [Umbrella](../examples/umbrella) calls a
-  free API and sends alerts, and [Merge Ready](../examples/merge-ready) uses a secret token.
+  free API and sends alerts, [Sports News](../examples/sports-news) uses TypeScript and an npm package,
+  and [Merge Ready](../examples/merge-ready) uses a secret token.
   [Focus Timer](../examples/focus-timer) and [Corkboard](../examples/corkboard) have their own look.
 - See every field of `app.json`, with its colours and icons, in the [reference](app-json.md).
 - [Use TypeScript and React](react.md#start-from-the-template) for bigger apps. **Add app** makes one to
