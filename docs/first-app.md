@@ -10,6 +10,9 @@ First, [install Offtab](install.md).
    you want in place of `[describe your app]`. Or [edit the files yourself](react.md#start-from-the-template).
 4. Turn the app on in **Manage apps**. After each edit, choose **Restart** in the title bar.
 
+Stuck for ideas? In **Add app**, choose **Try an example**. Offtab copies a finished app into your apps
+folder, for you to use, read and change.
+
 ## Learn how an app works
 
 The rest of this page makes an app by hand, to show what each part does. You'll make **Stretch**, which
@@ -245,12 +248,13 @@ First, look at the app's log. Open **Manage apps** and choose your app.
 
 ## Next
 
-- Look at the examples: [plain JavaScript](../examples/hello-vanilla),
+- Read the small examples: [plain JavaScript](../examples/hello-vanilla),
   [React](../examples/hello-react), and backends in [Node](../examples/hello-node) and
-  [Python](../examples/hello-python). [Umbrella](../examples/umbrella) calls a
-  free API and sends alerts, [Sports News](../examples/sports-news) uses TypeScript and an npm package,
-  and [Merge Ready](../examples/merge-ready) uses a secret token.
-  [Focus Timer](../examples/focus-timer) and [Corkboard](../examples/corkboard) have their own look.
+  [Python](../examples/hello-python).
+- Add a bigger one with **Try an example**. [Umbrella](../examples/umbrella) calls a free API and sends
+  alerts, [Sports News](../examples/sports-news) uses TypeScript and an npm package, and
+  [Merge Ready](../examples/merge-ready) uses a secret token. [Focus Timer](../examples/focus-timer) and
+  [Corkboard](../examples/corkboard) have their own look.
 - See every field of `app.json`, with its colours and icons, in the [reference](app-json.md).
 - [Use TypeScript and React](react.md#start-from-the-template) for bigger apps. **Add app** makes one to
   start from.
