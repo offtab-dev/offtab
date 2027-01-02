@@ -183,6 +183,15 @@ it('forgets the old town when it changes, even if the check fails', async () => 
   ]);
 });
 
+it('forgets the forecast when the town is cleared', async () => {
+  const { check, getResults } = createRainCheck(offtab);
+  await check();
+  config.place = undefined;
+  await check();
+  expect(getResults()).toMatchObject({ place: null, hours: [], rain: null });
+  expect(offtab.setBadge).toHaveBeenLastCalledWith(0);
+});
+
 it('logs an alert that is refused, without showing a problem', async () => {
   const log = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
   offtab.notify.mockRejectedValue(new Error('Notifications are off.'));

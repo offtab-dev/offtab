@@ -11,6 +11,22 @@
     "storage": true,
     "network": ["api.open-meteo.com", "geocoding-api.open-meteo.com"]
   },
+  "ui": {
+    "pages": [
+      {
+        "route": "/",
+        "label": "Forecast",
+        "icon": "Umbrella",
+        "entryPoint": "ui/index.js"
+      },
+      {
+        "route": "/settings",
+        "label": "Settings",
+        "entryPoint": "ui/settings.js",
+        "settings": true
+      }
+    ]
+  },
   "backend": {
     "entryPoint": "server.js"
   },

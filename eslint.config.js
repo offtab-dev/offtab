@@ -27,6 +27,7 @@ export default defineConfig(
       'examples/hello-react/ui/',
       'examples/matchday/ui/',
       'examples/merge-ready/ui/',
+      'examples/umbrella/ui/',
       'examples/corkboard/ui/',
       'templates/starter/ui/',
       'templates/starter/backend/',
