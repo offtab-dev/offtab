@@ -274,6 +274,9 @@ styles and fonts from other sites are blocked too, so put those files in your ap
 Don't put a password or token in your page, because other apps' pages could read it. Call sites that
 need one from your backend.
 
+[Umbrella](../examples/umbrella) searches for a town from its page this way, and gets the forecast from
+its backend.
+
 ## Components
 
 These React components look like Offtab and follow its theme:

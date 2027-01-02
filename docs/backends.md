@@ -4,7 +4,7 @@ A backend is a program that runs while your app is on, even when its page is clo
 JavaScript, TypeScript or Python, or use any program that runs on the computer.
 
 To start from a whole app, copy [Hello Node](../examples/hello-node) or
-[Hello Python](../examples/hello-python). [Matchday](../examples/matchday) and
+[Hello Python](../examples/hello-python). [Umbrella](../examples/umbrella) and
 [Merge Ready](../examples/merge-ready) are bigger, with a timer and notifications.
 
 ## Say what to run
@@ -247,7 +247,7 @@ threading.Thread(target=check_forever, daemon=True).start()
 - Each check starts after the last one ends, so they never overlap.
 - Catch errors, as above. Otherwise one failed check can stop your backend.
 - A timer can stop while the computer sleeps, so a long one may end late. To avoid that, look at the
-  clock every minute, as [Matchday](../examples/matchday/lib/check-forever.js) does.
+  clock every minute, as [Umbrella](../examples/umbrella/lib/check-forever.js) does.
 - Nothing runs while Offtab is closed or the computer sleeps. Save what you last saw
   with `setData`, and work out what has changed since.
 
